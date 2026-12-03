@@ -7,12 +7,34 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
-  test:
-    name: Python ${{ matrix.python-version }} / ${{ matrix.os }}
+  lint:
+    name: Static lint (Python 3.12)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: EGE2027_V3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile
+        run: python -m compileall -q .
+      - name: AST lint
+        run: python tools/lint_stdlib.py
+
+  tests:
+    name: Unit tests — Python ${{ matrix.python-version }} / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -29,16 +51,51 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Compile
-        run: python -m compileall -q .
-      - name: AST lint
-        run: python tools/lint_stdlib.py
-      - name: Full unittest suite
-        run: python -m unittest discover -s tests -v
-      - name: CLI smoke
+      - name: Compile and run tests (save evidence)
+        shell: bash
+        run: |
+          set +e
+          python -m compileall -q . > logs-tests.txt 2>&1
+          compile_rc=$?
+          python -m unittest discover -s tests -v >> logs-tests.txt 2>&1
+          unittest_rc=$?
+          python EGE2027.py --selftest >> logs-tests.txt 2>&1
+          selftest_rc=$?
+          cat logs-tests.txt
+          printf '\ncompile_rc=%s\nunittest_rc=%s\nselftest_rc=%s\n' "$compile_rc" "$unittest_rc" "$selftest_rc" >> logs-tests.txt
+          if [ "$compile_rc" -ne 0 ] || [ "$unittest_rc" -ne 0 ] || [ "$selftest_rc" -ne 0 ]; then
+            exit 1
+          fi
+      - name: Upload test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-tests-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: EGE2027_V3/logs-tests.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+  smoke:
+    name: CLI smoke — Python 3.12 / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: EGE2027_V3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: CLI smoke flags and legacy commands
+        shell: bash
         run: |
           python EGE2027.py --smoke
           python EGE2027.py catalog
           python EGE2027.py solve --task 13 --text "Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов."
-      - name: Parse diagnostic
-        run: python EGE2027.py solve --task 13 --text "Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов." --show-parse
+          printf '13\nСеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов.\nКОНЕЦ\n' | python EGE2027.py
