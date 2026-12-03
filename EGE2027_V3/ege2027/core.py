@@ -1,6 +1,7 @@
 """Безопасные общие инструменты EGE2027. Не исполняет произвольный Python-код из условия."""
 from __future__ import annotations
 import ast
+import base64
 import math
 import re
 import subprocess
@@ -340,6 +341,7 @@ def verify_code(code: str, expected: str | int, *, timeout_seconds: float = 10.0
     timeout = min(max(float(timeout_seconds), 0.05), 10.0)
     output_limit = min(max(int(max_output_bytes), 1), 1_000_000)
     runner = r'''
+import base64
 import builtins
 import io
 import sys
@@ -365,7 +367,7 @@ def safe_import(name, globals=None, locals=None, fromlist=(), level=0):
         raise ImportError("импорт запрещён проверяющей конфигурацией")
     return builtins.__import__(name, globals, locals, fromlist, level)
 
-source = sys.stdin.read()
+source = base64.b64decode(sys.stdin.buffer.read()).decode('utf-8')
 original_stdout = sys.stdout
 original_stderr = sys.stderr
 captured_stdout = LimitedTextIO()
@@ -412,7 +414,7 @@ if failed:
     try:
         process = subprocess.run(
             [sys.executable, "-I", "-S", "-c", runner],
-            input=code,
+            input=base64.b64encode(code.encode("utf-8")).decode("ascii"),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             timeout=timeout,

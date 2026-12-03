@@ -33,6 +33,10 @@ class ExactArithmeticTests(unittest.TestCase):
 
 
 class GeneratedCodeVerificationTests(unittest.TestCase):
+    def test_utf8_source_is_independent_of_windows_code_page(self) -> None:
+        ok, message = verify_code("word = 'Ёж'\nprint(word)", "Ёж")
+        self.assertTrue(ok, message)
+
     def test_allowed_fraction_import_executes_in_child_process(self) -> None:
         code = "from fractions import Fraction\nprint(Fraction(21, 6).numerator)"
         ok, message = verify_code(code, "7")
