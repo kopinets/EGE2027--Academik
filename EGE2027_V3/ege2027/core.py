@@ -349,17 +349,15 @@ import traceback
 
 MODULES = {"math", "fractions", "functools", "itertools", "collections", "sys"}
 LIMIT = __LIMIT__
+TOTAL_OUTPUT_BYTES = 0
 
 class LimitedTextIO(io.StringIO):
-    def __init__(self):
-        super().__init__()
-        self.byte_count = 0
-
     def write(self, value):
+        global TOTAL_OUTPUT_BYTES
         size = len(value.encode("utf-8"))
-        if self.byte_count + size > LIMIT:
-            raise RuntimeError("превышен лимит вывода учебного кода")
-        self.byte_count += size
+        if TOTAL_OUTPUT_BYTES + size > LIMIT:
+            raise RuntimeError("превышен общий лимит вывода учебного кода")
+        TOTAL_OUTPUT_BYTES += size
         return super().write(value)
 
 def safe_import(name, globals=None, locals=None, fromlist=(), level=0):

@@ -108,6 +108,20 @@ class GeneratedCodeVerificationTests(unittest.TestCase):
             message,
         )
 
+    def test_stdout_and_stderr_share_one_output_limit(self) -> None:
+        code = (
+            "import sys\n"
+            "print('x' * 60)\n"
+            "sys.stderr.write('y' * 60)"
+        )
+        ok, message = verify_code(
+            code,
+            "x" * 60,
+            max_output_bytes=100,
+        )
+        self.assertFalse(ok)
+        self.assertIn("лимит вывода", message)
+
     def test_result_mismatch_does_not_claim_success(self) -> None:
         ok, _ = verify_code("print('correct')", "incorrect")
         self.assertFalse(ok)
