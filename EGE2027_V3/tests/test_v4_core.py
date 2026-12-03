@@ -67,6 +67,12 @@ class GeneratedCodeVerificationTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("не разреш", message)
 
+    def test_generated_code_can_raise_on_invalid_control_data(self) -> None:
+        code = "raise ValueError('invalid input')"
+        ok, message = verify_code(code, "unused")
+        self.assertFalse(ok)
+        self.assertIn("ValueError", message)
+
     def test_wrong_output_is_not_verified(self) -> None:
         ok, message = verify_code("print(2)", "3")
         self.assertFalse(ok)

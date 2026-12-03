@@ -286,7 +286,7 @@ _ALLOWED_CODE_NODES = (
     ast.comprehension, ast.For, ast.While, ast.If, ast.IfExp,
     ast.FunctionDef, ast.arguments, ast.arg, ast.Return, ast.Lambda,
     ast.keyword, ast.Starred, ast.JoinedStr, ast.FormattedValue,
-    ast.Pass, ast.Break, ast.Continue,
+    ast.Pass, ast.Break, ast.Continue, ast.Raise,
     ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod, ast.Pow,
     ast.BitAnd, ast.BitOr, ast.BitXor, ast.LShift, ast.RShift,
     ast.UAdd, ast.USub, ast.Invert, ast.Not, ast.And, ast.Or,
