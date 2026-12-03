@@ -1,8 +1,6 @@
 """Безопасные общие инструменты EGE2027. Не исполняет произвольный Python-код из условия."""
 from __future__ import annotations
 import ast
-import math
-import operator
 import re
 from typing import Any
 

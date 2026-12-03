@@ -1,6 +1,6 @@
 import unittest
 from ege2027.engine import solve_text, render_solution, demo_task7, demo_task11, demo_task14, demo_task14_zeros, demo_task14_search_x
-from ege2027.solvers_714 import solve_task7_image, solve_task7_image_saving, solve_task11_alphabet
+from ege2027.solvers_714 import solve_task7_image, solve_task7_image_saving
 from ege2027.core import verify_code
 
 

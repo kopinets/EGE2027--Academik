@@ -11,8 +11,6 @@ from ege2027.engine import detect_task, solve_text
 from ege2027.solvers_v3 import (
     parse_task8,
     solve_task9_five_numbers,
-    solve_task15_divisibility_interval,
-    solve_task16_recurrence,
     solve_tasks19_21_game,
     solve_task22_processes,
     solve_weighted_dag_helper,

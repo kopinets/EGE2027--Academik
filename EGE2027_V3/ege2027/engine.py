@@ -4,7 +4,6 @@ from pathlib import Path
 from .model import Solution
 from .solvers_714 import (parse_task7, parse_task11, parse_task14, solve_task7_audio,
                           solve_task7_image_saving, solve_task7_transfer, solve_task11_alphabet)
-from .legacy import solve_task17_pairs, solve_task18_robot
 from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, parse_task15, parse_task16,
                          parse_task23, parse_game, solve_task9_file, solve_task10_odt, solve_task22_file,
                          solve_task24_file, solve_task25_mask, solve_task25_semiprimes,

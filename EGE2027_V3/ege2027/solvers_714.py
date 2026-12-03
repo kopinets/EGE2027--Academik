@@ -1,5 +1,4 @@
 from __future__ import annotations
-import math
 import re
 from .model import Solution
 from .core import clean_int, ceil_div, bits_for_alphabet, safe_integer_expression, normalize_expression_text, count_base_digits, DIGITS, explain_code, verify_code
