@@ -6,6 +6,15 @@ import sys
 import unittest
 from pathlib import Path
 
+# На Windows стандартная кодировка консоли может быть cp1252/cp1251.
+# Переводим I/O приложения в UTF-8 для русских сообщений и символов ЕГЭ.
+for stream in (sys.stdin, sys.stdout, sys.stderr):
+    if hasattr(stream, "reconfigure"):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (OSError, ValueError):
+            pass
+
 from ege2027.catalog import render_catalog
 from ege2027.engine import (
     detect_task,

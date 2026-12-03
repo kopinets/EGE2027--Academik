@@ -14,6 +14,10 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
+
 jobs:
   lint:
     name: Static lint (Python 3.12)
@@ -98,4 +102,4 @@ jobs:
           python EGE2027.py --smoke
           python EGE2027.py catalog
           python EGE2027.py solve --task 13 --text "Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов."
-          printf '13\nСеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов.\nКОНЕЦ\n' | python EGE2027.py
+          printf '1\n13\nСеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов.\nКОНЕЦ\n\n0\n' | python EGE2027.py
