@@ -1,7 +1,20 @@
 from __future__ import annotations
 import re
-from .model import Solution
+from .model import Solution, SolutionStatus
 from .core import clean_int, ceil_div, bits_for_alphabet, safe_integer_expression, normalize_expression_text, count_base_digits, DIGITS, explain_code, verify_code
+
+
+
+def _verify_solution(solution: Solution, expected: str | int) -> Solution:
+    """Сохраняет результат проверки кода в объекте решения."""
+    ok, message = verify_code(solution.code, expected)
+    solution.checks.append(message)
+    solution.code_verified = ok
+    if not solution.why_algorithm:
+        solution.why_algorithm = " ".join(solution.formulas)
+    if not ok:
+        solution.status = SolutionStatus.ERROR
+    return solution
 
 # ----------------------------- №7: аудио и изображения -----------------------------
 def solve_task7_audio(freq_hz: int, depth_bits: int, seconds: int, channels: int, unit: str = "Кбайт", rounding: str = "ceil") -> Solution:
@@ -39,11 +52,7 @@ print(answer)"""
          f"Переводим биты в {unit}: делим на {divisor}.", round_line, f"Ответ: {answer} {unit}."],
         ["I = f × i × t × k", "1 байт = 8 бит", "1 Кбайт = 1024 байта"], code,
         explain_code(code), ["Учтено число каналов.", "Частота оставлена в герцах; длительность переведена в секунды.", "Округление соответствует формулировке задачи."], confidence=98)
-    ok, message = verify_code(code, answer)
-    s.checks.append(message)
-    if not ok:
-        s.status = "internal_error"
-    return s
+    return _verify_solution(s, answer)
 
 
 def solve_task7_image(width: int, height: int, color_count: int | None = None, depth_bits: int | None = None,
@@ -85,9 +94,7 @@ print(answer)"""
       [f"Глубина цвета: {depth_bits} бит на пиксель.",f"Количество бит: {width} × {height} × {depth_bits} × {images} = {bits}.",f"Перевод в {unit} с округлением по условию: {answer}."],
       ["I = W × H × i × число изображений","i = ceil(log₂(число цветов))"],code,explain_code(code),
       ["Проверены размеры изображения.","Глубина цвета достаточна для кодирования всех заданных цветов."],confidence=96)
-    ok,msg=verify_code(code,answer); s.checks.append(msg)
-    if not ok: s.status="internal_error"
-    return s
+    return _verify_solution(s, answer)
 
 
 
@@ -133,11 +140,7 @@ print(answer)"""
         ["I = W × H × i", "t = I / v", "Для минимального целого количества секунд применяется округление вверх."],
         code, explain_code(code), ["Размер файла рассчитан в битах.", "Скорость канала измеряется в битах в секунду.",
                                    "Учтено требуемое округление времени."], confidence=96)
-    ok, message = verify_code(code, answer)
-    s.checks.append(message)
-    if not ok:
-        s.status = "internal_error"
-    return s
+    return _verify_solution(s, answer)
 
 
 def solve_task7_image_saving(old_width: int, old_height: int, old_depth: int, new_width: int,
@@ -177,9 +180,7 @@ print(answer)"""
       [f"Исходное изображение: {old_width}×{old_height}×{old_depth} = {old_width*old_height*old_depth} бит.",f"Новое изображение: {new_width}×{new_height}×{new_depth} = {new_width*new_height*new_depth} бит.",f"Экономия на {images} изображениях: {saved_bits} бит.",f"После перевода в {unit}: {answer}."],
       ["I = W × H × i","Экономия = (Iстарое − Iновое) × количество изображений"],code,explain_code(code),
       ["Количество изображений учтено.","Использованы точные целочисленные вычисления.","Округление выбрано по формулировке."],confidence=96)
-    ok,msg=verify_code(code,answer);s.checks.append(msg)
-    if not ok:s.status="internal_error"
-    return s
+    return _verify_solution(s, answer)
 
 
 def _media_unit_from_text(text: str) -> str:
@@ -287,9 +288,7 @@ print(answer)"""
       [f"Алфавит: {alphabet} символов.",f"Минимум бит на символ: ceil(log₂({alphabet})) = {b}.",f"На одну запись: ceil({length} × {b} / 8) = {byte_each} байт.",f"Всего: {byte_each} × {records} = {total} байт.",f"В {unit}: {answer}."],
       ["i = ceil(log₂(A))","B_record = ceil(L × i / 8)",f"B_total = B_record × K; ответ = B_total / {scale}"],code,explain_code(code),
       ["Округление до байта выполнено для каждой записи отдельно.","Все вычисления целочисленные."],confidence=99)
-    ok,msg=verify_code(code,answer);s.checks.append(msg)
-    if not ok:s.status="internal_error"
-    return s
+    return _verify_solution(s, answer)
 
 
 def solve_task11_alphabet(length: int, records: int, memory_value: int, memory_unit: str,
@@ -340,9 +339,7 @@ print(answer)"""
        {"length":length,"records":records,"memory_bytes":bound,"bits":bits,"relation":relation,"target":target,"total_bytes":total_for(bits)},
        steps,["B_record = ceil(L × i / 8)","B_total = K × B_record","2^(i−1) < A ≤ 2^i"],code,explain_code(code),
        [f"Фактическая память при {bits} бит на символ: {total_for(bits)} байт.","Порог проверен целочисленно."],confidence=96)
-    ok,msg=verify_code(code,alphabet);s.checks.append(msg)
-    if not ok:s.status="internal_error"
-    return s
+    return _verify_solution(s, alphabet)
 
 
 def parse_task11(text: str) -> Solution:
@@ -505,9 +502,7 @@ for x in range(base):
       [f"Перебираем цифру x от 0 до {base-1}.",f"Для x = {x} сумма значений операндов равна {total}.",f"{total} делится на {modulus} без остатка.",f"Частное: {total} / {modulus} = {answer}."],
       ["Значение записи вычисляется по схеме Горнера.","Первое найденное x — минимальное."],code,explain_code(code),
       ["Все символы операндов допустимы в выбранном основании.","Делимость проверена точным остатком."],confidence=96)
-    ok,msg=verify_code(code,answer);s.checks.append(msg)
-    if not ok:s.status="internal_error"
-    return s
+    return _verify_solution(s, answer)
 
 
 def _search_x_zero_digits(text: str, base: int, expression: str) -> Solution | None:
@@ -547,9 +542,7 @@ print(answer)"""
       [f"Проверили все x от 1 до {bound}.",f"Для x = {x} число содержит ровно {target} нулей в основании {base}.",f"Выбран {'наибольший' if direction=='max' else 'наименьший'} подходящий x."],
       ["Число переводится в основание b последовательным делением с остатком.","Условия на x проверяются полным перебором допустимого диапазона."],code,explain_code(code),
       ["Перебран весь указанный диапазон x.","Количество нулей подсчитано по всем разрядам."],confidence=96)
-    ok,msg=verify_code(code,x);s.checks.append(msg)
-    if not ok:s.status="internal_error"
-    return s
+    return _verify_solution(s, x)
 
 
 
@@ -593,9 +586,7 @@ for base in range(minimum_base, 37):
       [f"Минимально допустимое основание: {minimum} (оно больше наибольшей цифры).",f"При основании {answer} сумма равна {total_found}.",f"{total_found} делится на {divisor} без остатка.",f"Первое подходящее основание: {answer}."],
       ["Значение позиционной записи вычисляется схемой Горнера.","Основания перебираются по возрастанию."],code,explain_code(code),
       ["Все цифры меньше найденного основания.","Проверены основания от минимально допустимого до первого подходящего."],confidence=92)
-    ok,msg=verify_code(code,answer);s.checks.append(msg)
-    if not ok:s.status="internal_error"
-    return s
+    return _verify_solution(s, answer)
 
 
 
@@ -658,6 +649,4 @@ print(count)"""
       [f"Значение выражения вычислено точно (длина: {n.bit_length()} бит).",f"Основание системы счисления: {base}.",f"Количество цифр в записи: {len(digits)}.",f"Цифр, удовлетворяющих критерию ({label}): {count}."],
       ["digit = n mod base","n = n // base","Счётчик увеличивается, если выполняется условие отбора."],code,explain_code(code),
       ["Число вычислено целочисленно; float не используется.","Все цифры находятся в диапазоне 0..base−1.","Код решения отдельно скомпилирован и проверен."],confidence=96)
-    ok,msg=verify_code(code,count);s.checks.append(msg)
-    if not ok:s.status="internal_error"
-    return s
+    return _verify_solution(s, count)
