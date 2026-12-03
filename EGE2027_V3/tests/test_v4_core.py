@@ -62,6 +62,11 @@ class GeneratedCodeVerificationTests(unittest.TestCase):
                     message,
                 )
 
+    def test_builtin_bytearray_used_by_number_theory_templates(self) -> None:
+        code = "data = bytearray(b'abc')\nprint(len(data))"
+        ok, message = verify_code(code, "3")
+        self.assertTrue(ok, message)
+
     def test_import_outside_exact_allowlist_is_rejected(self) -> None:
         ok, message = verify_code("import os\nprint(1)", "1")
         self.assertFalse(ok)

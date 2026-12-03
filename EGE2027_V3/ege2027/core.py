@@ -380,7 +380,7 @@ safe_builtins = {
     "len": len, "list": list, "map": map, "max": max, "min": min,
     "next": next, "ord": ord, "pow": pow, "print": print, "range": range,
     "reversed": reversed, "round": round, "set": set, "sorted": sorted,
-    "str": str, "sum": sum, "tuple": tuple, "zip": zip,
+    "str": str, "sum": sum, "tuple": tuple, "zip": zip, "bytearray": bytearray,
     "Exception": Exception, "ValueError": ValueError, "TypeError": TypeError,
     "KeyError": KeyError, "IndexError": IndexError, "RuntimeError": RuntimeError,
     "StopIteration": StopIteration, "AssertionError": AssertionError,
