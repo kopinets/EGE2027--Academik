@@ -1,5 +1,7 @@
 # EGE2027 Advanced V3
 
+[![CI](https://github.com/kopinets/EGE2027--Academik/actions/workflows/ci.yml/badge.svg?branch=v4)](https://github.com/kopinets/EGE2027--Academik/actions/workflows/ci.yml)
+
 **Версия:** `3.0.0-alpha3`  
 **Режим:** полностью локальный и офлайн  
 **Python:** 3.10 или новее  
@@ -37,6 +39,16 @@ py -3 EGE2027.py solve --task 13 --text "Сеть задана IP-адресом
 ```
 
 Если `--text` не указан, команда `solve` читает условие из стандартного ввода.
+
+## Неинтерактивные команды
+
+```bat
+py -3 EGE2027.py --selftest
+py -3 EGE2027.py --smoke
+py -3 EGE2027.py solve --task 13 --text "Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов." --show-parse
+```
+
+`--show-parse` в V3 выводит диагностический предварительный разбор; канонический IR добавляется в парсерной фазе V4.
 
 ## Ручной режим
 

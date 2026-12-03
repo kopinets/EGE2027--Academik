@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -50,6 +51,20 @@ def run_tests() -> int:
     suite = unittest.defaultTestLoader.discover(str(Path(__file__).parent / "tests"))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     return 0 if result.wasSuccessful() else 1
+
+
+def run_smoke() -> int:
+    """Небольшой детерминированный smoke-тест реального маршрута CLI."""
+    sample = (
+        "Сеть задана IP-адресом узла 95.106.135.150 и маской "
+        "255.255.255.0. Найдите IP-адрес сети и сумму октетов."
+    )
+    result = solve_text(sample, 13)
+    if result.status == "solved" and result.answer == 336:
+        print("CLI smoke: OK (№13, ответ 336)")
+        return 0
+    print(f"CLI smoke: FAIL (status={result.status}, answer={result.answer!r})")
+    return 1
 
 
 def _parse_task_number(raw: str) -> int | None:
@@ -151,6 +166,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="EGE2027 Advanced V3 — полностью офлайн-решатель и учебная система"
     )
+    parser.add_argument("--selftest", action="store_true", help="неинтерактивно запустить полный unittest-набор")
+    parser.add_argument("--smoke", action="store_true", help="неинтерактивно проверить базовый CLI-сценарий")
     sub = parser.add_subparsers(dest="command")
 
     solve = sub.add_parser("solve", help="решить текстовое условие")
@@ -158,11 +175,16 @@ def main() -> int:
     solve.add_argument("--text", help="условие одной строкой; без него текст читается из stdin")
     solve.add_argument("--data", help="файл входных данных для табличных/файловых задач")
     solve.add_argument("--sheet", help="имя листа ODS/XLSX")
+    solve.add_argument("--show-parse", action="store_true", help="показать диагностический разбор условия до решения")
 
     sub.add_parser("catalog", help="каталог заданий 1–27")
     sub.add_parser("test", help="запустить автоматические тесты")
 
     args = parser.parse_args()
+    if args.selftest:
+        return run_tests()
+    if args.smoke:
+        return run_smoke()
     if args.command == "catalog":
         print(render_catalog())
         return 0
@@ -176,6 +198,16 @@ def main() -> int:
             parser.error(str(exc))
         if args.data and not Path(args.data).is_file():
             parser.error(f"Файл данных не найден: {args.data}")
+        if args.show_parse:
+            detected = detect_task(text)
+            parse_view = {
+                "stage": "V3-heuristic-parser",
+                "selected_task": task if task is not None else detected,
+                "detected_task": detected,
+                "normalized_text": text.replace("ё", "е"),
+            }
+            print("=== PARSE VIEW (диагностический, не канонический IR) ===")
+            print(json.dumps(parse_view, ensure_ascii=False, indent=2))
         result = solve_text(text, task, data_file=args.data, sheet=args.sheet)
         print(render_solution(result))
         return 0 if result.status == "solved" else 2

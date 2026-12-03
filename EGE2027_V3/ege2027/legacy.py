@@ -1,7 +1,6 @@
 from __future__ import annotations
 import heapq
-from collections import defaultdict, deque
-from itertools import permutations
+from collections import defaultdict
 from .model import Solution
 from .core import explain_code, verify_code
 

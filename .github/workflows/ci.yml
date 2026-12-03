@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main, v4]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: EGE2027_V3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Compile
+        run: python -m compileall -q .
+      - name: AST lint
+        run: python tools/lint_stdlib.py
+      - name: Full unittest suite
+        run: python -m unittest discover -s tests -v
+      - name: CLI smoke
+        run: |
+          python EGE2027.py --smoke
+          python EGE2027.py catalog
+          python EGE2027.py solve --task 13 --text "Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов."
+      - name: Parse diagnostic
+        run: python EGE2027.py solve --task 13 --text "Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов." --show-parse
