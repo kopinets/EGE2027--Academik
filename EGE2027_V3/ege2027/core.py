@@ -368,6 +368,9 @@ def safe_import(name, globals=None, locals=None, fromlist=(), level=0):
     return builtins.__import__(name, globals, locals, fromlist, level)
 
 source = base64.b64decode(sys.stdin.buffer.read()).decode('utf-8')
+for stream in (sys.stdout, sys.stderr):
+    if hasattr(stream, "reconfigure"):
+        stream.reconfigure(encoding="utf-8", errors="replace")
 original_stdout = sys.stdout
 original_stderr = sys.stderr
 captured_stdout = LimitedTextIO()
