@@ -32,14 +32,18 @@
 
 ## Фаза 4 — файловые форматы
 
-В `ioformats.py` реализованы ODS repeat caps/trailing-empty trimming; XLSX sharedStrings/inlineStr, formula/cache, boolean/error/date, merged ranges, dimension и multi-sheet; CSV/TSV/TXT sniffing, UTF-8 BOM/UTF-16/cp1251 и точные числовые значения; structured errors для повреждённых архивов. Новые regression fixtures добавлены в `tests/test_phase4_spreadsheet_regressions.py`.
+В `ioformats.py` реализованы ODS repeat caps/trailing-empty trimming; XLSX sharedStrings/inlineStr, formula/cache, boolean/error/date, merged ranges, dimension и multi-sheet; CSV/TSV/TXT sniffing, UTF-8 BOM/UTF-16/cp1251 и точные числовые значения; structured errors для повреждённых архивов.
 
-**S10 остаётся PARTIAL:** новый набор фикстур пока не запускался; отсутствуют подтверждённые round-trip property tests и полная проверка всех перечисленных edge cases на точном checkout. Требуется отдельный audit всех ODS repeat combinations, XLSX relationship paths, shared/inline strings, merged maps, formulas/cache and CSV decimal ambiguity.
+**S10 PARTIAL:** regression fixtures добавлены, но целевой и полный прогоны, round-trip/property tests и аудит всех edge cases ещё не подтверждены.
 
-## Фазы 5 / S1–S8
+## Фаза 5 / S1–S8
 
-Реализованы вычислительные helpers для №1/3/5/6/12/16/17/18; все остаются helper_only, пока нет полного извлечения параметров, E2E и codegen-exec на соответствующих подтипах. №12 — строковый «Редактор»; машина Тьюринга только legacy.
+Вычислительные helpers для №1/3/5/6/12/16/17/18 остаются `helper_only`, пока нет полного извлечения параметров, E2E и codegen-exec. №12 — строковый «Редактор»; машина Тьюринга только legacy.
 
-## S9 — аудит I5/I6
+## S9 — I5/I6
 
-AST-аудитор `tools/audit_numeric_recursion.py` выявляет кандидатов на float/division и опасные setrecursionlimit. Полный скан и ручная классификация findings не выполнены; I5/I6 не закрыты.
+AST-аудитор `tools/audit_numeric_recursion.py` выявляет кандидатов на float/division и опасные setrecursionlimit. Полный скан и ручная классификация не выполнены; I5/I6 не закрыты.
+
+## S11 — codegen sanitizer
+
+Добавлены `ege2027/codegen.py` и `tests/test_codegen_sanitizer.py`. Санитайзер нормализует нумерованные строки и отступы, затем требует AST allowlist и успешный compile. Запрещённые импорты и dynamic execution отклоняются, а не удаляются. Проверка исполняемого результата делегируется существующему `verify_code`. Целевой тест pending-T1/T3.

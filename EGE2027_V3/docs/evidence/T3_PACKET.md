@@ -17,18 +17,19 @@ py -3.12 EGE2027.py catalog
 | Срез | Команда | Ожидается |
 |---|---|---|
 | S1 №3 | `py -3.12 -m unittest tests.test_task3_relational -v` | 4 PASS; codegen=25; verifier=True |
-| S2 №5 | `py -3.12 -m unittest tests.test_task5_binary_transform -v` | 4 PASS; синтетические ответы 13/26; preimages 6/7 |
-| S3 №6 | `py -3.12 -m unittest tests.test_task6_turtle_geometry -v` | 4 PASS; прямоугольник 4×3 → 6; квадрат 2×2 → 1 |
-| S4 №16 | `py -3.12 -m unittest tests.test_recurrence_system -v` | 6 PASS; F→G→H, база только у H, несколько баз, Fraction/floor, стратегии |
-| S5 №17 | `py -3.12 -m unittest tests.test_task17_sequence_windows -v` | 4 PASS; пары/тройки, файл, brute verifier |
-| S6 №18 | `py -3.12 -m unittest tests.test_task18_robot_grid -v` | 4 PASS; min/max/count, стены, недостижимый финиш, codegen |
-| S7 №1 | `py -3.12 -m unittest tests.test_task1_graph_input -v` | 4 PASS; текст, CSV, изоморфизм, негативы |
-| S8 №12 Editor | `py -3.12 -m unittest tests.test_task12_string_editor -v` | 4 PASS; замены, parser, codegen, лимиты |
+| S2 №5 | `py -3.12 -m unittest tests.test_task5_binary_transform -v` | 4 PASS; synthetic answers 13/26; preimages 6/7 |
+| S3 №6 | `py -3.12 -m unittest tests.test_task6_turtle_geometry -v` | 4 PASS; rectangle 4×3 → 6; square 2×2 → 1 |
+| S4 №16 | `py -3.12 -m unittest tests.test_recurrence_system -v` | 6 PASS; F→G→H, multiple bases, Fraction/floor, strategies |
+| S5 №17 | `py -3.12 -m unittest tests.test_task17_sequence_windows -v` | 4 PASS; pairs/triples, file, brute verifier |
+| S6 №18 | `py -3.12 -m unittest tests.test_task18_robot_grid -v` | 4 PASS; min/max/count, walls, unreachable finish, codegen |
+| S7 №1 | `py -3.12 -m unittest tests.test_task1_graph_input -v` | 4 PASS; text, CSV, isomorphism, negatives |
+| S8 №12 Editor | `py -3.12 -m unittest tests.test_task12_string_editor -v` | 4 PASS; replacements, parser, codegen, limits |
 | S9 audit | `py -3.12 -m unittest tests.test_numeric_recursion_audit -v` | 4 PASS; AST findings |
-| S10 files | `py -3.12 -m unittest tests.test_phase4_spreadsheet_regressions -v` | 5 PASS; ODS repeat cap/trim, XLSX shared/inline/formula/merge, cp1251/UTF16, malformed zip |
-| S9 full scan | `py -3.12 tools/audit_numeric_recursion.py ege2027 tools --strict` | Полный список findings; strict exit 1 при наличии кандидатов, каждый вручную классифицировать |
+| S10 files | `py -3.12 -m unittest tests.test_phase4_spreadsheet_regressions -v` | 5 PASS; ODS/XLSX/CSV fixtures |
+| S11 codegen | `py -3.12 -m unittest tests.test_codegen_sanitizer -v` | 6 PASS; numbered lines, indentation, forbidden imports/calls, syntax, empty input |
+| S9 full scan | `py -3.12 tools/audit_numeric_recursion.py ege2027 tools --strict` | Full findings list; strict exit 1 if candidates exist; classify each manually |
 
-Фаза 3 остаётся PARTIAL до корпуса 125/25, 16 негативов, E2E №13/14/15/16/23 и codegen-exec пяти кейсов. Якорь №13: 95.106.135.150/255.255.255.0 → 95.106.135.0; сумма октетов 336.
+Фаза 3 остаётся PARTIAL до корпуса 125 paraphrases/25 subtypes, 16 negatives, E2E №13/14/15/16/23 и codegen-exec пяти кейсов. Якорь №13: 95.106.135.150/255.255.255.0 → 95.106.135.0; сумма октетов 336.
 
 T1 exact-files: pending. T3 owner: pending. T2 Actions: UNAVAILABLE (runs #100/#111: runner_id=0, steps=[]).
 
