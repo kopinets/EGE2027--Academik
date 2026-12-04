@@ -172,16 +172,16 @@ def parse_graph_pair_text(text: str) -> tuple[ParsedGraph, ParsedGraph]:
 
 
 def solve_task1_from_input(text: str, data_file: str | None = None) -> Solution:
-    """Извлекает два невзвешенных графа из текста/CSV и проверяет сгенерированный код."""
+    """Извлекает структурированные данные двух графов; при нехватке данных запрашивает их."""
     source = text
     delimiter: str | None = None
     if data_file:
         from pathlib import Path
         path = Path(data_file)
         if path.suffix.lower() not in (".csv", ".tsv", ".txt"):
-            return Solution(1, "graph_input", "read_graph_pair", "unsupported",
-                warnings=["Поддерживаются только текстовые списки рёбер и CSV/TSV; распознавание изображения и других форматов не выполняется."],
-                missing=["CSV/TSV/TXT с двумя графами"], confidence=0)
+            return Solution(1, "graph_input", "read_graph_pair", "needs_input",
+                warnings=["Текущий парсер графов принимает TXT/CSV/TSV; структурируйте данные в одном из этих форматов."],
+                missing=["TXT/CSV/TSV с двумя списками рёбер и, для взвешенного варианта, значениями весов"], confidence=0)
         try:
             source = path.read_text(encoding="utf-8-sig")
         except (OSError, UnicodeError) as exc:
@@ -197,15 +197,14 @@ def solve_task1_from_input(text: str, data_file: str | None = None) -> Solution:
             left, right = parse_graph_pair_text(source)
     except ValueError as exc:
         message = str(exc)
-        image_only = any(token in source.lower() for token in ("рисунк", "изображен", "схемы на рисунке"))
         weighted = any(token in message.lower() for token in ("взвеш", "вес"))
-        status = "unsupported" if image_only or weighted else "needs_input"
-        missing = ["Текстовое описание двух графов или таблица graph/from/to"]
+        missing = ["Два структурированных списка рёбер: graph,from,to"]
         if weighted:
-            missing = ["Отдельный алгоритм изоморфизма взвешенных графов"]
-        if image_only:
-            missing = ["Текстовое описание двух графов; OCR изображения намеренно не используется"]
-        return Solution(1, "graph_input", "extract_two_edge_lists", status,
+            missing = [
+                "Список рёбер с весами и таблица расстояний в текстовом/CSV/TSV виде",
+                "Пример: graph_1: A,B,12; B,C,7; distance_table: A,C,19",
+            ]
+        return Solution(1, "graph_input", "extract_two_edge_lists", "needs_input",
             warnings=[message], missing=missing, confidence=0)
     result = solve_task1_graph_mapping(
         left.adjacency, right.adjacency, left.labels, right.labels

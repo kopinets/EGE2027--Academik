@@ -45,17 +45,18 @@ class Task1GraphPipelineTests(unittest.TestCase):
         )
         self._assert_graph_pair_solved(text)
 
-    def test_weighted_table_is_not_silently_flattened(self) -> None:
+    def test_weighted_table_requests_weighted_structured_input(self) -> None:
         text = "Задание №1\n graph,from,to,weight\nG1,A,B,7\nG2,X,Y,7\n"
-        result = solve_text(text)
-        self.assertEqual(result.status, "unsupported")
-        self.assertTrue(any("взвеш" in warning.lower() for warning in result.warnings))
+        result = solve_text(text, 1)
+        self.assertEqual(result.status, "needs_input")
+        self.assertTrue(any("вес" in item.lower() for item in result.missing))
 
-    def test_image_only_is_unsupported_without_ocr(self) -> None:
+    def test_non_structured_graph_description_requests_edge_lists(self) -> None:
         text = "Задание №1. На рисунке показаны две схемы графов. Сопоставьте вершины."
-        result = solve_text(text)
-        self.assertEqual(result.status, "unsupported")
-        self.assertTrue(any("OCR" in warning or "OCR" in item for warning in result.warnings + result.missing))
+        result = solve_text(text, 1)
+        self.assertEqual(result.status, "needs_input")
+        self.assertTrue(any("спис" in item.lower() and "рёбер" in item.lower()
+                            for item in result.missing))
 
 
 if __name__ == "__main__":
