@@ -39,6 +39,7 @@ class TextNormalizationTests(unittest.TestCase):
     def test_explicit_numeric_base_is_recorded(self) -> None:
         result = normalize_text("Число записано в системе счисления с основанием 16.")
         self.assertEqual(result.number_system_base, 16)
+        self.assertEqual(normalize_text("Число записано при основании 16.").number_system_base, 16)
 
     def test_named_base_is_recorded(self) -> None:
         self.assertEqual(normalize_text("Запись в двоичной системе").number_system_base, 2)

@@ -174,7 +174,7 @@ def normalize_text(text: str) -> NormalizedText:
             break
     if base is None:
         numeric_base = re.search(
-            r"(?:основани(?:ем|е)\s*(\d+)|в\s*(\d+)\s*[- ]?ричн\w*\s+систем)",
+            r"(?:основани(?:ем|е|и|я|ю)\s*(\d+)|в\s*(\d+)\s*[- ]?ричн\w*\s+систем)",
             value,
         )
         if numeric_base:
