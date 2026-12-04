@@ -5,6 +5,8 @@ import math
 import tempfile
 import zipfile
 import unittest
+import io
+from contextlib import redirect_stdout
 from pathlib import Path
 
 from ege2027.engine import detect_task, solve_text
@@ -177,6 +179,20 @@ class Task16Tests(unittest.TestCase):
         self.assertEqual(result.answer, 9241591)
         self.assertIn("for n in range", result.code)
         self.assertIn("//", result.code)
+
+
+    def test_large_factorial_recurrence_uses_bounded_window(self):
+        text = """F(n)=1 при n=1; F(n)=n*F(n-1), если n>1.
+        Чему равно значение выражения F(20000)/F(19999)?"""
+        result = solve_text(text, 16)
+        self.assertEqual(result.status, "solved")
+        self.assertEqual(result.answer, 20000)
+        self.assertEqual(result.parameters["memory_window"], 2)
+        self.assertIn("del F[old_n]", result.code)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            exec(result.code, {})
+        self.assertEqual(output.getvalue().strip(), "20000")
 
 
 class GameTests(unittest.TestCase):
