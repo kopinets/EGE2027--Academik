@@ -1,6 +1,6 @@
 # T3 / Verification evidence packet — EGE2027 V4
 
-Дата обновления: 04.12.2026. Ветка: v4. HEAD: 95d28938e7fefb57f68879508ea4924833e9eb98.
+Дата обновления: 04.12.2026. Ветка: v4. HEAD: c8bfecaede7f6bbdb6bb9bb98b77798a42e8d848.
 
 ## Коммиты текущего прохода
 
@@ -9,6 +9,7 @@
 3. 84197c6c36c9b0856d05fc74a864a5e279eaefe2 — проверка ручного номера и разведение legacy №27.
 4. 31fe38f28451e790203566ffcbe31d35bceb2c1c — README V4 и синхронизация описания с картой.
 5. 95d28938e7fefb57f68879508ea4924833e9eb98 — graph input: неполные/невзвешенные структурированные данные приводят к needs_input, без image/OCR веток; изменены два E2E-теста.
+6. c8bfecaede7f6bbdb6bb9bb98b77798a42e8d848 — checkout bundle part-002: 7 дополнительных файлов, 80401 символ base64, bundle остаётся неполным.
 
 ## Источники и карта
 
@@ -42,6 +43,16 @@
 - Workflow run 47426382102: jobs также завершились failure до доступных step summaries; для lint job fetch_workflow_job_steps вернул steps=[].
 - Workflow run 47427255361 (после I13 graph-input commit): все 11 jobs завершились failure; у четырёх проверенных jobs fetch_workflow_job_steps вернул steps=[].
 - Классификация всех трёх запусков: **UNAVAILABLE до подтверждённого старта runner**. Это не PASS и не подтверждённый кодовый FAIL.
+
+## E1 / checkout bundle progress
+
+- Snapshot source HEAD: c8bfecaede7f6bbdb6bb9bb98b77798a42e8d848.
+- part-001: 7 files, 140028 base64 chars.
+- part-002: 7 files, 80401 base64 chars.
+- Included: 14 of 63 runtime/test/tool/BAT files.
+- Pending: 49 paths. Bundle complete=false.
+- GitHub provided exact blob SHAs for fetched files; local base64 decode → Git SHA1 recomputation → import-closure unittest have not run. No T1 claim.
+- Parts are below 700 KB each; cumulative base64 payload is 220429 chars.
 
 ## I13 / graph input
 
