@@ -33,6 +33,30 @@ class CodegenSanitizerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "пуст"):
             sanitize_generated_code(" \n")
 
+    def test_mixed_numbering_is_not_rewritten(self) -> None:
+        source = "1. value = 1\nprint(value)"
+        self.assertEqual(sanitize_generated_code(source), source + "\n")
+
+    def test_rejects_builtin_escape_hatches(self) -> None:
+        for source in ("open('x')", "eval('1')", "getattr(object(), 'x')",
+                       "__import__('os')", "globals()"):
+            with self.subTest(source=source):
+                with self.assertRaises(ValueError):
+                    sanitize_generated_code(source)
+
+    def test_rejects_dunder_attribute_access(self) -> None:
+        with self.assertRaisesRegex(ValueError, "dunder"):
+            sanitize_generated_code("value = (1).__class__")
+
+    def test_rejects_unapproved_standard_library_import(self) -> None:
+        with self.assertRaisesRegex(ValueError, "не разрешён"):
+            sanitize_generated_code("from pathlib import Path")
+
+    def test_generated_artifact_must_match_expected_answer(self) -> None:
+        ok, message = verify_generated_artifact("print(42)", 41)
+        self.assertFalse(ok)
+        self.assertIn("не совпадает", message)
+
 
 if __name__ == "__main__":
     unittest.main()

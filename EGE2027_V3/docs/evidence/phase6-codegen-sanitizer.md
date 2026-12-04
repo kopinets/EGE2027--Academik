@@ -1,23 +1,28 @@
-# Evidence — S11 / codegen sanitizer
+# Evidence — S11 / codegen verification expansion
 
 Статус: PARTIAL, verification=pending-T1-targeted + pending-T3.
 
 ## Изменения
+В `tests/test_codegen_sanitizer.py` расширен набор с 6 до 11 тестовых методов:
+- сохранение смешанной нумерации без переписывания;
+- отказ для опасных builtins: open, eval, getattr, __import__, globals;
+- отказ для dunder-атрибутов;
+- отказ для неразрешённого стандартного импорта;
+- несовпадение фактического и ожидаемого ответа generated artifact.
 
-- `ege2027/codegen.py`: `sanitize_generated_code` удаляет нумерацию только если все непустые строки имеют единый numbered-line формат; дедентит блок; парсит и компилирует AST; применяет проектный AST allowlist.
-- Неизвестные/запрещённые конструкции не «лечатся» автоматическим удалением, а отклоняются.
-- `verify_generated_artifact` передаёт нормализованный код в имеющийся `verify_code`.
-- `tests/test_codegen_sanitizer.py`: 6 тестов на нумерацию, отступы, forbidden import, dynamic execution, syntax error и пустой input.
+Сам sanitizer не менялся: тесты закрепляют границы уже реализованного AST allowlist. Это проверка собственных codegen-артефактов, а не гарантия изоляции произвольного кода.
 
-## Проверка
+## Целевая проверка
 
 ```powershell
 cd EGE2027_V3
 py -3.12 -m unittest tests.test_codegen_sanitizer -v
 ```
 
-Ожидается 6 PASS. Реальный запуск на точном checkout не выполнен: локальная SHA-проверенная материализация отсутствует. Поэтому S11 PARTIAL.
+Ожидается 11 PASS. Фактический запуск не выполнен: exact-file import closure не был полностью материализован в Python-песочнице и SHA-1 Git blob не сверялся. Не заявлять T1 PASS.
 
-## Границы безопасности
-
-Это валидатор шаблонов собственного codegen проекта, не песочница недоверенного пользовательского Python. Не использовать для запуска произвольного кода из условия.
+## Остаток S11
+- Прогнать тесты.
+- Проверить codegen-exec для каждого supported подтипа.
+- Независимые brute-force верификаторы и инварианты по всем семействам.
+- Негативы sanitizer на все запрещённые узлы/вызовы.
