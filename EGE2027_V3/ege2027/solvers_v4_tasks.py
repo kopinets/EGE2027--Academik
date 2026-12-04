@@ -17,12 +17,13 @@ Matrix = Sequence[Sequence[int]]
 
 def _validate_matrix(matrix: Matrix, name: str) -> tuple[tuple[int, ...], ...]:
     """Проверяет квадратную симметричную бинарную матрицу без петель."""
-    rows = tuple(tuple(int(value) for value in row) for row in matrix)
+    raw_rows = tuple(tuple(row) for row in matrix)
+    if any(value not in (0, 1) for row in raw_rows for value in row):
+        raise ValueError(f"{name}: допустимы только целые значения 0 и 1")
+    rows = tuple(tuple(value for value in row) for row in raw_rows)
     size = len(rows)
     if size == 0 or any(len(row) != size for row in rows):
         raise ValueError(f"{name}: матрица должна быть непустой и квадратной")
-    if any(value not in (0, 1) for row in rows for value in row):
-        raise ValueError(f"{name}: допустимы только 0 и 1")
     if any(rows[i][i] for i in range(size)):
         raise ValueError(f"{name}: петли не поддерживаются")
     if any(rows[i][j] != rows[j][i] for i in range(size) for j in range(size)):
