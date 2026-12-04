@@ -22,6 +22,7 @@ jobs:
   lint:
     name: Static lint (Python 3.12)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: EGE2027_V3
@@ -32,14 +33,32 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Compile
-        run: python -m compileall -q .
-      - name: AST lint
-        run: python tools/lint_stdlib.py
+      - name: Compile and AST lint (save evidence)
+        shell: bash
+        run: |
+          set +e
+          python -m compileall -q . > logs-lint.txt 2>&1
+          compile_rc=$?
+          python tools/lint_stdlib.py >> logs-lint.txt 2>&1
+          lint_rc=$?
+          cat logs-lint.txt
+          printf '\ncompile_rc=%s\nlint_rc=%s\n' "$compile_rc" "$lint_rc" >> logs-lint.txt
+          if [ "$compile_rc" -ne 0 ] || [ "$lint_rc" -ne 0 ]; then
+            exit 1
+          fi
+      - name: Upload lint log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-lint-py3.12-ubuntu
+          path: EGE2027_V3/logs-lint.txt
+          if-no-files-found: warn
+          retention-days: 14
 
   tests:
     name: Unit tests — Python ${{ matrix.python-version }} / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -82,6 +101,7 @@ jobs:
   smoke:
     name: CLI smoke — Python 3.12 / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -96,10 +116,28 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: CLI smoke flags and legacy commands
+      - name: CLI smoke flags and legacy commands (save evidence)
         shell: bash
         run: |
-          python EGE2027.py --smoke
-          python EGE2027.py catalog
-          python EGE2027.py solve --task 13 --text "Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов."
-          printf '1\n13\nСеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов.\nКОНЕЦ\n\n0\n' | python EGE2027.py
+          set +e
+          python EGE2027.py --smoke > logs-smoke.txt 2>&1
+          smoke_rc=$?
+          python EGE2027.py catalog >> logs-smoke.txt 2>&1
+          catalog_rc=$?
+          python EGE2027.py solve --task 13 --text "Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов." >> logs-smoke.txt 2>&1
+          solve_rc=$?
+          printf '1\n13\nСеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов.\nКОНЕЦ\n\n0\n' | python EGE2027.py >> logs-smoke.txt 2>&1
+          menu_rc=$?
+          cat logs-smoke.txt
+          printf '\nsmoke_rc=%s\ncatalog_rc=%s\nsolve_rc=%s\nmenu_rc=%s\n' "$smoke_rc" "$catalog_rc" "$solve_rc" "$menu_rc" >> logs-smoke.txt
+          if [ "$smoke_rc" -ne 0 ] || [ "$catalog_rc" -ne 0 ] || [ "$solve_rc" -ne 0 ] || [ "$menu_rc" -ne 0 ]; then
+            exit 1
+          fi
+      - name: Upload smoke log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-smoke-${{ matrix.os }}-py3.12
+          path: EGE2027_V3/logs-smoke.txt
+          if-no-files-found: warn
+          retention-days: 14
