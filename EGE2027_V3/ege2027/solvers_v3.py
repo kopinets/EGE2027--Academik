@@ -786,32 +786,84 @@ def _eval_recurrence_ast(node: ast.AST, n: int, values: dict[int, int]) -> int:
 
 
 def solve_task16_recurrence(base_n: int, base_value: int, recurrence_rhs: str, query_expr: str, max_n: int) -> Solution:
+    """Вычисляет одношаговую рекурсию с ограниченным окном памяти."""
     if max_n < base_n or max_n > 200_000:
         raise ValueError("Аргумент рекурсии вне поддерживаемого диапазона 1..200000")
     rhs = ast.parse(recurrence_rhs.replace("^", "**"), mode="eval").body
+    query = ast.parse(query_expr.replace("^", "**"), mode="eval").body
+
+    lookbacks: list[int] = []
+    for node in ast.walk(rhs):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id == "F" and len(node.args) == 1):
+            continue
+        argument = node.args[0]
+        if (isinstance(argument, ast.BinOp) and isinstance(argument.op, ast.Sub)
+                and isinstance(argument.left, ast.Name) and argument.left.id == "n"
+                and isinstance(argument.right, ast.Constant)
+                and isinstance(argument.right.value, int) and argument.right.value > 0):
+            lookbacks.append(argument.right.value)
+        else:
+            raise ValueError("Поддерживаются только ссылки F(n-k) с положительным целым k")
+    if not lookbacks:
+        raise ValueError("В рекуррентной формуле не найдена ссылка на предыдущее значение F(n-k)")
+    lookback = max(lookbacks)
+
+    requested: set[int] = set()
+    for node in ast.walk(query):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id == "F" and len(node.args) == 1):
+            continue
+        argument = node.args[0]
+        if not isinstance(argument, ast.Constant) or not isinstance(argument.value, int):
+            raise ValueError("В итоговом выражении аргументы F должны быть целыми константами")
+        requested.add(argument.value)
+    if not requested:
+        raise ValueError("В итоговом выражении нет вызовов F(число)")
+    if any(index < base_n or index > max_n for index in requested):
+        raise ValueError("Итоговое выражение ссылается на значение вне вычисленного диапазона")
+
     values = {base_n: base_value}
+    requested_values: dict[int, int] = {}
+    if base_n in requested:
+        requested_values[base_n] = base_value
     for n in range(base_n + 1, max_n + 1):
         values[n] = _eval_recurrence_ast(rhs, n, values)
-    query = ast.parse(query_expr.replace("^", "**"), mode="eval").body
-    answer = _eval_recurrence_ast(query, max_n, values)
-    rhs_code = re.sub(r"F\s*\(([^()]*)\)", r"F[\1]", recurrence_rhs)
-    query_code = re.sub(r"F\s*\(([^()]*)\)", r"F[\1]", query_expr)
-    query_code = re.sub(r"(?<!/)\/(?!/)", "//", query_code)
+        if n in requested:
+            requested_values[n] = values[n]
+        cutoff = n - lookback
+        for old_n in tuple(values):
+            if old_n < cutoff and old_n not in requested:
+                del values[old_n]
+
+    query_values = dict(values)
+    query_values.update(requested_values)
+    answer = _eval_recurrence_ast(query, max_n, query_values)
+    rhs_code = re.sub(r"F\\s*\\(([^()]*)\\)", r"F[\\1]", recurrence_rhs)
+    query_code = re.sub(r"F\\s*\\(([^()]*)\\)", r"F[\\1]", query_expr)
+    query_code = re.sub(r"(?<!/)\\/(?!/)", "//", query_code)
+    keep_code = repr(sorted(requested))
     code = f'''F = {{{base_n}: {base_value}}}
+keep = set({keep_code})
 for n in range({base_n + 1}, {max_n + 1}):
     F[n] = {rhs_code}
+    cutoff = n - {lookback}
+    for old_n in tuple(F):
+        if old_n < cutoff and old_n not in keep:
+            del F[old_n]
 answer = {query_code}
 print(answer)'''
     return _solved(16, "recurrence", "evaluate_recurrence", answer,
                    {"base": [base_n, base_value], "recurrence": recurrence_rhs, "query": query_expr,
-                    "computed_values": len(values)},
+                    "computed_values": max_n - base_n + 1, "memory_window": lookback + 1},
                    [f"Базовое значение: F({base_n}) = {base_value}.",
                     f"Вычислены значения F(n) до n={max_n} снизу вверх.",
+                    f"Хранятся только последние {lookback + 1} значений и аргументы итогового выражения.",
                     f"Вычислено исходное выражение: {answer}."],
                    [f"F({base_n}) = {base_value}", f"F(n) = {recurrence_rhs}"],
                    code,
-                   ["Все ссылки F(k) в правой части указывают на уже вычисленные значения.", "Деление, если присутствует, должно быть точным."])
-
+                   ["Используется ограниченное окно значений вместо хранения всей таблицы рекурсии.",
+                    "Деление в выражении должно быть точным целочисленным."])
 
 def parse_task16(text: str) -> Solution:
     t = _normal(text).replace("×", "*")
