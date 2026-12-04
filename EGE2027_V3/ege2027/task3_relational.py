@@ -6,8 +6,9 @@ import io
 import zipfile
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Iterable, Sequence
 
 from .ioformats import read_workbook
 from .model import Solution
@@ -125,8 +126,8 @@ def solve_join_aggregate(left: Relation, right: Relation, query: JoinQuery) -> S
             if query.filter_column is not None and right_row[query.filter_column] != query.filter_value:
                 continue
             value = right_row[query.value_column]
-            if query.aggregate != "count" and (isinstance(value, bool) or not isinstance(value, (int, float))):
-                raise ValueError(f"Столбец {query.value_column!r} должен содержать числа")
+            if query.aggregate != "count" and (isinstance(value, bool) or not isinstance(value, (int, Fraction))):
+                raise ValueError(f"Столбец {query.value_column!r} должен содержать целые/рациональные числа")
             group = right_row[query.group_column] if query.group_column else None
             joined.append((group, value))
     if not joined:
@@ -147,14 +148,20 @@ def solve_join_aggregate(left: Relation, right: Relation, query: JoinQuery) -> S
         f"left_rows = {list(left.rows)!r}\nright_rows = {list(right.rows)!r}\n"
         f"left_key = {query.left_key!r}\nright_key = {query.right_key!r}\n"
         f"value_column = {query.value_column!r}\naggregate = {query.aggregate!r}\n"
-        f"filter_column = {query.filter_column!r}\nfilter_value = {query.filter_value!r}\n"
+        f"group_column = {query.group_column!r}\nfilter_column = {query.filter_column!r}\n"
+        f"filter_value = {query.filter_value!r}\n"
         "index = {}\nfor row in right_rows:\n    index.setdefault(row[right_key], []).append(row)\n"
-        "values = []\nfor lrow in left_rows:\n    for rrow in index.get(lrow[left_key], []):\n"
+        "groups = {}\nfor lrow in left_rows:\n    for rrow in index.get(lrow[left_key], []):\n"
         "        if filter_column is not None and rrow[filter_column] != filter_value:\n            continue\n"
-        "        values.append(rrow[value_column])\n"
-        "if aggregate == 'count':\n    answer = len(values)\n"
-        "elif aggregate == 'sum':\n    answer = sum(values)\n"
-        "elif aggregate == 'min':\n    answer = min(values)\nelse:\n    answer = max(values)\nprint(answer)"
+        "        key = rrow[group_column] if group_column is not None else None\n"
+        "        groups.setdefault(key, []).append(rrow[value_column])\n"
+        "def aggregate_values(values):\n"
+        "    if aggregate == 'count': return len(values)\n"
+        "    if aggregate == 'sum': return sum(values)\n"
+        "    if aggregate == 'min': return min(values)\n"
+        "    return max(values)\n"
+        "answer = {key: aggregate_values(values) for key, values in groups.items()}\n"
+        "if group_column is None: answer = answer[None]\nprint(answer)"
     )
     return Solution(3, "relational_database", "join_aggregate", "solved", str(answer),
                     {"groups": result, "joined_rows": len(joined)},
