@@ -116,7 +116,7 @@ def _infer_task_number(text: str, normalized: NormalizedText) -> tuple[int | Non
     if has_digit_term and has_greater_condition and not re.search(r"\bip[- ]?адрес", value):
         return 14, 86
 
-    number = _detect_task_legacy(value)
+    number = _detect_task_legacy(text)
     if number is not None:
         return number, 82
     return None, 0

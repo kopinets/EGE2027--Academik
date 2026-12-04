@@ -117,6 +117,12 @@ class CanonicalTaskIRTests(unittest.TestCase):
     def test_similar_process_count_does_not_become_task_14(self) -> None:
         self.assertIsNone(detect_task("Определите количество процессов, число которых больше девяти."))
 
+    def test_legacy_game_follow_up_detection_uses_original_number_words(self) -> None:
+        text = "Для игры, описанной в задании 19, найдите два наименьших значения S."
+        self.assertEqual(detect_task(text), 20)
+        ir = classify_task_ir(text)
+        self.assertEqual(ir.task_number, 20)
+
     def test_existing_ip_mask_detection_is_preserved(self) -> None:
         text = "Сеть задана IP-адресом 192.168.1.12 и маской 255.255.255.0."
         self.assertEqual(detect_task(text), 13)
