@@ -145,6 +145,7 @@ def solve_join_aggregate(left: Relation, right: Relation, query: JoinQuery) -> S
     result = {key: aggregate(values) for key, values in groups.items()}
     answer = result[None] if query.group_column is None else result
     code = (
+        "from fractions import Fraction\n"
         f"left_rows = {list(left.rows)!r}\nright_rows = {list(right.rows)!r}\n"
         f"left_key = {query.left_key!r}\nright_key = {query.right_key!r}\n"
         f"value_column = {query.value_column!r}\naggregate = {query.aggregate!r}\n"
