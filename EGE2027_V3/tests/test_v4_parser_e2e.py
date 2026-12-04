@@ -102,6 +102,7 @@ class Task23ExecutorEndToEndTests(unittest.TestCase):
 
 
 class Task15DivisibilityEndToEndTests(unittest.TestCase):
+    # «максимальное/минимальное» — допустимые синонимы направления оптимизации.
     """Проверяет пять формулировок логической задачи на одном точном интервале."""
 
     CASES = (

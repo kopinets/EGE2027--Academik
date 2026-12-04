@@ -750,7 +750,7 @@ def parse_task15(text: str) -> Solution:
     t = _normal(text)
     interval = re.search(r"(?:отрезок\s+\w+\s*=\s*)?\[\s*(\d+)\s*;\s*(\d+)\s*\]", t)
     divisor = re.search(r"ДЕЛ\s*\(\s*x\s*,\s*(\d+)\s*\)", t, re.I)
-    direction = "max" if re.search(r"наибольш", t, re.I) else "min" if re.search(r"наименьш", t, re.I) else None
+    direction = "max" if re.search(r"(?:наибольш|максимальн)", t, re.I) else "min" if re.search(r"(?:наименьш|минимальн)", t, re.I) else None
     if not interval or not divisor or not direction:
         return Solution(15, "logic_parameter", "divisibility_interval", "needs_input",
                         missing=["Интервал", "Фиксированный делитель в DEL(x,d)", "Найти наибольшее или наименьшее A"], confidence=40)
