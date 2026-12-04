@@ -1,12 +1,14 @@
 # T3 / Verification evidence packet — EGE2027 V4
 
-Дата обновления: 04.12.2026. Ветка: v4. HEAD: 84197c6c36c9b0856d05fc74a864a5e279eaefe2.
+Дата обновления: 04.12.2026. Ветка: v4. HEAD: 95d28938e7fefb57f68879508ea4924833e9eb98.
 
 ## Коммиты текущего прохода
 
 1. d9f038391138fee1bc5ad127493f6b6a5ab3c351 — двойная карта, классификатор/маршрутизация, CLI и регрессии.
 2. d4628126d4661e5274712132326775820c454312 — SOURCES, exam map docs, catalog, COVERAGE, первоначальный evidence packet.
 3. 84197c6c36c9b0856d05fc74a864a5e279eaefe2 — проверка ручного номера и разведение legacy №27.
+4. 31fe38f28451e790203566ffcbe31d35bceb2c1c — README V4 и синхронизация описания с картой.
+5. 95d28938e7fefb57f68879508ea4924833e9eb98 — graph input: неполные/невзвешенные структурированные данные приводят к needs_input, без image/OCR веток; изменены два E2E-теста.
 
 ## Источники и карта
 
@@ -38,13 +40,20 @@
 
 - Workflow run 47425497932: job summaries завершились failure; у выбранных jobs fetch_workflow_job_steps вернул steps=[]; загрузка логов — 404 BlobNotFound.
 - Workflow run 47426382102: jobs также завершились failure до доступных step summaries; для lint job fetch_workflow_job_steps вернул steps=[].
-- Классификация обоих запусков: **UNAVAILABLE до подтверждённого старта runner**. Это не PASS и не подтверждённый кодовый FAIL.
+- Workflow run 47427255361 (после I13 graph-input commit): все 11 jobs завершились failure; у четырёх проверенных jobs fetch_workflow_job_steps вернул steps=[].
+- Классификация всех трёх запусков: **UNAVAILABLE до подтверждённого старта runner**. Это не PASS и не подтверждённый кодовый FAIL.
+
+## I13 / graph input
+
+В коммите 95d28938e7fefb57f68879508ea4924833e9eb98 удалена специальная обработка visual/image-only входа и все ссылки на OCR из graph_input.py. Любая нехватка структурированных данных возвращает needs_input; для weighted graph запрашиваются веса и таблица расстояний в текстовом/CSV/TSV виде. Тесты закрепляют этот контракт. Реальный targeted test остаётся pending.
+
+Поиск GitHub code search по строкам OCR, image_only и скриншот вернул 0 совпадений, но search API отдал incomplete_results=true; поэтому это не считается полным доказательством глобально чистого дерева.
 
 ## T3 Windows
 
 RUN_TESTS.bat владельцем не запускался; T3.log отсутствует.
 
-## Ранее записанные выборочные проверки (исторические, не повторены на HEAD 84197c6)
+## Ранее записанные выборочные проверки (исторические, не повторены на HEAD 95d2893)
 
 - sanitizer: 11/11 на Python 3.13.5;
 - virtual read-only files: 4/4 на Python 3.13.5;
