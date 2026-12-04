@@ -8,8 +8,8 @@ from typing import Any
 from .normalize import NormalizedText, normalize_text
 from .lexicon import find_groups, has_group
 from .model import Solution
+from .exam_map import resolve_exam, get_task_spec
 from .graph_input import solve_task1_from_input
-from .task3_pipeline import solve_task3_from_text
 from .task3_pipeline import solve_task3_from_text
 from .solvers_714 import (parse_task7, parse_task11, parse_task14, solve_task7_audio,
                           solve_task7_image_saving, solve_task7_transfer, solve_task11_alphabet)
@@ -19,23 +19,28 @@ from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, pa
                          solve_task26_file, parse_task27)
 
 
-def _detect_task_legacy(text: str) -> int | None:
-    t=text.lower().replace("ё","е")
-    # Специальные формулировки распознаются до общих ключевых слов.
-    if ("соедините таблицы" in t or "соединить таблицы" in t or "реляционн" in t):
-        return 3
-    if ("соедините таблицы" in t or "соединить таблицы" in t or "реляционн" in t):
+def _detect_task_legacy(text: str, exam: str = "2027") -> int | None:
+    """Распознаёт семейство по маркерам выбранной карты экзамена."""
+    t = text.lower().replace("ё", "е")
+    if "соедините таблицы" in t or "соединить таблицы" in t or "реляционн" in t:
         return 3
     if (("граф 1" in t and "граф 2" in t) or ("схема a" in t and "схема b" in t)
             or ("сопостав" in t and ("граф" in t or "схем" in t))
             or ("матриц" in t and "смежност" in t and ("граф" in t or "вершин" in t))):
         return 1
     if ("поединок" in t and ("глава ii" in t or "главе ii" in t or "глава 2" in t)
-            and any(marker in t for marker in ("слово и", "слова и", "букву и", "отдельного слова", "подсчитайте количество слов"))): return 10
-    if ("исполнитель преобразует число" in t and "прибавь 1" in t
-            and "поменяй местами" in t): return 23
-    if ("ip-адрес" in t and "маск" in t) or ("сеть задана" in t and "маской" in t): return 13
-    if "кинетическ" in t and "кластер" in t: return 27
+            and any(marker in t for marker in ("слово и", "слова и", "букву и", "отдельного слова", "подсчитайте количество слов"))):
+        return 10 if exam == "legacy2026" else None
+    if "исполнитель преобразует число" in t and "прибавь 1" in t and "поменяй местами" in t:
+        return 23 if exam == "legacy2026" else 13
+    if ("ip-адрес" in t and "маск" in t) or ("сеть задана" in t and "маской" in t):
+        return 13 if exam == "legacy2026" else 10
+    if ("машин" in t and "тьюринг" in t) or ("таблиц" in t and "переход" in t and "лент" in t):
+        return 12
+    if (("кратчайш" in t or "минимальн" in t) and ("граф" in t or "ребер" in t)
+            and ("ациклическ" in t or "ориентированн" in t)):
+        return 23
+    if "кинетическ" in t and ("кластер" in t or "частиц" in t): return 27
     if "журнал" in t and ("сервер" in t or "резервн" in t): return 26
     if (("параллельно выполняются" in t or "выполняться параллельно" in t)
             and ("процесс" in t or "зависит от процесса" in t)): return 22
@@ -49,15 +54,15 @@ def _detect_task_legacy(text: str) -> int | None:
     if "корректным арифметическим выражением" in t and ("ведущ" in t or "непрерывной последовательности" in t): return 24
     if "маской числа" in t or ("делящ" in t and "маск" in t): return 25
     if "простых множител" in t and "16" in t: return 25
-    if "f(n)" in t.lower() or ("рекуррент" in t and "значение" in t): return 16
+    if "f(n)" in t or ("рекуррент" in t and "значение" in t): return 16
     if "дел(x" in t or ("отрезок" in t and "наибольшего натурального числа a" in t): return 15
     if "каждой строке пять натуральных чисел" in t or "удвоенная сумма максимального" in t: return 9
     if "пятибуквенные слова" in t or ("слова" in t and "алфавитном порядке" in t and "номер" in t): return 8
-    if "условию фано" in t or "кодовые слова" in t and "двоичн" in t: return 4
+    if "условию фано" in t or ("кодовые слова" in t and "двоичн" in t): return 4
     if "таблиц" in t and ("функции f" in t or "истинности" in t): return 2
     if ("арифметического выражения" in t or "операнды" in t) and "систем" in t: return 14
-    if any(x in t for x in ("частотой дискретизации","оцифровывается","звукозапис","растровое изображение","фотограф")): return 7
-    if any(x in t for x in ("серийный номер","идентификатор","мощность алфавита","символов в алфавите")) and any(x in t for x in ("байт","памят","символ")): return 11
+    if any(x in t for x in ("частотой дискретизации", "оцифровывается", "звукозапис", "растровое изображение", "фотограф")): return 7
+    if any(x in t for x in ("серийный номер", "идентификатор", "мощность алфавита", "символов в алфавите")) and any(x in t for x in ("байт", "памят", "символ")): return 11
     if "робот" in t and ("клет" in t or "стен" in t): return 18
     if "последовательност" in t and ("пара" in t or "файл" in t): return 17
     return None
@@ -76,10 +81,13 @@ class TaskIR:
     warnings: tuple[str, ...]
     normalized: NormalizedText
     matched_groups: tuple[str, ...]
+    exam: str
+    provenance: dict[str, Any]
 
     def semantic_key(self) -> tuple[Any, ...]:
         """Возвращает только семантические поля, без исходной фразы и её оформления."""
         return (
+            self.exam,
             self.task_number,
             self.subtype,
             tuple(sorted(self.slots.items())),
@@ -89,7 +97,9 @@ class TaskIR:
     def to_dict(self) -> dict[str, Any]:
         """Преобразует IR в JSON-совместимый объект для CLI и диагностических тестов."""
         return {
-            "schema": "ege2027.task-ir.v1",
+            "schema": "ege2027.task-ir.v2",
+            "exam": self.exam,
+            "provenance": dict(self.provenance),
             "task_number": self.task_number,
             "subtype": self.subtype,
             "slots": dict(self.slots),
@@ -108,7 +118,7 @@ class TaskIR:
         }
 
 
-def _infer_task_number(text: str, normalized: NormalizedText) -> tuple[int | None, int]:
+def _infer_task_number(text: str, normalized: NormalizedText, exam: str = "2027") -> tuple[int | None, int]:
     """Первый этап классификации: определение номера по сильным признакам."""
     value = normalized.text
     raw_value = text.lower().replace("ё", "е")
@@ -134,7 +144,7 @@ def _infer_task_number(text: str, normalized: NormalizedText) -> tuple[int | Non
     if has_digit_term and has_greater_condition and not re.search(r"\bip[- ]?адрес", value):
         return 14, 86
 
-    number = _detect_task_legacy(text)
+    number = _detect_task_legacy(text, exam)
     if number is not None:
         return number, 82
     return None, 0
@@ -143,6 +153,7 @@ def _infer_task_number(text: str, normalized: NormalizedText) -> tuple[int | Non
 def _classify_subtype(
     task_number: int | None,
     normalized: NormalizedText,
+    exam: str = "2027",
 ) -> tuple[str | None, dict[str, Any], tuple[str, ...], int, tuple[str, ...]]:
     """Второй этап: определение подтипа и заполнение извлекаемых слотов."""
     value = normalized.text
@@ -153,7 +164,6 @@ def _classify_subtype(
     subtype: str | None = None
 
     if task_number == 1:
-        has_image = any(token in value for token in ("рисунк", "изображен", "схемы на рисунке"))
         graph_sections = (
             ("граф 1" in value and "граф 2" in value)
             or ("схема a" in value and "схема b" in value)
@@ -165,18 +175,14 @@ def _classify_subtype(
             and ("to" in value or "target" in value or "куда" in value)
         )
         has_edge_data = bool(re.search(r"(?m)^\s*[^\s,;|]+\s*(?:-|,|;|\t|\|)\s*[^\s,;|]+\s*$", value))
-        if has_image and not (graph_sections or has_csv_columns or has_edge_data):
-            subtype, confidence = "graph_image_only_unsupported", 90
-            features.extend(("graph_mapping", "image_input"))
-            missing.append("Текстовое описание двух графов или таблица рёбер; OCR изображения не выполняется")
-        elif graph_sections or has_csv_columns:
-            subtype, confidence = "graph_edge_list_isomorphism", 88
-            features.extend(("graph_mapping", "edge_list_extraction", "adjacency_matrix"))
-            slots["input_mode"] = "csv" if has_csv_columns else "text"
-        elif "граф" in value or "схем" in value:
-            subtype, confidence = "graph_edge_list_isomorphism", 72
+        if graph_sections or has_csv_columns or has_edge_data:
+            subtype, confidence = "graph_edge_list_isomorphism", 78
             features.extend(("graph_mapping", "edge_list_extraction"))
-            missing.append("Два явно разделённых списка рёбер или таблица graph/from/to")
+            slots["input_mode"] = "csv" if has_csv_columns else "text"
+        elif "граф" in value or "схем" in value or "расстояни" in value:
+            subtype, confidence = "weighted_graph_mapping", 55
+            features.extend(("graph_mapping", "weighted_distance_table"))
+            missing.append("Текстовый список рёбер с весами и таблица расстояний; пример: A,B,12; B,C,7")
     elif task_number == 2:
         if "таблиц" in value and any(token in value for token in ("истинност", "функци", "логичес")):
             subtype, confidence = "truth_table_column_order", 88
@@ -190,23 +196,6 @@ def _classify_subtype(
             features.extend(("relational_database", "join", "table_extraction"))
             if not has_aggregate:
                 missing.append("Агрегат и столбец для вычисления")
-    elif task_number == 4:
-        if "таблиц" in value and any(token in value for token in ("истинност", "функци", "логичес")):
-            subtype, confidence = "truth_table_column_order", 88
-            features.extend(("boolean_logic", "truth_table"))
-    elif task_number == 3:
-        has_tables = value.count("таблица") >= 2 or value.count("table") >= 2
-        has_join = any(token in value for token in ("соедин", "объедин", "join", "ключи"))
-        has_aggregate = any(token in value for token in ("сумм", "минимум", "максимум", "количество", "aggregate", "операция"))
-        if has_tables and has_join:
-            subtype, confidence = "relational_join_aggregate", 88 if has_aggregate else 74
-            features.extend(("relational_database", "join", "table_extraction"))
-            if not has_aggregate:
-                missing.append("Агрегат и столбец для вычисления")
-    elif task_number == 4:
-        if "таблиц" in value and any(token in value for token in ("истинност", "функци", "логичес")):
-            subtype, confidence = "truth_table_column_order", 88
-            features.extend(("boolean_logic", "truth_table"))
     elif task_number == 4:
         if "фано" in value or ("кодовы" in value and "двоич" in value):
             subtype, confidence = "binary_prefix_code", 84
@@ -237,7 +226,11 @@ def _classify_subtype(
             features.extend(("spreadsheet", "row_filter"))
             slots["required_columns"] = 5
     elif task_number == 10:
-        if any(token in value for token in ("глав", "одт", "поединок")) and any(token in value for token in ("слов", "букв", "встреч")):
+        if exam == "2027":
+            if "маск" in value and ("ip" in value or "сеть" in value or "адрес" in value):
+                subtype, confidence = "ipv4_network_address", 92
+                features.extend(("ipv4", "subnet_mask"))
+        elif any(token in value for token in ("глав", "одт", "поединок")) and any(token in value for token in ("слов", "букв", "встреч")):
             subtype, confidence = "document_chapter_word_count", 88
             features.extend(("document", "whole_word_count"))
             slots["chapter"] = 2
@@ -248,10 +241,23 @@ def _classify_subtype(
         if any(token in value for token in ("алфавит", "символ", "идентификатор", "серийн")) and any(token in value for token in ("памят", "байт", "номер", "запис")):
             subtype, confidence = "alphabet_capacity_or_storage", 82
             features.extend(("alphabet", "information_volume"))
+    elif task_number == 12:
+        if exam == "2027" and ("тьюринг" in value or ("таблиц" in value and "переход" in value)):
+            subtype, confidence = "turing_machine", 90
+            features.extend(("transition_table", "tape_interpreter"))
+            missing.append("Структурированная таблица переходов: state,read,write,move,next_state; начальное состояние и исходная лента")
+        elif exam == "legacy2026" and ("редактор" in value or "заменить" in value or "пока нашлось" in value):
+            subtype, confidence = "string_editor", 88
+            features.extend(("string_rewriting", "ordered_rules"))
+            missing.append("Начальная строка и последовательность правил ЗАМЕНИТЬ")
     elif task_number == 13:
-        if "маск" in value and ("ip" in value or "сеть" in value or "адрес" in value):
-            subtype, confidence = "ipv4_network_address", 92
-            features.extend(("ipv4", "subnet_mask"))
+        if exam == "legacy2026":
+            if "маск" in value and ("ip" in value or "сеть" in value or "адрес" in value):
+                subtype, confidence = "ipv4_network_address", 92
+                features.extend(("ipv4", "subnet_mask"))
+        elif "исполнитель" in value or "программ" in value:
+            subtype, confidence = "number_executor_count", 88
+            features.extend(("state_dp", "executor_commands"))
     elif task_number == 14:
         is_digit_count = (
             (has_group(value, "number.digit") or has_group(value, "number.place"))
@@ -313,17 +319,23 @@ def _classify_subtype(
             else:
                 missing.append("Момент времени в миллисекундах")
     elif task_number == 23:
-        has_add_one = bool(
-            re.search(r"\b(?:прибавь|прибавить|добавь|добавить)\s+(?:на\s+)?1\b", value)
-            or re.search(r"\bувелич\w*\s+(?:числ\w*\s+)?на\s+1\b", value)
-        )
-        has_digit_swap = bool(
-            re.search(r"\bпоменя\w*\s+местами\b", value)
-            or re.search(r"\b(?:перестав\w*|перестанов\w*)\b", value)
-        )
-        if has_add_one and has_digit_swap:
-            subtype, confidence = "executor_program_count", 90
-            features.append("monotone_state_dp")
+        if exam == "2027":
+            if "граф" in value or "ребер" in value or "расстояни" in value:
+                subtype, confidence = "weighted_dag_shortest_path", 88
+                features.extend(("weighted_graph", "dag", "shortest_path"))
+                missing.append("Файл со столбцами from,to,weight (CSV/TSV/TXT), начальная и конечная вершины")
+        else:
+            has_add_one = bool(
+                re.search(r"\b(?:прибавь|прибавить|добавь|добавить)\s+(?:на\s+)?1\b", value)
+                or re.search(r"\bувелич\w*\s+(?:числ\w*\s+)?на\s+1\b", value)
+            )
+            has_digit_swap = bool(
+                re.search(r"\bпоменя\w*\s+местами\b", value)
+                or re.search(r"\b(?:перестав\w*|перестанов\w*)\b", value)
+            )
+            if has_add_one and has_digit_swap:
+                subtype, confidence = "executor_program_count", 90
+                features.append("monotone_state_dp")
     elif task_number == 24:
         if "арифметическ" in value and ("непрерыв" in value or "корректн" in value):
             subtype, confidence = "longest_valid_arithmetic_fragment", 84
@@ -350,16 +362,23 @@ def _classify_subtype(
     return subtype, slots, tuple(dict.fromkeys(features)), confidence, tuple(dict.fromkeys(missing))
 
 
-def classify_task_ir(text: str, task_hint: int | None = None) -> TaskIR:
+def classify_task_ir(text: str, task_hint: int | None = None, exam: str = "2027") -> TaskIR:
     """Выполняет двухэтапную классификацию: номер задания, затем подтип и слоты."""
     normalized = normalize_text(text)
+    selected_exam, exam_error, exam_marker = resolve_exam(text, exam, task_hint)
     if task_hint is not None and not 1 <= task_hint <= 27:
         raise ValueError("Номер задания должен находиться в диапазоне 1..27")
-    inferred_number, number_confidence = _infer_task_number(text, normalized)
-    task_number = task_hint if task_hint is not None else inferred_number
-    subtype, slots, features, subtype_confidence, missing = _classify_subtype(
-        task_number, normalized
-    )
+    if exam_error:
+        inferred_number, number_confidence = None, 0
+        task_number = task_hint
+        subtype, slots, features, subtype_confidence = None, {}, (), 0
+        missing = (exam_error,)
+    else:
+        inferred_number, number_confidence = _infer_task_number(text, normalized, selected_exam or "2027")
+        task_number = task_hint if task_hint is not None else inferred_number
+        subtype, slots, features, subtype_confidence, missing = _classify_subtype(
+            task_number, normalized, selected_exam or "2027"
+        )
     matched = tuple(group.key for group in find_groups(normalized.text))
     warnings = normalized.ambiguous_slots
     if task_hint is not None and inferred_number is not None and inferred_number != task_hint:
@@ -381,64 +400,140 @@ def classify_task_ir(text: str, task_hint: int | None = None) -> TaskIR:
         warnings=warnings,
         normalized=normalized,
         matched_groups=matched,
+        exam=selected_exam or "2027",
+        provenance={
+            "task_number": {
+                "kind": "condition_text" if inferred_number is not None else "explicit_task_hint",
+                "excerpt": text[:240],
+            },
+            "exam": {
+                "kind": "marker" if exam_marker is not None else "default_or_flag",
+                "value": selected_exam or "unresolved",
+            },
+            "slots": {
+                key: {"kind": "condition_text", "excerpt": text[:240]} for key in slots
+            },
+        },
     )
 
 
-def detect_task(text: str) -> int | None:
-    """Совместимый интерфейс: возвращает номер только при уверенном распознавании."""
-    ir = classify_task_ir(text)
+def detect_task(text: str, exam: str = "2027", task_hint: int | None = None) -> int | None:
+    """Совместимый интерфейс с явным выбором карты экзамена."""
+    ir = classify_task_ir(text, task_hint=task_hint, exam=exam)
     if ir.task_number is not None and ir.confidence >= 40:
         return ir.task_number
     return None
 
 
-def solve_text(text: str, task: int | None = None, data_file: str | None = None, sheet: str | None = None) -> Solution:
+def solve_text(
+    text: str,
+    task: int | None = None,
+    data_file: str | None = None,
+    sheet: str | None = None,
+    exam: str = "2027",
+) -> Solution:
     if not text.strip():
-        return Solution(task,"unknown","unknown","needs_input",missing=["Текст условия"],confidence=0)
-    detected=detect_task(text)
-    chosen=task if task is not None else detected
+        return Solution(task, "unknown", "unknown", "needs_input", missing=["Текст условия"], confidence=0)
+    selected_exam, exam_error, _ = resolve_exam(text, exam, task)
+    if exam_error or selected_exam is None:
+        return Solution(
+            task, "exam_map", "exam_map_conflict", "needs_input",
+            warnings=[exam_error or "Не удалось выбрать карту экзамена."],
+            missing=["Укажите редакцию параметром --exam 2027 или --exam legacy2026."],
+            confidence=0,
+        )
+    detected = detect_task(text, selected_exam, task_hint=task)
+    chosen = task if task is not None else detected
     if task is not None and detected is not None and task != detected:
-        return Solution(task,"input_validation","task_number_mismatch","needs_input",
-            warnings=[f"Вручную указан номер {task}, но текст больше похож на задание {detected}. Проверьте номер; принудительный запуск не выполнялся."],
-            missing=["Подтвердите правильный номер задания"],confidence=95)
-    if chosen==1:return solve_task1_from_input(text, data_file)
-    if chosen==3:return solve_task3_from_text(text, data_file)
-    if chosen==3:return solve_task3_from_text(text, data_file)
-    if chosen==2:return parse_task2(text)
-    if chosen==4:return parse_task4(text)
-    if chosen==7:return parse_task7(text)
-    if chosen==8:return parse_task8(text)
-    if chosen==9:
-        return solve_task9_file(data_file, sheet) if data_file else Solution(9,"spreadsheet_rows","count_matching_rows","needs_input",missing=["Путь к файлу электронной таблицы (ODS/XLSX/CSV/TSV/TXT)"],confidence=70)
-    if chosen==10:
+        return Solution(task, "input_validation", "task_number_mismatch", "needs_input",
+            warnings=[f"Вручную указан номер {task}, но текст больше похож на задание {detected} в карте {selected_exam}."],
+            missing=["Подтвердите правильный номер задания"], confidence=95)
+    if chosen == 1:
+        return solve_task1_from_input(text, data_file)
+    if chosen == 3:
+        return solve_task3_from_text(text, data_file)
+    if chosen == 2: return parse_task2(text)
+    if chosen == 4: return parse_task4(text)
+    if chosen == 7: return parse_task7(text)
+    if chosen == 8: return parse_task8(text)
+    if chosen == 9:
+        return solve_task9_file(data_file, sheet) if data_file else Solution(9, "spreadsheet_rows", "count_matching_rows", "needs_input",
+            missing=["Путь к файлу электронной таблицы (ODS/XLSX/CSV/TSV/TXT)"], confidence=70)
+    if chosen == 10:
+        spec = get_task_spec(10, selected_exam)
+        if spec.solver_family == "ipv4_network_address":
+            result = parse_task13(text)
+            result.task = 10
+            return result
         if not data_file:
-            return Solution(10,"document_text","count_word_in_chapter","needs_input",missing=["Путь к файлу ODT с текстом произведения"],confidence=70)
+            return Solution(10, "document_text", "count_word_in_chapter", "needs_input",
+                missing=["Путь к файлу ODT с текстом произведения"], confidence=70)
         if Path(data_file).suffix.lower() != ".odt":
-            return Solution(10,"document_text","count_word_in_chapter","needs_input",warnings=["Для стандартного варианта №10 требуется файл ODT; другой формат не будет прочитан как ODT."],missing=["Файл .odt"],confidence=55)
+            return Solution(10, "document_text", "count_word_in_chapter", "needs_input",
+                warnings=["Для legacy2026 №10 требуется файл ODT; другой формат не читается как ODT."],
+                missing=["Файл .odt"], confidence=55)
         try:
             return solve_task10_odt(data_file)
-        except Exception as exc:
-            return Solution(10,"document_text","count_word_in_chapter","needs_input",warnings=[str(exc)],confidence=40)
-    if chosen==11:return parse_task11(text)
-    if chosen==13:return parse_task13(text)
-    if chosen==14:return parse_task14(text)
-    if chosen==15:return parse_task15(text)
-    if chosen==16:return parse_task16(text)
-    if chosen in (19,20,21):return parse_game(text, chosen)
-    if chosen==22:
+        except (OSError, ValueError, KeyError) as exc:
+            return Solution(10, "document_text", "count_word_in_chapter", "needs_input",
+                warnings=[str(exc)], confidence=40)
+    if chosen == 11: return parse_task11(text)
+    if chosen == 12:
+        spec = get_task_spec(12, selected_exam)
+        if spec.solver_family == "turing_machine":
+            return Solution(12, "turing_machine", "execute_transition_table", "needs_input",
+                missing=["Таблица переходов в структурированном виде: state,read,write,move,next_state; начальное состояние и исходная лента."],
+                confidence=65)
+        from .string_editor import parse_editor_program, solve_task12_editor
+        initial = re.search(r"(?:исходн\w* строк\w*|начальн\w* строк\w*)\s*[:=]\s*([^\r\n]+)", text, re.I)
+        try:
+            rules = parse_editor_program(text)
+        except ValueError as exc:
+            return Solution(12, "string_editor", "ordered_first_occurrence_replacement", "needs_input",
+                warnings=[str(exc)], missing=["Правила ЗАМЕНИТЬ"], confidence=40)
+        if not initial:
+            return Solution(12, "string_editor", "ordered_first_occurrence_replacement", "needs_input",
+                missing=["Начальная строка (например: «исходная строка: 000000»)"], confidence=55)
+        return solve_task12_editor(initial.group(1).strip().strip("«»"), rules)
+    if chosen == 13:
+        spec = get_task_spec(13, selected_exam)
+        if spec.solver_family == "number_executor_count":
+            result = parse_task23(text)
+            result.task = 13
+            return result
+        result = parse_task13(text)
+        result.task = 13
+        return result
+    if chosen == 14: return parse_task14(text)
+    if chosen == 15: return parse_task15(text)
+    if chosen == 16: return parse_task16(text)
+    if chosen in (19, 20, 21): return parse_game(text, chosen)
+    if chosen == 22:
         target = re.search(r"на\s+(\d+)\s*-?й\s+(?:мс|миллисекунд\w*)", text, re.I)
         if not target:
             target = re.search(r"(?:момент|время)\s*(?:t\s*=\s*)?(\d+)\s*мс", text, re.I)
         if not data_file:
-            return Solution(22,"parallel_processes","count_active_at_time","needs_input",missing=["Путь к файлу с ID, длительностью и зависимостями процессов"],confidence=65)
+            return Solution(22, "parallel_processes", "count_active_at_time", "needs_input",
+                missing=["Путь к файлу с ID, длительностью и зависимостями процессов"], confidence=65)
         if not target:
-            return Solution(22,"parallel_processes","count_active_at_time","needs_input",missing=["Момент времени в миллисекундах из условия"],confidence=55)
+            return Solution(22, "parallel_processes", "count_active_at_time", "needs_input",
+                missing=["Момент времени в миллисекундах из условия"], confidence=55)
         return solve_task22_file(data_file, int(target.group(1)), sheet)
-    if chosen==23:return parse_task23(text)
-    if chosen==24:
-        return solve_task24_file(data_file) if data_file else Solution(24,"string_analysis","longest_valid_arithmetic_fragment","needs_input",missing=["Путь к текстовому файлу со строкой"],confidence=70)
-    if chosen==25:
-        t=text.lower().replace("ё","е")
+    if chosen == 23:
+        spec = get_task_spec(23, selected_exam)
+        if spec.solver_family == "weighted_dag_shortest_path":
+            return Solution(23, "weighted_dag", "shortest_path", "unsupported",
+                warnings=["Решатель кратчайшего пути во взвешенном DAG ещё не реализован; не подменяйте его старым исполнителем."],
+                missing=["Требуется DAG solver с Decimal/Fraction, проверкой ацикличности и независимым алгоритмом; вход: from,to,weight плюс source,target."],
+                confidence=20)
+        result = parse_task23(text)
+        result.task = 23
+        return result
+    if chosen == 24:
+        return solve_task24_file(data_file) if data_file else Solution(24, "string_analysis", "longest_valid_arithmetic_fragment", "needs_input",
+            missing=["Путь к текстовому файлу со строкой"], confidence=70)
+    if chosen == 25:
+        t = text.lower().replace("ё", "е")
         if "маск" in t:
             pm = re.search(r"маск(?:а|е|у|ой)?\s+(\d[0-9?*]+)", text, re.I)
             dm = re.search(r"делящ\w*\s+на\s+(\d+)", text, re.I)
@@ -448,15 +543,20 @@ def solve_text(text: str, task: int | None = None, data_file: str | None = None,
                 raw_limit = re.sub(r"\s", "", lm.group(1))
                 limit = safe_integer_expression(normalize_expression_text(raw_limit))
                 return solve_task25_mask(pm.group(1), int(dm.group(1)), limit)
-            return Solution(25,"number_masks","mask_divisibility","needs_input",missing=["Маска числа, делитель и верхняя граница"],confidence=45)
+            return Solution(25, "number_masks", "mask_divisibility", "needs_input",
+                missing=["Маска числа, делитель и верхняя граница"], confidence=45)
         startm = re.search(r"больш(?:ие|их)\s+([\d\s]+)", text, re.I)
-        return solve_task25_semiprimes(int(re.sub(r"\s", "", startm.group(1)))) if startm else Solution(25,"number_masks","semiprime_digit_pattern","needs_input",missing=["Нижняя граница перебора"],confidence=40)
-    if chosen==26:
-        return solve_task26_file(data_file) if data_file else Solution(26,"server_log","client_and_backup_sizes","needs_input",missing=["Путь к текстовому журналу сервера"],confidence=65)
-    if chosen==27:
+        return solve_task25_semiprimes(int(re.sub(r"\s", "", startm.group(1)))) if startm else Solution(25, "number_masks", "semiprime_digit_pattern", "needs_input",
+            missing=["Нижняя граница перебора"], confidence=40)
+    if chosen == 26:
+        return solve_task26_file(data_file) if data_file else Solution(26, "server_log", "client_and_backup_sizes", "needs_input",
+            missing=["Путь к текстовому журналу сервера"], confidence=65)
+    if chosen == 27:
         return parse_task27(text, data_file, sheet)
-    return Solution(chosen,"unknown","unknown","unsupported",warnings=[f"Для задания {chosen if chosen is not None else 'AUTO'} нет подтверждённого решателя этого подтипа."],
-                    missing=["Нужна реализация соответствующего подтипа или уточнение входных данных"],confidence=10)
+    return Solution(chosen, "unknown", "unknown", "unsupported",
+        warnings=[f"Для задания {chosen if chosen is not None else 'AUTO'} в карте {selected_exam} нет подтверждённого решателя этого подтипа."],
+        missing=["Нужна реализация соответствующего подтипа или уточнение входных данных"], confidence=10)
+
 
 
 def render_solution(result: Solution) -> str:

@@ -30,11 +30,11 @@ from ege2027.engine import (
     solve_text,
 )
 
-VERSION = "3.0.0-alpha3"
-FILE_TASKS = {9, 10, 22, 24, 26, 27}
+VERSION = "4.0.0-dev
+FILE_TASKS = {9, 12, 22, 23, 24, 26, 27}
 
 BANNER = f"""==============================================================
-             EGE2027 ADVANCED V3 — УЧЕБНАЯ СИСТЕМА
+             EGE2027 ADVANCED V4 — УЧЕБНАЯ СИСТЕМА
                          {VERSION}
 ==============================================================
 Полностью офлайн: Python, детерминированные правила и алгоритмы.
@@ -66,12 +66,12 @@ def run_tests() -> int:
 def run_smoke() -> int:
     """Небольшой детерминированный smoke-тест реального маршрута CLI."""
     sample = (
-        "Сеть задана IP-адресом узла 95.106.135.150 и маской "
+        "Задание №10. Сеть задана IP-адресом узла 95.106.135.150 и маской "
         "255.255.255.0. Найдите IP-адрес сети и сумму октетов."
     )
-    result = solve_text(sample, 13)
+    result = solve_text(sample, 10)
     if result.status == "solved" and result.answer == 336:
-        print("CLI smoke: OK (№13, ответ 336)")
+        print("CLI smoke: OK (2027 №10, ответ 336)")
         return 0
     print(f"CLI smoke: FAIL (status={result.status}, answer={result.answer!r})")
     return 1
@@ -106,7 +106,7 @@ def _solve_interactively() -> None:
     sheet = None
     resolved_task = task if task is not None else detect_task(text)
     if resolved_task in FILE_TASKS:
-        data_file = input("Путь к файлу с данными (ODT для №10; ODS/XLSX/CSV/TSV/TXT для остальных): ").strip().strip('"')
+        data_file = input("Путь к файлу с данными (ODS/XLSX/CSV/TSV/TXT для №9, №12, №22, №23, №24, №26, №27; ODT только для legacy2026 №10): ").strip().strip('"')
         if not data_file:
             data_file = None
         elif not Path(data_file).is_file():
@@ -174,7 +174,7 @@ def interactive() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="EGE2027 Advanced V3 — полностью офлайн-решатель и учебная система"
+        description="EGE2027 Advanced V4 — полностью офлайн-решатель и учебная система"
     )
     parser.add_argument("--selftest", action="store_true", help="неинтерактивно запустить полный unittest-набор")
     parser.add_argument("--smoke", action="store_true", help="неинтерактивно проверить базовый CLI-сценарий")
@@ -182,6 +182,7 @@ def main() -> int:
 
     solve = sub.add_parser("solve", help="решить текстовое условие")
     solve.add_argument("--task", default="AUTO", help="номер 1–27 или AUTO")
+    solve.add_argument("--exam", choices=("2027", "legacy2026", "auto"), default="2027", help="карта экзамена: утверждённая 2027 (по умолчанию) или legacy 2026")
     solve.add_argument("--text", help="условие одной строкой; без него текст читается из stdin")
     solve.add_argument("--data", help="файл входных данных для табличных/файловых задач")
     solve.add_argument("--sheet", help="имя листа ODS/XLSX")
@@ -209,10 +210,10 @@ def main() -> int:
         if args.data and not Path(args.data).is_file():
             parser.error(f"Файл данных не найден: {args.data}")
         if args.show_parse:
-            parse_ir = classify_task_ir(text, task_hint=task)
+            parse_ir = classify_task_ir(text, task_hint=task, exam=args.exam)
             print("=== PARSE VIEW (канонический TaskIR) ===")
             print(json.dumps(parse_ir.to_dict(), ensure_ascii=False, indent=2))
-        result = solve_text(text, task, data_file=args.data, sheet=args.sheet)
+        result = solve_text(text, task, data_file=args.data, sheet=args.sheet, exam=args.exam)
         print(render_solution(result))
         return 0 if result.status == "solved" else 2
     return interactive()
