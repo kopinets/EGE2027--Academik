@@ -8,6 +8,7 @@ from typing import Any
 from .normalize import NormalizedText, normalize_text
 from .lexicon import find_groups, has_group
 from .model import Solution
+from .graph_input import solve_task1_from_input
 from .solvers_714 import (parse_task7, parse_task11, parse_task14, solve_task7_audio,
                           solve_task7_image_saving, solve_task7_transfer, solve_task11_alphabet)
 from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, parse_task15, parse_task16,
@@ -19,6 +20,10 @@ from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, pa
 def _detect_task_legacy(text: str) -> int | None:
     t=text.lower().replace("ё","е")
     # Специальные формулировки распознаются до общих ключевых слов.
+    if (("граф 1" in t and "граф 2" in t) or ("схема a" in t and "схема b" in t)
+            or ("сопостав" in t and ("граф" in t or "схем" in t))
+            or ("матриц" in t and "смежност" in t and ("граф" in t or "вершин" in t))):
+        return 1
     if ("поединок" in t and ("глава ii" in t or "главе ii" in t or "глава 2" in t)
             and any(marker in t for marker in ("слово и", "слова и", "букву и", "отдельного слова", "подсчитайте количество слов"))): return 10
     if ("исполнитель преобразует число" in t and "прибавь 1" in t
@@ -141,7 +146,32 @@ def _classify_subtype(
     confidence = 0
     subtype: str | None = None
 
-    if task_number == 2:
+    if task_number == 1:
+        has_image = any(token in value for token in ("рисунк", "изображен", "схемы на рисунке"))
+        graph_sections = (
+            ("граф 1" in value and "граф 2" in value)
+            or ("схема a" in value and "схема b" in value)
+            or ("схема 1" in value and "схема 2" in value)
+        )
+        has_csv_columns = (
+            ("graph" in value or "граф" in value)
+            and ("from" in value or "source" in value or "откуда" in value)
+            and ("to" in value or "target" in value or "куда" in value)
+        )
+        has_edge_data = bool(re.search(r"(?m)^\s*[^\s,;|]+\s*(?:-|,|;|\t|\|)\s*[^\s,;|]+\s*$", value))
+        if has_image and not (graph_sections or has_csv_columns or has_edge_data):
+            subtype, confidence = "graph_image_only_unsupported", 90
+            features.extend(("graph_mapping", "image_input"))
+            missing.append("Текстовое описание двух графов или таблица рёбер; OCR изображения не выполняется")
+        elif graph_sections or has_csv_columns:
+            subtype, confidence = "graph_edge_list_isomorphism", 88
+            features.extend(("graph_mapping", "edge_list_extraction", "adjacency_matrix"))
+            slots["input_mode"] = "csv" if has_csv_columns else "text"
+        elif "граф" in value or "схем" in value:
+            subtype, confidence = "graph_edge_list_isomorphism", 72
+            features.extend(("graph_mapping", "edge_list_extraction"))
+            missing.append("Два явно разделённых списка рёбер или таблица graph/from/to")
+    elif task_number == 2:
         if "таблиц" in value and any(token in value for token in ("истинност", "функци", "логичес")):
             subtype, confidence = "truth_table_column_order", 88
             features.extend(("boolean_logic", "truth_table"))
@@ -339,6 +369,7 @@ def solve_text(text: str, task: int | None = None, data_file: str | None = None,
         return Solution(task,"input_validation","task_number_mismatch","needs_input",
             warnings=[f"Вручную указан номер {task}, но текст больше похож на задание {detected}. Проверьте номер; принудительный запуск не выполнялся."],
             missing=["Подтвердите правильный номер задания"],confidence=95)
+    if chosen==1:return solve_task1_from_input(text, data_file)
     if chosen==2:return parse_task2(text)
     if chosen==4:return parse_task4(text)
     if chosen==7:return parse_task7(text)
