@@ -1,0 +1,19 @@
+{
+  "head": "2fa695dbab65e589a47e0f358145b60f348baf17",
+  "parts": [
+    {
+      "id": "part-001",
+      "paths": [
+        "EGE2027_V3/tests/__init__.py"
+      ],
+      "complete": false,
+      "note": "Initial seed; remaining runtime/tests/tools blobs are being accumulated in later batches."
+    }
+  ],
+  "files": {
+    "EGE2027_V3/tests/__init__.py": {
+      "base64": "",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    }
+  }
+}
