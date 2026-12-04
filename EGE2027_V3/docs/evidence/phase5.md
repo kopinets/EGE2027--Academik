@@ -70,3 +70,38 @@
 - Все 11 jobs завершились `failure`; у всех `runner_id=0`, `runner_name=""`, `steps=[]`, время до завершения 1–3 секунды.
 - Статус `T2 UNAVAILABLE`, не тестовый FAIL. Текущие изменения не получили CI-исполнения. T3 остаётся pending.
 - Владелец: проверить Settings → Actions → General, доступность GitHub-hosted runners/permissions, Billing → Actions minutes и `runs-on` labels; затем повторить workflow. До этого полный прогон остаётся pending.
+
+
+## Срез S1: задача №3 — реляционное ядро (PENDING-T3)
+
+### Изменения
+- Добавлен `ege2027/task3_relational.py` отдельным модулем; существующие ядра №1/№12/№16 не переписывались.
+- `Relation` и `JoinQuery` задают таблицы, ключи соединения, фильтр, группировку и агрегат `sum/min/max/count`.
+- Добавлены загрузчики CSV/TSV/TXT через штатный `read_workbook`, точного CSV/TSV-элемента ZIP (с запретом абсолютных путей и `..`) и XML-записей с дочерними полями.
+- Добавлен независимый `verify_join_aggregate_bruteforce`: двойной перебор пар строк, отдельно от индексированного join.
+- Generated code автономен, включает группировку, фильтр и агрегат; вычисления допускают int/Fraction, float не принимается.
+- Добавлены 4 синтетических теста: join+filter+sum+codegen-exec; групповой max/дубли ключей; CSV и ZIP-CSV; XML loader и ошибка схемы.
+- №3 в каталоге переведён с `not_ready` в `helper_only`. COVERAGE отражает реализованные границы и ограничения.
+
+### Коммиты
+- `5feb6ffa1a6c4abc20526908d2715d8ddf9c0f23` — единый пакет T3 (S0).
+- `7aa2e5b16b05f87fe4aeb77ad1d46a859cd9ed84` — первичный модуль №3.
+- `7f35e785bb36e3c19e8346927bfdf46d429a0ed4` — тесты №3.
+- `9bf9d4d26b9afab41b2bff50fde6edec473e085f` — исправлены групповой codegen и строгая числовая точность.
+- `c08e369ae3078397f8c12b352210778b8e241433` — каталог №3 helper_only.
+- `17eee7496ff7f8b955311c20c206c6d71403ccfe` — COVERAGE №3.
+
+### Самопроверка A5
+- Целевые тесты не запускались: нет локального checkout/материализованных файлов в Python-песочнице.
+- Полный прогон не запускался. Никаких PASS не заявляется.
+- Команды владельцу:
+  ```powershell
+  cd EGE2027_V3
+  py -3.12 -m compileall -q .
+  py -3.12 tools/lint_stdlib.py
+  py -3.12 -m unittest tests.test_task3_relational -v
+  py -3.12 -m unittest discover -s tests -v
+  ```
+- Ожидается 4 целевых теста PASS; в тесте codegen stdout `25`, независимый brute verifier `True`; group max: `{'retail': 15, 'wholesale': 7}`.
+- Ограничение P1: это API/loader слой с явно заданной схемой. Извлечение таблиц, ключей и условий из естественного языка/скриншота не реализовано; E2E нет. Поэтому статус только `helper_only`, не supported.
+- Материализация: 0 файлов. Реестр: локальный checkout не выгружен; необходимые blobs можно материализовать батчами позже. Запуск T3 ожидает владельца.
