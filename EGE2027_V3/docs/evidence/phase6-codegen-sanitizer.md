@@ -1,28 +1,52 @@
-# Evidence — S11 / codegen verification expansion
+# Evidence — S11 / codegen verification
 
-Статус: PARTIAL, verification=pending-T1-targeted + pending-T3.
+Статус: **TARGETED T1 PASS** для sanitizer и codegen-exec по всем каталогизированным helper_only задачам; полный T3 владельца остаётся PENDING.
 
-## Изменения
-В `tests/test_codegen_sanitizer.py` расширен набор с 6 до 11 тестовых методов:
-- сохранение смешанной нумерации без переписывания;
-- отказ для опасных builtins: open, eval, getattr, __import__, globals;
-- отказ для dunder-атрибутов;
-- отказ для неразрешённого стандартного импорта;
-- несовпадение фактического и ожидаемого ответа generated artifact.
+## Exact-file materialization
 
-Сам sanitizer не менялся: тесты закрепляют границы уже реализованного AST allowlist. Это проверка собственных codegen-артефактов, а не гарантия изоляции произвольного кода.
+Исходный HEAD: 3cf5ebdb0447835cfab048d2bfe65e88c34de60c.
 
-## Целевая проверка
+Точные Git blob SHA-1 при материализации зависимостей до патча:
+- ege2027/core.py: c8ff0a4f6a3bbf221e30613e9e97bfece04a1800 (24 617 байт);
+- ege2027/codegen.py: abbfb1b6b601aa08dd388b32a7e339a1f9fa1cf4;
+- tests/test_codegen_sanitizer.py: 17e1becceb67a193b585d9b43195a4898acf72c1;
+- tests/__init__.py: e69de29bb2d1d6434b8b29ae775ad8c2e48c5391.
 
-```powershell
-cd EGE2027_V3
-py -3.12 -m unittest tests.test_codegen_sanitizer -v
-```
+Локальный Git blob SHA-1 полного core.py совпал с tree/fetch SHA: **EXACT MATCH**.
 
-Ожидается 11 PASS. Фактический запуск не выполнен: exact-file import closure не был полностью материализован в Python-песочнице и SHA-1 Git blob не сверялся. Не заявлять T1 PASS.
+## Изменения S11
 
-## Остаток S11
-- Прогнать тесты.
-- Проверить codegen-exec для каждого supported подтипа.
-- Независимые brute-force верификаторы и инварианты по всем семействам.
-- Негативы sanitizer на все запрещённые узлы/вызовы.
+- verify_code принимает input_files и разрешает чтение только из явной карты виртуальных текстовых файлов; физическая файловая система недоступна.
+- Разрешены только режимы r/rt, кодировки UTF-8/UTF-8-SIG, предел набора — 100 файлов и 1 000 000 байт.
+- Запись, неизвестные пути, open без виртуальной карты и передача open как значения блокируются.
+- В allowlist добавлены только необходимые элементы для собственных шаблонов: with, del-оператор словаря и безопасный builtin format. Остальные опасные builtins/imports/dunder остаются запрещены.
+- Исправлены два противоречивых ожидания sanitizer tests.
+
+## Фактический targeted T1
+
+Среда выполнения: **Python 3.13.5**. Интерпретатор Python 3.12 в текущей песочнице отсутствует; owner T3 на Python 3.12 остаётся обязательным.
+
+- python -m unittest tests.test_codegen_sanitizer -v: **11 tests, 11 PASS, 0 failures, 0 errors**.
+- python -m unittest tests.test_verify_code_inputs -v: **4 tests, 4 PASS, 0 failures, 0 errors**.
+- python run_p1_verify.py: **9/9 generated artifacts PASS** через verify_code.
+
+| Номер | Проверенный артефакт | Вывод | Результат |
+|---|---|---:|---|
+| 1 | adjacency-matrix isomorphism | (0, 1) | PASS |
+| 3 | relational join + aggregate | 35 | PASS |
+| 5 | conditional binary suffix transform | 43 | PASS |
+| 6 | turtle closed-square interior lattice points | 4 | PASS |
+| 12 | String Editor, ordered replacements | bb | PASS |
+| 16 | recurrence with rolling window | 5 | PASS |
+| 17 | adjacent-window file helper with virtual read-only input | 2 6 2 | PASS |
+| 18 | robot-grid min/max path sums | 7 8 | PASS |
+| extra helper | legacy Turing transition-table runner (не засчитывается как самостоятельный решатель №12) | 0 | PASS |
+
+Каталог на исходном HEAD содержит восемь helper_only номеров: №1, 3, 5, 6, 12, 16, 17, 18; статуса supported в каталоге нет. Для №12 отдельным решателем считается String Editor; Turing helper отмечен отдельно.
+
+## Ограничения / pending
+
+- Это targeted локальные прогоны, а не полный T3.
+- Полный compileall, lint_stdlib.py, unittest discover, --selftest, --smoke, catalog и inventory ≥400 должен выполнить владелец на Python 3.12; его T3.log ещё не предоставлен.
+- Не проверялись все входные формулировки ЕГЭ и все варианты извлечения условий; статусы каталога остаются helper_only.
+- P2 Golden №16 не начинался.

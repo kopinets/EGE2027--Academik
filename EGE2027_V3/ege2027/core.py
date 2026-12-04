@@ -2,6 +2,7 @@
 from __future__ import annotations
 import ast
 import base64
+import json
 import math
 import re
 import subprocess
@@ -275,7 +276,7 @@ _ALLOWED_CODE_IMPORTS = {
     "math", "fractions", "functools", "itertools", "collections", "sys",
 }
 _FORBIDDEN_CODE_NAMES = {
-    "open", "exec", "eval", "compile", "__import__", "input",
+    "exec", "eval", "compile", "__import__", "input",
     "getattr", "setattr", "globals", "locals", "vars",
 }
 _ALLOWED_CODE_NODES = (
@@ -284,10 +285,10 @@ _ALLOWED_CODE_NODES = (
     ast.Constant, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.Call,
     ast.Attribute, ast.Subscript, ast.Slice, ast.List, ast.Tuple, ast.Set,
     ast.Dict, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp,
-    ast.comprehension, ast.For, ast.While, ast.If, ast.IfExp,
+    ast.comprehension, ast.For, ast.While, ast.If, ast.IfExp, ast.With, ast.withitem,
     ast.FunctionDef, ast.arguments, ast.arg, ast.Return, ast.Lambda,
     ast.keyword, ast.Starred, ast.JoinedStr, ast.FormattedValue,
-    ast.Pass, ast.Break, ast.Continue, ast.Raise,
+    ast.Pass, ast.Break, ast.Continue, ast.Raise, ast.Delete, ast.Del,
     ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod, ast.Pow,
     ast.BitAnd, ast.BitOr, ast.BitXor, ast.LShift, ast.RShift,
     ast.UAdd, ast.USub, ast.Invert, ast.Not, ast.And, ast.Or,
@@ -296,8 +297,14 @@ _ALLOWED_CODE_NODES = (
 )
 
 
-def _validate_generated_code(code: str) -> tuple[bool, str]:
-    """Проверяет AST только собственного учебного кода проекта."""
+def _validate_generated_code(
+    code: str, *, allow_readonly_files: bool = False
+) -> tuple[bool, str]:
+    """Проверяет AST собственного учебного кода проекта.
+
+    Чтение файлов разрешается только для verify_code с виртуальной картой файлов;
+    запись и доступ к реальной файловой системе не предоставляются.
+    """
     try:
         tree = ast.parse(code, mode="exec")
     except SyntaxError as exc:
@@ -307,7 +314,10 @@ def _validate_generated_code(code: str) -> tuple[bool, str]:
         if not isinstance(node, _ALLOWED_CODE_NODES):
             return False, f"Запрещённый AST-узел: {type(node).__name__}"
         if isinstance(node, ast.Name):
-            if node.id in _FORBIDDEN_CODE_NAMES or node.id.startswith("__"):
+            readonly_open = allow_readonly_files and node.id == "open"
+            if ((node.id in _FORBIDDEN_CODE_NAMES and not readonly_open)
+                    or (node.id == "open" and not allow_readonly_files)
+                    or node.id.startswith("__")):
                 return False, f"Запрещённое имя в учебном коде: {node.id}"
         elif isinstance(node, ast.Attribute):
             if node.attr.startswith("__"):
@@ -323,18 +333,42 @@ def _validate_generated_code(code: str) -> tuple[bool, str]:
                 return False, f"Импорт из {node.module!r} не разрешён"
             if any(alias.name == "*" or (alias.asname or "").startswith("__") for alias in node.names):
                 return False, "Wildcard и dunder-импорты запрещены"
+    if allow_readonly_files:
+        calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
+        open_names = [node for node in ast.walk(tree)
+                      if isinstance(node, ast.Name) and node.id == "open"]
+        if any(not any(call.func is name for call in calls) for name in open_names):
+            return False, "Имя open разрешено только как вызов виртуального read-only файла"
     return True, "AST учебного кода прошёл allowlist"
 
 
 def verify_code(code: str, expected: str | int, *, timeout_seconds: float = 10.0,
-                max_output_bytes: int = 1_000_000) -> tuple[bool, str]:
+                max_output_bytes: int = 1_000_000,
+                input_files: dict[str, str] | None = None) -> tuple[bool, str]:
     """Исполняет только собственный сгенерированный код в отдельном Python-процессе.
 
     Это регрессионная проверка шаблонов проекта, а не песочница для произвольного
     недоверенного кода. Перед запуском проверяется AST, дочерний Python стартует
     с -I -S, время и объём вывода ограничены.
     """
-    valid, validation_message = _validate_generated_code(code)
+    if input_files is not None:
+        if (not isinstance(input_files, dict)
+                or any(not isinstance(path, str) or not path or len(path) > 1024 or "\x00" in path
+                       for path in input_files)
+                or any(not isinstance(content, str) for content in input_files.values())):
+            return False, "Виртуальные файлы должны быть словарём непустых путей и текстового содержимого"
+        input_bytes = sum(
+            len(path.encode("utf-8")) + len(content.encode("utf-8"))
+            for path, content in input_files.items()
+        )
+        if input_bytes > 1_000_000 or len(input_files) > 100:
+            return False, "Виртуальный набор файлов превышает безопасный предел"
+    else:
+        input_files = {}
+
+    valid, validation_message = _validate_generated_code(
+        code, allow_readonly_files=bool(input_files)
+    )
     if not valid:
         return False, validation_message
 
@@ -344,6 +378,7 @@ def verify_code(code: str, expected: str | int, *, timeout_seconds: float = 10.0
 import base64
 import builtins
 import io
+import json
 import sys
 import traceback
 
@@ -365,7 +400,23 @@ def safe_import(name, globals=None, locals=None, fromlist=(), level=0):
         raise ImportError("импорт запрещён проверяющей конфигурацией")
     return builtins.__import__(name, globals, locals, fromlist, level)
 
-source = base64.b64decode(sys.stdin.buffer.read()).decode('utf-8')
+payload = json.loads(base64.b64decode(sys.stdin.buffer.read()).decode("utf-8"))
+source = payload["code"]
+VIRTUAL_FILES = payload.get("input_files", {})
+
+def safe_open(file, mode="r", buffering=-1, encoding=None, errors=None,
+              newline=None, closefd=True, opener=None):
+    if mode not in ("r", "rt") or opener is not None or not closefd:
+        raise PermissionError("доступны только виртуальные файлы в режиме чтения")
+    if not isinstance(file, str) or file not in VIRTUAL_FILES:
+        raise FileNotFoundError("файл отсутствует в виртуальном наборе verify_code")
+    if encoding not in (None, "utf-8", "utf-8-sig"):
+        raise ValueError("кодировка виртуального файла не поддерживается")
+    content = VIRTUAL_FILES[file]
+    if encoding == "utf-8-sig" and content.startswith("\ufeff"):
+        content = content[1:]
+    return io.StringIO(content, newline=newline)
+
 for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
         stream.reconfigure(encoding="utf-8", errors="replace")
@@ -384,11 +435,15 @@ safe_builtins = {
     "next": next, "ord": ord, "pow": pow, "print": print, "range": range,
     "reversed": reversed, "round": round, "set": set, "sorted": sorted,
     "str": str, "sum": sum, "tuple": tuple, "zip": zip, "bytearray": bytearray,
+    "format": format,
     "Exception": Exception, "ValueError": ValueError, "TypeError": TypeError,
     "KeyError": KeyError, "IndexError": IndexError, "RuntimeError": RuntimeError,
+    "PermissionError": PermissionError, "FileNotFoundError": FileNotFoundError,
     "StopIteration": StopIteration, "AssertionError": AssertionError,
     "OverflowError": OverflowError, "ZeroDivisionError": ZeroDivisionError,
 }
+if VIRTUAL_FILES:
+    safe_builtins["open"] = safe_open
 failed = False
 error_text = ""
 try:
@@ -415,7 +470,9 @@ if failed:
     try:
         process = subprocess.run(
             [sys.executable, "-I", "-S", "-c", runner],
-            input=base64.b64encode(code.encode("utf-8")).decode("ascii"),
+            input=base64.b64encode(
+                json.dumps({"code": code, "input_files": input_files}, ensure_ascii=False).encode("utf-8")
+            ).decode("ascii"),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             timeout=timeout,

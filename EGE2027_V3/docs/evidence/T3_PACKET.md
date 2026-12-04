@@ -27,7 +27,7 @@ py -3.12 tools/test_inventory.py tests --minimum 400 --strict
 | S8 №12 Editor | `py -3.12 -m unittest tests.test_task12_string_editor -v` | 4 PASS; replacements, parser, codegen, limits |
 | S9 audit | `py -3.12 -m unittest tests.test_numeric_recursion_audit -v` | 4 PASS; AST findings |
 | S10 files | `py -3.12 -m unittest tests.test_phase4_spreadsheet_regressions -v` | 5 PASS; ODS/XLSX/CSV fixtures |
-| S11 codegen | `py -3.12 -m unittest tests.test_codegen_sanitizer -v` | 11 PASS; numbered lines, indentation, mixed numbering, denied builtins/imports/dunder, syntax, answer mismatch |
+| S11 codegen | `py -3.12 -m unittest tests.test_codegen_sanitizer -v` + `tests.test_verify_code_inputs` | 11 sanitizer PASS + 4 virtual-file PASS; codegen-exec targets below |
 | S12 inventory | `py -3.12 -m unittest tests.test_test_inventory -v` | 4 PASS; collected scope, ignored files, syntax errors |
 | S12 threshold | `py -3.12 tools/test_inventory.py tests --minimum 400 --strict` | TOTAL ≥400; exit 0 only at threshold |
 
@@ -42,10 +42,26 @@ This proves only the targeted inventory test module. Full project inventory ≥4
 
 Фаза 3 остаётся PARTIAL до корпуса 125 paraphrases/25 subtypes, 16 negatives, E2E №13/14/15/16/23 и codegen-exec пяти кейсов. Якорь №13: 95.106.135.150/255.255.255.0 → 95.106.135.0; сумма октетов 336.
 
-S11 T1 exact-file sanitizer run: pending (core.py closure not yet hash-verified in Python).
+S11 targeted T1: exact core.py Git blob SHA-1 matched (c8ff0a4f6a3bbf221e30613e9e97bfece04a1800); Python 3.13.5 local run produced 11/11 sanitizer PASS and 4/4 virtual-file PASS. verify_code passed 9 generated artifacts across all eight catalogued helper_only numbers (№1,3,5,6,12,16,17,18); №12 String Editor is the task solver, legacy Turing helper is additional only. Owner's Python 3.12 full T3 remains pending.
 T3 owner: pending full package. T2 Actions: UNAVAILABLE (runs #100/#111: runner_id=0, steps=[]).
 
 ## Результат владельца
 ```text
 PENDING — полный вывод владельца не предоставлен.
 ```
+
+### S11 targeted verify_code coverage (Python 3.13.5)
+
+| № | Артефакт | Результат |
+|---:|---|---|
+| 1 | adjacency-matrix isomorphism | PASS |
+| 3 | relational join + aggregate | PASS |
+| 5 | conditional binary suffix transform | PASS |
+| 6 | turtle interior lattice points | PASS |
+| 12 | String Editor | PASS |
+| 16 | rolling-window recurrence | PASS |
+| 17 | adjacent-window file helper using virtual read-only input | PASS |
+| 18 | robot grid min/max path sums | PASS |
+| extra | Turing transition-table helper; not counted as task №12 solver | PASS |
+
+Итого: 9/9 generated artifacts PASS; отдельные защитные проверки виртуального read-only ввода: 4/4 PASS. Каталог на исходном HEAD: 8 helper_only, 0 supported. Полный owner T3 / Python 3.12 / inventory ≥400 остаются pending.

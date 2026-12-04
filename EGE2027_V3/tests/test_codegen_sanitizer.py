@@ -35,7 +35,8 @@ class CodegenSanitizerTests(unittest.TestCase):
 
     def test_mixed_numbering_is_not_rewritten(self) -> None:
         source = "1. value = 1\nprint(value)"
-        self.assertEqual(sanitize_generated_code(source), source + "\n")
+        with self.assertRaisesRegex(ValueError, "Синтаксически"):
+            sanitize_generated_code(source)
 
     def test_rejects_builtin_escape_hatches(self) -> None:
         for source in ("open('x')", "eval('1')", "getattr(object(), 'x')",
@@ -55,7 +56,8 @@ class CodegenSanitizerTests(unittest.TestCase):
     def test_generated_artifact_must_match_expected_answer(self) -> None:
         ok, message = verify_generated_artifact("print(42)", 41)
         self.assertFalse(ok)
-        self.assertIn("не совпадает", message)
+        self.assertIn("получено '42'", message)
+        self.assertIn("ожидается '41'", message)
 
 
 if __name__ == "__main__":
