@@ -2,6 +2,7 @@ from __future__ import annotations
 import re
 from .model import Solution, SolutionStatus
 from .core import clean_int, ceil_div, bits_for_alphabet, safe_integer_expression, normalize_expression_text, count_base_digits, DIGITS, explain_code, verify_code
+from .normalize import normalize_task_text
 
 
 
@@ -448,14 +449,14 @@ def _extract_arithmetic(text: str) -> str | None:
 
 
 def _predicate_from_text(text: str):
-    t=text.lower().replace("ё","е")
+    t=normalize_task_text(text)
     if re.search(r"ч[её]тн\w*[^.]{0,60}(?:больше|превыша\w*)\s*(\d+)",t) or re.search(r"(?:больше|превыша\w*)\s*(\d+)[^.]{0,60}ч[её]тн\w*",t):
         m=re.search(r"(?:больше|превыша\w*)\s*(\d+)",t)
         threshold=int(m.group(1)) if m else 9
         return (lambda d:d>threshold and d%2==0),f"цифра > {threshold} и чётная"
     if re.search(r"(?:ровно|содержит)\s*\d+\s+нул",t) or "нулей" in t or "нул" in t:
         return (lambda d:d==0),"digit == 0"
-    m=re.search(r"(?:больше|превыша\w*|старше)\s*(\d+)",t)
+    m=re.search(r"(?:больше|превыша\w*|превосход\w*|выше|свыше|старше)\s*(\d+)",t)
     if m:
         k=int(m.group(1)); return (lambda d:d>k),f"digit > {k}"
     m=re.search(r"(?:равн\w*|значени\w*\s*=)\s*(\d+)",t)

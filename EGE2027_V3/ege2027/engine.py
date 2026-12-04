@@ -1,6 +1,12 @@
 from __future__ import annotations
+
+from dataclasses import dataclass
 import re
 from pathlib import Path
+from typing import Any
+
+from .normalize import NormalizedText, normalize_text
+from .lexicon import find_groups, has_group
 from .model import Solution
 from .solvers_714 import (parse_task7, parse_task11, parse_task14, solve_task7_audio,
                           solve_task7_image_saving, solve_task7_transfer, solve_task11_alphabet)
@@ -10,7 +16,7 @@ from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, pa
                          solve_task26_file, parse_task27)
 
 
-def detect_task(text: str) -> int | None:
+def _detect_task_legacy(text: str) -> int | None:
     t=text.lower().replace("ё","е")
     # Специальные формулировки распознаются до общих ключевых слов.
     if ("поединок" in t and ("глава ii" in t or "главе ii" in t or "глава 2" in t)
@@ -43,6 +49,260 @@ def detect_task(text: str) -> int | None:
     if any(x in t for x in ("серийный номер","идентификатор","мощность алфавита","символов в алфавите")) and any(x in t for x in ("байт","памят","символ")): return 11
     if "робот" in t and ("клет" in t or "стен" in t): return 18
     if "последовательност" in t and ("пара" in t or "файл" in t): return 17
+    return None
+
+
+@dataclass(frozen=True)
+class TaskIR:
+    """Каноническая структура разбора условия до маршрутизации решателя."""
+
+    task_number: int | None
+    subtype: str | None
+    slots: dict[str, Any]
+    features: tuple[str, ...]
+    confidence: int
+    missing: tuple[str, ...]
+    warnings: tuple[str, ...]
+    normalized: NormalizedText
+    matched_groups: tuple[str, ...]
+
+    def semantic_key(self) -> tuple[Any, ...]:
+        """Возвращает только семантические поля, без исходной фразы и её оформления."""
+        return (
+            self.task_number,
+            self.subtype,
+            tuple(sorted(self.slots.items())),
+            self.features,
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        """Преобразует IR в JSON-совместимый объект для CLI и диагностических тестов."""
+        return {
+            "schema": "ege2027.task-ir.v1",
+            "task_number": self.task_number,
+            "subtype": self.subtype,
+            "slots": dict(self.slots),
+            "features": list(self.features),
+            "confidence": self.confidence,
+            "missing": list(self.missing),
+            "warnings": list(self.warnings),
+            "normalized_text": self.normalized.text,
+            "numbers": list(self.normalized.numbers),
+            "units": list(self.normalized.units),
+            "number_system_base": self.normalized.number_system_base,
+            "unit_system": self.normalized.unit_system,
+            "ambiguous_slots": list(self.normalized.ambiguous_slots),
+            "matched_lexicon_groups": list(self.matched_groups),
+        }
+
+
+def _infer_task_number(text: str, normalized: NormalizedText) -> tuple[int | None, int]:
+    """Первый этап классификации: определение номера по сильным признакам."""
+    value = normalized.text
+    explicit = re.search(
+        r"\b(?:задани[ея]|задач[иа])\s*(?:№|номер)?\s*(\d{1,2})\b",
+        value,
+        re.I,
+    )
+    if explicit:
+        number = int(explicit.group(1))
+        if 1 <= number <= 27:
+            return number, 100
+
+    has_digit_term = bool(re.search(r"\b(?:цифр\w*|разряд\w*)\b", value))
+    has_greater_condition = bool(
+        re.search(r"(?:больше|превышает|превыша\w*|превосход\w*|выше|свыше|>\s*)\s*\d+", value)
+    )
+    if has_digit_term and has_greater_condition and not re.search(r"\bip[- ]?адрес", value):
+        return 14, 86
+
+    number = _detect_task_legacy(value)
+    if number is not None:
+        return number, 82
+    return None, 0
+
+
+def _classify_subtype(
+    task_number: int | None,
+    normalized: NormalizedText,
+) -> tuple[str | None, dict[str, Any], tuple[str, ...], int, tuple[str, ...]]:
+    """Второй этап: определение подтипа и заполнение извлекаемых слотов."""
+    value = normalized.text
+    slots: dict[str, Any] = {}
+    features: list[str] = []
+    missing: list[str] = []
+    confidence = 0
+    subtype: str | None = None
+
+    if task_number == 2:
+        if "таблиц" in value and any(token in value for token in ("истинност", "функци", "логичес")):
+            subtype, confidence = "truth_table_column_order", 88
+            features.extend(("boolean_logic", "truth_table"))
+    elif task_number == 4:
+        if "фано" in value or ("кодовы" in value and "двоич" in value):
+            subtype, confidence = "binary_prefix_code", 84
+            features.extend(("binary_code", "prefix_condition"))
+    elif task_number == 7:
+        if any(token in value for token in ("частот", "оцифров", "звукозапис", "аудио")):
+            subtype, confidence = "audio_information_volume", 88
+            features.append("audio")
+        elif any(token in value for token in ("растров", "изображен", "фотограф", "пиксел")):
+            subtype, confidence = "image_information_volume", 86
+            features.append("image")
+        elif any(token in value for token in ("передач", "канал связи", "скорость передачи")):
+            subtype, confidence = "data_transfer_time", 82
+            features.append("transfer")
+    elif task_number == 8:
+        if "слов" in value and any(token in value for token in ("алфавит", "букв", "номер")):
+            subtype, confidence = "word_index", 86
+            features.extend(("combinatorics", "lexicographic_order"))
+    elif task_number == 9:
+        if ("строк" in value or "таблиц" in value) and any(token in value for token in ("числ", "натуральн", "пять", "5")):
+            subtype, confidence = "spreadsheet_row_filter", 78
+            features.extend(("spreadsheet", "row_filter"))
+            slots["required_columns"] = 5
+    elif task_number == 10:
+        if any(token in value for token in ("глав", "одт", "поединок")) and any(token in value for token in ("слов", "букв", "встреч")):
+            subtype, confidence = "document_chapter_word_count", 88
+            features.extend(("document", "whole_word_count"))
+            slots["chapter"] = 2
+            slots["word"] = "и" if re.search(r"\b(?:и|букву и|слова и)\b", value) else None
+            if slots["word"] is None:
+                missing.append("Какое отдельное слово требуется подсчитать?")
+    elif task_number == 11:
+        if any(token in value for token in ("алфавит", "символ", "идентификатор", "серийн")) and any(token in value for token in ("памят", "байт", "номер", "запис")):
+            subtype, confidence = "alphabet_capacity_or_storage", 82
+            features.extend(("alphabet", "information_volume"))
+    elif task_number == 13:
+        if "маск" in value and ("ip" in value or "сеть" in value or "адрес" in value):
+            subtype, confidence = "ipv4_network_address", 92
+            features.extend(("ipv4", "subnet_mask"))
+    elif task_number == 14:
+        is_digit_count = (
+            (has_group(value, "number.digit") or has_group(value, "number.place"))
+            and has_group(value, "comparison.greater")
+            and bool(re.search(r"\b(?:цифр\w*|разряд\w*)\b", value))
+        )
+        if is_digit_count:
+            threshold_match = re.search(
+                r"(?:больше|превышает|превыша\w*|превосход\w*|выше|свыше|>\s*)\s*(\d+)",
+                value,
+            )
+            if threshold_match:
+                threshold = int(threshold_match.group(1))
+                subtype, confidence = "count_digits_by_value", 90
+                slots.update({
+                    "digit_measure": "numeric_value",
+                    "comparison": "greater_than",
+                    "threshold": threshold,
+                    "base": normalized.number_system_base,
+                })
+                features.extend(("count_digits", "greater_than"))
+                if normalized.number_system_base is None:
+                    missing.append("Основание системы счисления")
+                if not re.search(r"арифметическ\w*\s+выражени|значени\w*\s+числ|числ\w*\s+в\s+\d+\s*[- ]?ричн", value):
+                    missing.append("Исходное число или арифметическое выражение")
+        elif any(token in value for token in ("неизвестн", "цифр x", "x —")) and "основан" in value:
+            subtype, confidence = "unknown_digit_divisibility", 84
+            features.extend(("base_conversion", "unknown_digit"))
+            slots["base"] = normalized.number_system_base
+        elif "основан" in value or "систем" in value:
+            subtype, confidence = "base_conversion", 75
+            features.append("base_conversion")
+            slots["base"] = normalized.number_system_base
+            if normalized.number_system_base is None:
+                missing.append("Основание системы счисления")
+    elif task_number == 15:
+        if "делим" in value or "кратн" in value or "дел(x" in value or "отрез" in value:
+            subtype, confidence = "divisibility_interval_predicate", 82
+            features.extend(("divisibility", "interval"))
+    elif task_number == 16:
+        if "f(n)" in value or "рекуррент" in value or "функци" in value and "базов" in value:
+            subtype, confidence = "recurrence_evaluation", 86
+            features.extend(("recurrence", "exact_integer_arithmetic"))
+    elif task_number in (19, 20, 21):
+        if "куч" in value or "камн" in value or "игр" in value:
+            subtype = {19: "game_win_one_move", 20: "game_win_two_moves", 21: "game_strategy_any_reply"}[task_number]
+            confidence = 86
+            features.append("two_heap_game")
+    elif task_number == 22:
+        if "процесс" in value or "параллел" in value or "зависим" in value:
+            subtype, confidence = "parallel_process_schedule", 86
+            features.extend(("process_graph", "topological_schedule"))
+            target = re.search(r"(?:на|момент|время)\s*(\d+)\s*(?:-?й\s*)?(?:мс|миллисекунд)", value)
+            if target:
+                slots["time_ms"] = int(target.group(1))
+            else:
+                missing.append("Момент времени в миллисекундах")
+    elif task_number == 23:
+        if "прибавь" in value and ("поменяй местами" in value or "переставь" in value):
+            subtype, confidence = "executor_program_count", 90
+            features.append("monotone_state_dp")
+    elif task_number == 24:
+        if "арифметическ" in value and ("непрерыв" in value or "корректн" in value):
+            subtype, confidence = "longest_valid_arithmetic_fragment", 84
+            features.extend(("string_automaton", "longest_fragment"))
+    elif task_number == 25:
+        if "маск" in value:
+            subtype, confidence = "numeric_mask_divisibility", 88
+            features.extend(("number_mask", "divisibility"))
+        elif "прост" in value or "полупрост" in value:
+            subtype, confidence = "semiprime_search", 84
+            features.extend(("prime_factorization", "bounded_search"))
+    elif task_number == 26:
+        if "журнал" in value or "резервн" in value or "сервер" in value:
+            subtype, confidence = "server_backup_log", 86
+            features.extend(("server_log", "backup_capacity"))
+    elif task_number == 27:
+        if "кластер" in value and ("частиц" in value or "энерг" in value):
+            subtype, confidence = "particle_energy_clustering", 90
+            features.extend(("clustering", "kinetic_energy"))
+
+    if subtype is None and task_number is not None:
+        confidence = min(confidence, 35)
+        missing.append("Однозначный подтип задания по формулировке")
+    return subtype, slots, tuple(dict.fromkeys(features)), confidence, tuple(dict.fromkeys(missing))
+
+
+def classify_task_ir(text: str, task_hint: int | None = None) -> TaskIR:
+    """Выполняет двухэтапную классификацию: номер задания, затем подтип и слоты."""
+    normalized = normalize_text(text)
+    if task_hint is not None and not 1 <= task_hint <= 27:
+        raise ValueError("Номер задания должен находиться в диапазоне 1..27")
+    inferred_number, number_confidence = _infer_task_number(text, normalized)
+    task_number = task_hint if task_hint is not None else inferred_number
+    subtype, slots, features, subtype_confidence, missing = _classify_subtype(
+        task_number, normalized
+    )
+    matched = tuple(group.key for group in find_groups(normalized.text))
+    warnings = normalized.ambiguous_slots
+    if task_hint is not None and inferred_number is not None and inferred_number != task_hint:
+        warnings = warnings + (
+            f"В тексте обнаружены признаки №{inferred_number}, но вручную указан №{task_hint}.",
+        )
+    confidence = (
+        100 if task_hint is not None and subtype is not None
+        else min(number_confidence, subtype_confidence) if subtype is not None
+        else number_confidence
+    )
+    return TaskIR(
+        task_number=task_number,
+        subtype=subtype,
+        slots=slots,
+        features=features,
+        confidence=confidence,
+        missing=missing,
+        warnings=warnings,
+        normalized=normalized,
+        matched_groups=matched,
+    )
+
+
+def detect_task(text: str) -> int | None:
+    """Совместимый интерфейс: возвращает номер только при уверенном распознавании."""
+    ir = classify_task_ir(text)
+    if ir.task_number is not None and ir.confidence >= 40:
+        return ir.task_number
     return None
 
 

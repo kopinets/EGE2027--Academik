@@ -18,6 +18,7 @@ for stream in (sys.stdin, sys.stdout, sys.stderr):
 from ege2027.catalog import render_catalog
 from ege2027.engine import (
     detect_task,
+    classify_task_ir,
     demo_task7,
     demo_task7_image_saving,
     demo_task7_transfer,
@@ -208,15 +209,9 @@ def main() -> int:
         if args.data and not Path(args.data).is_file():
             parser.error(f"Файл данных не найден: {args.data}")
         if args.show_parse:
-            detected = detect_task(text)
-            parse_view = {
-                "stage": "V3-heuristic-parser",
-                "selected_task": task if task is not None else detected,
-                "detected_task": detected,
-                "normalized_text": text.replace("ё", "е"),
-            }
-            print("=== PARSE VIEW (диагностический, не канонический IR) ===")
-            print(json.dumps(parse_view, ensure_ascii=False, indent=2))
+            parse_ir = classify_task_ir(text, task_hint=task)
+            print("=== PARSE VIEW (канонический TaskIR) ===")
+            print(json.dumps(parse_ir.to_dict(), ensure_ascii=False, indent=2))
         result = solve_text(text, task, data_file=args.data, sheet=args.sheet)
         print(render_solution(result))
         return 0 if result.status == "solved" else 2
