@@ -1,6 +1,6 @@
 # T3 / Verification evidence packet — EGE2027 V4
 
-Дата обновления: 04.12.2026. Ветка: v4. HEAD: 034cb1c19583ea3eb302cf825565ee64d0a69da6.
+Дата обновления: 04.12.2026. Ветка: v4. HEAD: f3293530334dcf5db08423452e7eba9b5c08c734.
 
 ## Коммиты текущего прохода
 
@@ -18,6 +18,9 @@
 12. 3216b119f01aee89ffc36575265b6846366b19bd — evidence packet для bundle parts 1–4.
 13. 60b69f33b9ff51d06c224273076a2847269c1680 — checkout bundle part-005.
 14. 034cb1c19583ea3eb302cf825565ee64d0a69da6 — checkout bundle part-006.
+15. 320d92c94673b010b2c08e3c3c5ecfb812927a54 — checkout bundle part-007.
+16. 7f023b7dfb14a160895bb763b0445e9a3a351c60 — checkout bundle part-008.
+17. f3293530334dcf5db08423452e7eba9b5c08c734 — checkout bundle part-009, all 63 selected paths present.
 
 ## Источники и карта
 
@@ -39,17 +42,21 @@
 
 ## Э1 / checkout bundle progress
 
-- Snapshot source HEAD: 60b69f33b9ff51d06c224273076a2847269c1680; между загрузкой частей менялись только bundle/evidence.
+- Snapshot source HEAD: 7f023b7dfb14a160895bb763b0445e9a3a351c60; между загрузкой частей менялись только bundle/evidence.
 - part-001: 7 files, 140028 base64 chars.
 - part-002: 7 files, 80401 base64 chars.
 - part-003: 7 files, 253487 base64 chars.
 - part-004: 7 files, 79823 base64 chars.
 - part-005: 7 files, 42300 base64 chars.
 - part-006: 7 files, 22517 base64 chars.
-- Included: 42 of 63 runtime/test/tool/BAT files. All 25 ege2027 Python modules, CLI, RUN_TESTS.bat, tests package initializer and 14 test modules are included.
-- Pending: 21 paths, comprising remaining tests and tools. Bundle complete=false.
-- GitHub provided exact blob SHAs for fetched files; local base64 decode → Git SHA1 recomputation → import-closure unittest have not run. No T1 claim.
-- Every part is below 700 KB; cumulative base64 payload is 618556 chars.
+- part-007: 7 files, 20650 base64 chars.
+- part-008: 7 files, 75961 base64 chars.
+- part-009: 7 files, 66562 base64 chars.
+- Included: 63 of 63 runtime/test/tool/BAT files. All 25 ege2027 Python modules, CLI, RUN_TESTS.bat, 33 test/package files and 3 tools are included.
+- Pending: 0. Bundle complete=true means all selected paths are present; it does not mean tests passed.
+- GitHub provided exact blob SHAs for every fetched file. Local base64 decode → Git SHA1 recomputation → import-closure unittest have not run. No T1 claim.
+- Every part is below 700 KB; cumulative base64 payload is 781729 chars.
+- Bundle verification records local_sha1_verified=false, t1_targeted=false, t1_full=false.
 
 ## I13 / graph input
 
@@ -75,7 +82,7 @@
 
 RUN_TESTS.bat владельцем не запускался; T3.log отсутствует.
 
-## Ранее записанные выборочные проверки (исторические, не повторены на HEAD 034cb1c)
+## Ранее записанные выборочные проверки (исторические, не повторены на HEAD f329353)
 
 - sanitizer: 11/11 на Python 3.13.5;
 - virtual read-only files: 4/4 на Python 3.13.5;
