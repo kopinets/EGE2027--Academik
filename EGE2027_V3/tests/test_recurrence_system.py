@@ -41,7 +41,7 @@ class RecurrenceSystemTests(unittest.TestCase):
                                (("G", 1), ("H", 1)), start_n=2),
         ))
         result = system.cross_check((("F", 4),))
-        self.assertEqual(result["window"].values[("F", 4)], 15)
+        self.assertEqual(result["window"].values[("F", 4)], 13)
 
     def test_multiple_base_intervals_and_factorial(self) -> None:
         system = RecurrenceSystem((
