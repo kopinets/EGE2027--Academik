@@ -54,7 +54,12 @@ _LEGACY_OVERRIDES: dict[int, TaskSpec] = {
 }
 
 TASKS_2027: Mapping[int, TaskSpec] = dict(_BASE)
-TASKS_LEGACY_2026: Mapping[int, TaskSpec] = {**_BASE, **_LEGACY_OVERRIDES}
+TASKS_LEGACY_2026: Mapping[int, TaskSpec] = {
+    **_BASE,
+    **_LEGACY_OVERRIDES,
+    27: TaskSpec(27, "Кластеризация частиц: legacy 2026", ("condition_text", "ods_or_xlsx_or_csv"),
+               "ДВЕ строки, в каждой по два числа (legacy 2026)", "particle_clustering_legacy"),
+}
 
 
 def normalize_exam(exam: str | None) -> str:

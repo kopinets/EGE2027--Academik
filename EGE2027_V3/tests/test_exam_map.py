@@ -62,12 +62,14 @@ class ExamMapTests(unittest.TestCase):
         self.assertIsNone(selected)
         self.assertIsNotNone(error)
 
-    def test_task_27_answer_contract_is_single_line_two_numbers(self):
-        for exam in ("2027", "legacy2026"):
-            contract = get_task_spec(27, exam).answer_contract
-            with self.subTest(exam=exam):
-                self.assertIn("ОДНА строка", contract)
-                self.assertIn("двух чисел", contract)
+    def test_task_27_2027_answer_contract_is_single_line_two_numbers(self):
+        contract = get_task_spec(27, "2027").answer_contract
+        self.assertIn("ОДНА строка", contract)
+        self.assertIn("двух чисел", contract)
+
+    def test_task_27_legacy_contract_remains_two_lines(self):
+        contract = get_task_spec(27, "legacy2026").answer_contract
+        self.assertIn("ДВЕ строки", contract)
 
 
 if __name__ == "__main__":
