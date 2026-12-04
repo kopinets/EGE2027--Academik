@@ -20,6 +20,7 @@ py -3.12 EGE2027.py catalog
 | S2 №5 | `py -3.12 -m unittest tests.test_task5_binary_transform -v` | 4 синтетических PASS; ответы 13/26; preimages 6/7 |
 | S3 №6 | `py -3.12 -m unittest tests.test_task6_turtle_geometry -v` | 4 PASS; прямоугольник 4×3 → 6; квадрат 2×2 → 1 |
 | S4 №16 | `py -3.12 -m unittest tests.test_recurrence_system -v` | 5 синтетических PASS; F→G→H, базы, Fraction/floor, full/window/analytic cross-check |
+| S5 №17 | `py -3.12 -m unittest tests.test_task17_sequence_windows -v` | 4 PASS; пары/тройки, отрицательные значения, файловый ввод, brute verifier |
 | №1 | `py -3.12 -m unittest tests.test_task1_graph_mapping -v` | 4 PASS |
 | №12 legacy Turing | `py -3.12 -m unittest tests.test_task12_turing -v` | 5 PASS; не №12 ЕГЭ |
 | №16 rolling window | `py -3.12 -m unittest tests.test_v3_new_tasks -v` | F(20000)/F(19999)=20000 |
