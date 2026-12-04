@@ -13,7 +13,7 @@ py -3.12 EGE2027.py catalog
 py -3.12 tools/test_inventory.py tests --minimum 400 --strict
 ```
 
-Сохранить полный stdout/stderr и exit codes; ненулевой код — FAIL, кроме inventory exit 1 (порог не достигнут) и exit 2 (ошибка разбора).
+Сохранить полный stdout/stderr и exit codes; ненулевой код — FAIL, кроме inventory exit 1 (порог не достигнут) и exit 2 (ошибка чтения/кодировки/синтаксиса).
 
 | Срез | Команда | Ожидается |
 |---|---|---|
@@ -28,7 +28,7 @@ py -3.12 tools/test_inventory.py tests --minimum 400 --strict
 | S9 audit | `py -3.12 -m unittest tests.test_numeric_recursion_audit -v` | 4 PASS; AST findings |
 | S10 files | `py -3.12 -m unittest tests.test_phase4_spreadsheet_regressions -v` | 5 PASS; ODS/XLSX/CSV fixtures |
 | S11 codegen | `py -3.12 -m unittest tests.test_codegen_sanitizer -v` | 11 PASS; numbered lines, indentation, mixed numbering, denied builtins/imports/dunder, syntax, answer mismatch |
-| S12 inventory | `py -3.12 -m unittest tests.test_test_inventory -v` | 3 PASS; AST count, ignored files, syntax errors |
+| S12 inventory | `py -3.12 -m unittest tests.test_test_inventory -v` | 4 PASS; collected scope, ignored files, syntax errors |
 | S12 threshold | `py -3.12 tools/test_inventory.py tests --minimum 400 --strict` | TOTAL ≥400; exit 0 only at threshold |
 
 Фаза 3 остаётся PARTIAL до корпуса 125 paraphrases/25 subtypes, 16 negatives, E2E №13/14/15/16/23 и codegen-exec пяти кейсов. Якорь №13: 95.106.135.150/255.255.255.0 → 95.106.135.0; сумма октетов 336.
