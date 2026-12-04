@@ -483,8 +483,15 @@ def solve_task9_five_numbers(rows: list[list[Any]]) -> Solution:
         if len(row) < 5:
             continue
         try:
-            nums = [int(float(str(x).replace(",", "."))) for x in row[:5]]
-        except (ValueError, TypeError):
+            exact_values = []
+            for value in row[:5]:
+                if isinstance(value, float):
+                    raise ValueError("Табличное значение уже содержит float; требуется точное значение")
+                exact_values.append(Fraction(str(value).strip().replace(",", ".")))
+            if any(value.denominator != 1 for value in exact_values):
+                continue
+            nums = [value.numerator for value in exact_values]
+        except (ValueError, TypeError, ZeroDivisionError):
             continue
         numeric_rows.append(nums)
         checked += 1

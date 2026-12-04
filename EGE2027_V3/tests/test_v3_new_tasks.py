@@ -93,6 +93,28 @@ class Task9Tests(unittest.TestCase):
         self.assertEqual(result.answer, 2)
         self.assertIn("Вывод учебного кода", result.checks[-1])
 
+    def test_large_integer_values_are_not_rounded_through_float(self):
+        base = 10**30
+        rows = [[
+            str(base),
+            str(base + 1),
+            str(base + 2),
+            str(base + 3),
+            str(base + 100),
+        ]]
+        result = solve_task9_five_numbers(rows)
+        self.assertEqual(result.status, "solved")
+        self.assertEqual(result.answer, 1)
+
+    def test_fractional_cells_are_not_silently_truncated(self):
+        rows = [
+            ["1.5", "2", "3", "4", "10"],
+            ["1", "2", "3", "4", "10"],
+        ]
+        result = solve_task9_five_numbers(rows)
+        self.assertEqual(result.status, "solved")
+        self.assertEqual(result.answer, 1)
+
     def test_xlsx_file_route_without_external_libraries(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "task9.xlsx"
