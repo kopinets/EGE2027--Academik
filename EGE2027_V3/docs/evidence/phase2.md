@@ -1,12 +1,12 @@
 # Phase 2 — ядро надёжности: DONE
 
 Дата фиксации: 2026-12-04.
-Проверяемый commit: \`3584cb5593b7d9578189df0d98f0f2d1f33ce5b8\`.
+Проверяемый code commit: \`784fafb27c6e1464611b97dd357646522b795bb3\`.
 Ветка: \`v4\`.
 
 ## Исполняемое доказательство T2
 
-GitHub Actions run #27: https://github.com/kopinets/EGE2027--Academik/actions/runs/47213646542
+GitHub Actions run #31: https://github.com/kopinets/EGE2027--Academik/actions/runs/47265486433
 
 Итог run: \`conclusion=success\`.
 
@@ -15,14 +15,14 @@ GitHub Actions run #27: https://github.com/kopinets/EGE2027--Academik/actions/ru
 | AST lint | Ubuntu / Python 3.12 | PASS |
 | CLI smoke | Ubuntu / Python 3.12 | PASS |
 | CLI smoke | Windows / Python 3.12 | PASS |
-| Unit suite | Ubuntu / Python 3.10 | 106 tests, PASS, 74.608 s |
-| Unit suite | Ubuntu / Python 3.11 | 106 tests, PASS, 90.742 s |
-| Unit suite | Ubuntu / Python 3.12 | 106 tests, PASS, 104.304 s |
-| Unit suite | Ubuntu / Python 3.13 | 106 tests, PASS, 80.014 s |
-| Unit suite | Windows / Python 3.10 | 106 tests, PASS, 139.473 s |
-| Unit suite | Windows / Python 3.11 | 106 tests, PASS, 165.509 s |
-| Unit suite | Windows / Python 3.12 | 106 tests, PASS, 165.220 s |
-| Unit suite | Windows / Python 3.13 | 106 tests, PASS, 176.091 s |
+| Unit suite | Ubuntu / Python 3.10 | 108 tests, PASS, 55.909 s |
+| Unit suite | Ubuntu / Python 3.11 | 108 tests, PASS, 65.537 s |
+| Unit suite | Ubuntu / Python 3.12 | 108 tests, PASS, 64.499 s |
+| Unit suite | Ubuntu / Python 3.13 | 108 tests, PASS, 109.247 s |
+| Unit suite | Windows / Python 3.10 | 108 tests, PASS, 119.364 s |
+| Unit suite | Windows / Python 3.11 | 108 tests, PASS, 150.881 s |
+| Unit suite | Windows / Python 3.12 | 108 tests, PASS, 166.960 s |
+| Unit suite | Windows / Python 3.13 | 108 tests, PASS, 151.241 s |
 
 Каждая из восьми test jobs выполнила:
 - \`python -m compileall -q .\`;
@@ -31,7 +31,10 @@ GitHub Actions run #27: https://github.com/kopinets/EGE2027--Academik/actions/ru
 
 Smoke jobs выполнили \`--smoke\`, \`catalog\`, CLI-решение №13 и интерактивный stdin-сценарий. Все завершились успешно.
 
-В наборе 106 тестов: 83 унаследованных теста V3 и 23 добавленных теста ядра/стратегий (\`test_v4_core.py\` — 15, \`test_v4_strategies.py\` — 8).
+В наборе 108 тестов: 83 унаследованных теста V3 и 25 дополнительных:
+- \`tests/test_v4_core.py\` — 15;
+- \`tests/test_v4_strategies.py\` — 8;
+- \`tests/test_v3_new_tasks.py\` — 2 новых регрессии для №9.
 
 ## Реализовано
 
@@ -54,6 +57,8 @@ Smoke jobs выполнили \`--smoke\`, \`catalog\`, CLI-решение №13
 - \`Solution\` расширен полями \`why_algorithm\`, \`checks\`, \`code_verified\`; статусы нормализованы через \`SolutionStatus\`.
 - Решатели фиксируют результат проверки учебного кода; несовпадение переводит результат в \`error\`.
 - Веса DAG обрабатываются через \`Fraction\`; расчёт времён процессов переведён на топологический проход без глубокой рекурсии; шаблон учебного кода №10 самодостаточен.
+- №9 больше не использует \`int(float(...))\`: табличные значения разбираются через \`Fraction\`, нецелые значения пропускаются, float-значение не принимается как точное.
+- Добавлены регрессии: целые значения порядка \(10^{30}\) не теряют точность; дробная ячейка не усекается в целое.
 
 ### Стратегии рекуррентных вычислений
 
@@ -69,10 +74,11 @@ Smoke jobs выполнили \`--smoke\`, \`catalog\`, CLI-решение №13
 
 FAIL не скрывались; для каждого был создан исправляющий commit и повторный run.
 
-1. На первом run Phase 2 два теста выявили неполный AST allowlist: отсутствовали \`ast.Raise\` для адресных ошибок DAG и \`bytearray\` для решателя №25. Allowlist/builtins и регрессионные тесты исправлены.
+1. В первом run Phase 2 два теста выявили неполный AST allowlist: отсутствовали \`ast.Raise\` для адресных ошибок DAG и \`bytearray\` для решателя №25. Allowlist/builtins и регрессионные тесты исправлены.
 2. Run #21 выявил Windows cp1252 в канале subprocess: сначала входной код передан через Base64 UTF-8, затем отдельно исправлена кодировка stdout/stderr дочернего процесса. Повторный run #23 прошёл все 8 сочетаний ОС/Python на 97 тестах.
 3. Run #25 после добавления recurrence strategies прошёл все 8 сочетаний на 105 тестах.
-4. Финальный run #27 после ограничения общего объёма stdout+stderr прошёл все 8 сочетаний на 106 тестах.
+4. Run #27 после ограничения общего объёма stdout+stderr прошёл все 8 сочетаний на 106 тестах.
+5. Run #31 после точного парсинга целых значений №9 прошёл все 8 сочетаний на 108 тестах.
 
 ## Коммиты Phase 2
 
@@ -83,13 +89,20 @@ FAIL не скрывались; для каждого был создан исп
 - \`48000fdbc66783901ebc3b75fecc0a2cb93ecac1\` — UTF-8 stdout/stderr дочернего процесса.
 - \`dc14c4c1334c444e39d0d85581708b35c43be591\` — модуль стратегий точной рекуррентности.
 - \`3584cb5593b7d9578189df0d98f0f2d1f33ce5b8\` — общий лимит stdout+stderr.
+- \`784fafb27c6e1464611b97dd357646522b795bb3\` — точный целочисленный разбор №9 через Fraction.
 
 ## T1 и T3
 
 - T1: UNAVAILABLE. В контейнерной среде GitHub HTTPS недоступен (\`Could not resolve host: github.com\`), поэтому локальное исполнение дерева ветки не заявляется.
-- T2: PASS. Полная GitHub Actions matrix на указанном commit завершилась успешно.
+- T2: PASS. Полная GitHub Actions matrix на указанном code commit завершилась успешно.
 - T3: локальный прогон владельцем остаётся дополнительной проверкой. Команды приведены в конце отчёта.
+
+## Оставшиеся ограничения инвариантов
+
+- I5 выполнен частично на уровне всего проекта: ядро, №9 и весовые расчёты DAG используют точную арифметику; \`ioformats.py\` ещё содержит float-конверсию (задача Phase 4), а №27 использует float в физической модели и геометрии, что требует отдельного анализа/переработки. Глобальное соблюдение I5 не заявляется.
+- Полный граф функций F→G→H и интеграция recurrence strategies в решатель №16 — Phase 5.
+- \`verify_code\` не является песочницей для произвольного кода.
 
 ## Вывод
 
-Phase 2 закрыта по T2: compileall/lint, 106 тестов на Python 3.10–3.13 под Ubuntu и Windows, selftest и CLI smoke — PASS. Ограничения перечислены выше; это не утверждение о полной реализации задачи №16 или о безопасности выполнения произвольного кода.
+Phase 2 закрыта по T2 на code commit \`784fafb...\`: compileall/lint, 108 тестов на Python 3.10–3.13 под Ubuntu и Windows, selftest и CLI smoke — PASS. Это не утверждение о полной реализации задачи №16, глобальном завершении I5 или безопасности выполнения произвольного кода.
