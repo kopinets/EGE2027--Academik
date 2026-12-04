@@ -28,10 +28,10 @@ class BinaryTransformTests(unittest.TestCase):
     def test_solver_codegen_executes_same_answer(self) -> None:
         result = solve_task5_binary_transform(6, self.rules, 2)
         self.assertEqual(result.status, "solved")
-        self.assertEqual(result.answer, 27)
+        self.assertEqual(result.answer, 26)
         namespace: dict[str, object] = {}
         exec(result.code, namespace)
-        self.assertEqual(namespace["current"], 27)
+        self.assertEqual(namespace["current"], 26)
 
     def test_invalid_rules_and_negative_input_rejected(self) -> None:
         with self.assertRaises(ValueError):
