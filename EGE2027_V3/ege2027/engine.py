@@ -101,7 +101,7 @@ def _infer_task_number(text: str, normalized: NormalizedText) -> tuple[int | Non
     """Первый этап классификации: определение номера по сильным признакам."""
     value = normalized.text
     explicit = re.search(
-        r"\b(?:задани[ея]|задач[аеияу])\s*(?:№|номер)?\s*(\d{1,2})\b",
+        r"\b(?:задани[еияю]|задач[аеияу])\s*(?:№|номер)?\s*(\d{1,2})\b",
         value,
         re.I,
     )
@@ -209,7 +209,10 @@ def _classify_subtype(
                     missing.append("Основание системы счисления")
                 if not re.search(r"арифметическ\w*\s+выражени|значени\w*\s+числ|числ\w*\s+в\s+\d+\s*[- ]?ричн", value):
                     missing.append("Исходное число или арифметическое выражение")
-        elif any(token in value for token in ("неизвестн", "цифр x", "x —")) and "основан" in value:
+        elif (
+            ("неизвестн" in value or re.search(r"\bцифр\s+x\b|\bx\s*[—–-]", value))
+            and "основан" in value
+        ):
             subtype, confidence = "unknown_digit_divisibility", 84
             features.extend(("base_conversion", "unknown_digit"))
             slots["base"] = normalized.number_system_base
@@ -242,7 +245,15 @@ def _classify_subtype(
             else:
                 missing.append("Момент времени в миллисекундах")
     elif task_number == 23:
-        if "прибавь" in value and ("поменяй местами" in value or "переставь" in value):
+        has_add_one = bool(
+            re.search(r"\b(?:прибавь|прибавить|добавь|добавить)\s+(?:на\s+)?1\b", value)
+            or re.search(r"\bувелич\w*\s+(?:число\s+)?на\s+1\b", value)
+        )
+        has_digit_swap = bool(
+            re.search(r"\bпоменя\w*\s+местами\b", value)
+            or re.search(r"\bперестав\w*\b", value)
+        )
+        if has_add_one and has_digit_swap:
             subtype, confidence = "executor_program_count", 90
             features.append("monotone_state_dp")
     elif task_number == 24:
