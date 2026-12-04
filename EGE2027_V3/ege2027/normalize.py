@@ -89,16 +89,61 @@ class NormalizedText:
     units: tuple[str, ...]
     number_system_base: int | None
     unit_system: str
+    unit_power_base: int | None
     ambiguous_slots: tuple[str, ...]
 
 
 def _replace_numerals(text: str) -> str:
-    """Заменяет распознанные числительные на цифры, не меняя исходное условие."""
+    """Заменяет числительные и собирает составные значения до 999."""
     pattern = re.compile(
         r"\b(" + "|".join(sorted(map(re.escape, _NUMERAL_WORDS), key=len, reverse=True)) + r")\b",
         re.IGNORECASE,
     )
-    return pattern.sub(lambda match: _NUMERAL_WORDS[match.group(1).lower()], text)
+    matches = list(pattern.finditer(text))
+    output: list[str] = []
+    cursor = 0
+    index = 0
+    hundreds = {100, 200, 300, 400, 500, 600, 700, 800, 900}
+    tens = {20, 30, 40, 50, 60, 70, 80, 90}
+    units = set(range(1, 10))
+    while index < len(matches):
+        first = matches[index]
+        value = int(_NUMERAL_WORDS[first.group(1).lower()])
+        last_index = index
+
+        def adjacent_value(current: int) -> int | None:
+            """Возвращает следующее числительное, только если слова разделены пробелами."""
+            next_index = current + 1
+            if next_index >= len(matches):
+                return None
+            gap = text[matches[current].end():matches[next_index].start()]
+            if not gap or not gap.isspace():
+                return None
+            return int(_NUMERAL_WORDS[matches[next_index].group(1).lower()])
+
+        next_value = adjacent_value(index)
+        if value in hundreds and next_value is not None:
+            if next_value in tens:
+                value += next_value
+                last_index += 1
+                third_value = adjacent_value(last_index)
+                if third_value in units:
+                    value += third_value
+                    last_index += 1
+            elif next_value in units or 10 <= next_value <= 19:
+                value += next_value
+                last_index += 1
+        elif value in tens and next_value in units:
+            value += next_value
+            last_index += 1
+
+        output.append(text[cursor:first.start()])
+        output.append(str(value))
+        cursor = matches[last_index].end()
+        index = last_index + 1
+
+    output.append(text[cursor:])
+    return "".join(output)
 
 
 def normalize_text(text: str) -> NormalizedText:
@@ -138,14 +183,52 @@ def normalize_text(text: str) -> NormalizedText:
             if 2 <= candidate <= 36:
                 base = candidate
 
-    if re.search(r"\b(?:1024|2\s*\*\*\s*10|2\s*\^\s*10)\b", value):
+    # Соглашение о приставках фиксируется только при явном указании правила.
+    binary_rule = bool(
+        re.search(
+            r"(?:2\s*(?:\*\*|\^)\s*10\s*(?:бит|байт)|"
+            r"(?:киб|миб|гиб)\b|двоичн\w*\s+(?:приставк\w*|единиц\w*))",
+            value,
+        )
+    )
+    decimal_rule = bool(
+        re.search(
+            r"(?:10\s*(?:\*\*|\^)\s*3\s*(?:бит|байт)|"
+            r"(?:си[- ]?приставк\w*|десятичн\w*\s+(?:приставк\w*|единиц\w*)))",
+            value,
+        )
+    )
+    binary_rule = binary_rule or bool(
+        re.search(
+            r"(?:кбайт|кб|килобайт\w*)\s*(?:=|рав\w*|составля\w*)\s*"
+            r"2\s*(?:\*\*|\^)\s*10\s*байт",
+            value,
+        )
+    )
+    decimal_rule = decimal_rule or bool(
+        re.search(
+            r"(?:кбайт|кб|килобайт\w*)\s*(?:=|рав\w*|составля\w*)\s*"
+            r"10\s*(?:\*\*|\^)\s*3\s*байт",
+            value,
+        )
+    )
+    ambiguity = []
+    if binary_rule and decimal_rule:
+        unit_system = "unspecified"
+        unit_power_base = None
+        ambiguity.append("В условии одновременно указаны двоичное и десятичное соглашения о единицах; требуется уточнение.")
+    elif binary_rule:
         unit_system = "binary"
-    elif re.search(r"\b(?:1000|10\s*\*\*\s*3|10\s*\^\s*3)\b", value):
+        unit_power_base = 2
+    elif decimal_rule:
         unit_system = "decimal"
+        unit_power_base = 10
     else:
         unit_system = "unspecified"
+        unit_power_base = None
+        if any(unit.startswith(("kibibyte_or_", "mebibyte_or_", "gibibyte_or_")) for unit in units):
+            ambiguity.append("Приставка Кбайт/Мбайт/Гбайт неоднозначна без явного соглашения о степени основания 2 или 10.")
 
-    ambiguity = []
     if "_" in value:
         ambiguity.append("В тексте есть символ '_' — проверьте, не заменил ли OCR знак или индекс.")
     if re.search(r"(?<![a-zа-яё])\d+[a-zа-яё]{1,3}\d+(?!\w)", value):
@@ -157,6 +240,7 @@ def normalize_text(text: str) -> NormalizedText:
         units=units,
         number_system_base=base,
         unit_system=unit_system,
+        unit_power_base=unit_power_base,
         ambiguous_slots=tuple(ambiguity),
     )
 

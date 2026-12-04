@@ -44,11 +44,37 @@ class TextNormalizationTests(unittest.TestCase):
         self.assertEqual(normalize_text("Запись в двоичной системе").number_system_base, 2)
         self.assertEqual(normalize_text("Запись в десятичной системе").number_system_base, 10)
 
-    def test_binary_and_decimal_unit_interpretations_are_distinct(self) -> None:
-        binary = normalize_text("Размер данных равен 1024 байта.")
-        decimal = normalize_text("Размер данных равен 1000 байт.")
-        self.assertEqual(binary.unit_system, "binary")
-        self.assertEqual(decimal.unit_system, "decimal")
+    def test_unit_scale_is_not_guessed_from_raw_byte_count(self) -> None:
+        binary_count = normalize_text("Размер данных равен 1024 байта.")
+        decimal_count = normalize_text("Размер данных равен 1000 байт.")
+        self.assertEqual(binary_count.unit_system, "unspecified")
+        self.assertEqual(decimal_count.unit_system, "unspecified")
+        self.assertIsNone(binary_count.unit_power_base)
+        self.assertIsNone(decimal_count.unit_power_base)
+
+    def test_explicit_binary_and_decimal_unit_rules_are_recorded(self) -> None:
+        binary = normalize_text("1 Кбайт = 2**10 байт.")
+        decimal = normalize_text("1 Кбайт = 10**3 байт.")
+        self.assertEqual((binary.unit_system, binary.unit_power_base), ("binary", 2))
+        self.assertEqual((decimal.unit_system, decimal.unit_power_base), ("decimal", 10))
+
+    def test_conflicting_unit_rules_are_not_silently_resolved(self) -> None:
+        result = normalize_text("Кбайт: 2**10 байт, а также 10**3 байт.")
+        self.assertEqual(result.unit_system, "unspecified")
+        self.assertIsNone(result.unit_power_base)
+        self.assertTrue(any("одновременно" in warning for warning in result.ambiguous_slots))
+
+    def test_compound_russian_numerals_are_composed(self) -> None:
+        result = normalize_text("Количество цифр больше двадцати одного.")
+        self.assertIn("больше 21", result.text)
+        self.assertIn("21", result.numbers)
+        ir = classify_task_ir("Количество цифр, значение которых больше двадцати одного.")
+        self.assertEqual(ir.task_number, 14)
+        self.assertEqual(ir.slots["threshold"], 21)
+
+        result_hundreds = normalize_text("Количество цифр больше ста двадцати трёх.")
+        self.assertIn("больше 123", result_hundreds.text)
+        self.assertIn("123", result_hundreds.numbers)
 
     def test_ocr_underscore_is_reported_not_guessed(self) -> None:
         result = normalize_text("F_10 = 2")
@@ -100,6 +126,7 @@ class CanonicalTaskIRTests(unittest.TestCase):
         self.assertEqual(len({ir.semantic_key() for ir in irs}), 1)
         self.assertEqual(irs[0].slots["threshold"], 9)
         self.assertEqual(irs[0].slots["base"], 16)
+        self.assertIsNone(irs[0].to_dict()["unit_power_base"])
 
     def test_five_paraphrases_produce_the_same_solver_answer_and_verified_code(self) -> None:
         results = [solve_text(self.PREFIX + phrase) for phrase in self.PARAPHRASES]
@@ -116,6 +143,14 @@ class CanonicalTaskIRTests(unittest.TestCase):
 
     def test_similar_process_count_does_not_become_task_14(self) -> None:
         self.assertIsNone(detect_task("Определите количество процессов, число которых больше девяти."))
+
+    def test_task7_mixed_domains_require_subtype_clarification(self) -> None:
+        ir = classify_task_ir(
+            "В задаче №7 сравниваются частота дискретизации аудио и размер растрового изображения."
+        )
+        self.assertEqual(ir.task_number, 7)
+        self.assertIsNone(ir.subtype)
+        self.assertTrue(any("Уточните подтип №7" in item for item in ir.missing))
 
     def test_legacy_game_follow_up_detection_uses_original_number_words(self) -> None:
         text = "Для игры, описанной в задании 19, найдите два наименьших значения S."

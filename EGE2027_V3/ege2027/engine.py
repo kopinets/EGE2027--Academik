@@ -91,6 +91,7 @@ class TaskIR:
             "units": list(self.normalized.units),
             "number_system_base": self.normalized.number_system_base,
             "unit_system": self.normalized.unit_system,
+            "unit_power_base": self.normalized.unit_power_base,
             "ambiguous_slots": list(self.normalized.ambiguous_slots),
             "matched_lexicon_groups": list(self.matched_groups),
         }
@@ -143,13 +144,19 @@ def _classify_subtype(
             subtype, confidence = "binary_prefix_code", 84
             features.extend(("binary_code", "prefix_condition"))
     elif task_number == 7:
-        if any(token in value for token in ("частот", "оцифров", "звукозапис", "аудио")):
+        audio_match = any(token in value for token in ("частот", "оцифров", "звукозапис", "аудио"))
+        image_match = any(token in value for token in ("растров", "изображен", "фотограф", "пиксел"))
+        transfer_match = any(token in value for token in ("передач", "канал связи", "скорость передачи"))
+        matching_domains = sum((audio_match, image_match, transfer_match))
+        if matching_domains > 1:
+            missing.append("Уточните подтип №7: аудио, изображение или время передачи данных.")
+        elif audio_match:
             subtype, confidence = "audio_information_volume", 88
             features.append("audio")
-        elif any(token in value for token in ("растров", "изображен", "фотограф", "пиксел")):
+        elif image_match:
             subtype, confidence = "image_information_volume", 86
             features.append("image")
-        elif any(token in value for token in ("передач", "канал связи", "скорость передачи")):
+        elif transfer_match:
             subtype, confidence = "data_transfer_time", 82
             features.append("transfer")
     elif task_number == 8:
