@@ -1,6 +1,6 @@
 # T3 / Verification evidence packet — EGE2027 V4
 
-Дата обновления: 04.12.2026. Ветка: v4. HEAD: c8bfecaede7f6bbdb6bb9bb98b77798a42e8d848.
+Дата обновления: 04.12.2026. Ветка: v4. HEAD: 9dae643bdeae1c08373a8e2f41aae891868db932.
 
 ## Коммиты текущего прохода
 
@@ -10,6 +10,8 @@
 4. 31fe38f28451e790203566ffcbe31d35bceb2c1c — README V4 и синхронизация описания с картой.
 5. 95d28938e7fefb57f68879508ea4924833e9eb98 — graph input: неполные/невзвешенные структурированные данные приводят к needs_input, без image/OCR веток; изменены два E2E-теста.
 6. c8bfecaede7f6bbdb6bb9bb98b77798a42e8d848 — checkout bundle part-002: 7 дополнительных файлов, 80401 символ base64, bundle остаётся неполным.
+7. d15ae5582bd38f5629e2150d955d183f4b71f481 — checkout bundle part-003: 7 runtime-модулей, 253487 символов base64.
+8. 9dae643bdeae1c08373a8e2f41aae891868db932 — checkout bundle part-004: оставшиеся 7 runtime-файлов/пакетных компонентов, 79823 символа base64.
 
 ## Источники и карта
 
@@ -46,13 +48,15 @@
 
 ## E1 / checkout bundle progress
 
-- Snapshot source HEAD: c8bfecaede7f6bbdb6bb9bb98b77798a42e8d848.
+- Snapshot source HEAD: d15ae5582bd38f5629e2150d955d183f4b71f481; between part-003 and part-004, application source files did not change.
 - part-001: 7 files, 140028 base64 chars.
 - part-002: 7 files, 80401 base64 chars.
-- Included: 14 of 63 runtime/test/tool/BAT files.
-- Pending: 49 paths. Bundle complete=false.
+- part-003: 7 files, 253487 base64 chars.
+- part-004: 7 files, 79823 base64 chars.
+- Included: 28 of 63 runtime/test/tool/BAT files. All 25 ege2027 Python modules, CLI, RUN_TESTS.bat and tests package initializer are included.
+- Pending: 35 paths, comprising remaining tests and tools. Bundle complete=false.
 - GitHub provided exact blob SHAs for fetched files; local base64 decode → Git SHA1 recomputation → import-closure unittest have not run. No T1 claim.
-- Parts are below 700 KB each; cumulative base64 payload is 220429 chars.
+- Every part is below 700 KB; cumulative base64 payload is 553739 chars.
 
 ## I13 / graph input
 
