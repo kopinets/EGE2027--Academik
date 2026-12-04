@@ -74,3 +74,11 @@ PENDING — полный вывод владельца не предоставл
 - W3 №1: engine routing, text/CSV graph extraction, five E2E tests committed in `2b06b51`; T1-targeted pending; no catalog promotion.
 - Checkout bundle snapshot head: `2b06b51101792d531cf4a7ea37775b223cd12346`; seven blobs present; incomplete; see `tools/checkout_bundle.json`.
 - Full T3 / Python 3.12 and inventory ≥400 remain pending.
+
+
+### W3 / №3 — committed, T1-targeted pending (snapshot 59cb6fa7b75f19bfa7c8af2ce9c1fbfd60a24b6b)
+- Added `task3_pipeline.py` and engine routing for named two-table text blocks.
+- Extracts table headers/rows, explicit JOIN equality, aggregate, optional filter and grouping.
+- Runs existing relational join core, independent double-loop verification, then `verify_code`.
+- Added 5 E2E tests: basic sum, paraphrase with filter/min, grouped max, missing JOIN negative, empty-join boundary.
+- Targeted exact-closure unittest has not run yet; do not mark PASS or promote catalog.
