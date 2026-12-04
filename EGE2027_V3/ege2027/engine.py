@@ -101,7 +101,7 @@ def _infer_task_number(text: str, normalized: NormalizedText) -> tuple[int | Non
     """Первый этап классификации: определение номера по сильным признакам."""
     value = normalized.text
     explicit = re.search(
-        r"\b(?:задани[ея]|задач[иа])\s*(?:№|номер)?\s*(\d{1,2})\b",
+        r"\b(?:задани[ея]|задач[аеияу])\s*(?:№|номер)?\s*(\d{1,2})\b",
         value,
         re.I,
     )
