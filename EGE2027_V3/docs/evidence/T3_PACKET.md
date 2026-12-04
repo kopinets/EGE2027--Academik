@@ -22,7 +22,8 @@ py -3.12 EGE2027.py catalog
 | S4 №16 | `py -3.12 -m unittest tests.test_recurrence_system -v` | 6 синтетических PASS; F→G→H, база только у H, несколько баз, Fraction/floor, full/window/analytic cross-check |
 | S5 №17 | `py -3.12 -m unittest tests.test_task17_sequence_windows -v` | 4 PASS; пары/тройки, отрицательные значения, файловый ввод, brute verifier |
 | S6 №18 | `py -3.12 -m unittest tests.test_task18_robot_grid -v` | 4 PASS; min/max/count, внутренняя стена, недостижимый финиш, generated code |
-| №1 | `py -3.12 -m unittest tests.test_task1_graph_mapping -v` | 4 PASS |
+| S7 №1 | `py -3.12 -m unittest tests.test_task1_graph_input -v` | 4 PASS; текстовые пары, CSV, изоморфизм, malformed/loop rejection |
+| №1 core | `py -3.12 -m unittest tests.test_task1_graph_mapping -v` | 4 PASS |
 | №12 legacy Turing | `py -3.12 -m unittest tests.test_task12_turing -v` | 5 PASS; не №12 ЕГЭ |
 | №16 rolling window | `py -3.12 -m unittest tests.test_v3_new_tasks -v` | F(20000)/F(19999)=20000 |
 
