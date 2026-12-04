@@ -9,6 +9,8 @@ from .normalize import NormalizedText, normalize_text
 from .lexicon import find_groups, has_group
 from .model import Solution
 from .graph_input import solve_task1_from_input
+from .task3_pipeline import solve_task3_from_text
+from .task3_pipeline import solve_task3_from_text
 from .solvers_714 import (parse_task7, parse_task11, parse_task14, solve_task7_audio,
                           solve_task7_image_saving, solve_task7_transfer, solve_task11_alphabet)
 from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, parse_task15, parse_task16,
@@ -20,6 +22,10 @@ from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, pa
 def _detect_task_legacy(text: str) -> int | None:
     t=text.lower().replace("ё","е")
     # Специальные формулировки распознаются до общих ключевых слов.
+    if ("соедините таблицы" in t or "соединить таблицы" in t or "реляционн" in t):
+        return 3
+    if ("соедините таблицы" in t or "соединить таблицы" in t or "реляционн" in t):
+        return 3
     if (("граф 1" in t and "граф 2" in t) or ("схема a" in t and "схема b" in t)
             or ("сопостав" in t and ("граф" in t or "схем" in t))
             or ("матриц" in t and "смежност" in t and ("граф" in t or "вершин" in t))):
@@ -172,6 +178,32 @@ def _classify_subtype(
             features.extend(("graph_mapping", "edge_list_extraction"))
             missing.append("Два явно разделённых списка рёбер или таблица graph/from/to")
     elif task_number == 2:
+        if "таблиц" in value and any(token in value for token in ("истинност", "функци", "логичес")):
+            subtype, confidence = "truth_table_column_order", 88
+            features.extend(("boolean_logic", "truth_table"))
+    elif task_number == 3:
+        has_tables = value.count("таблица") >= 2 or value.count("table") >= 2
+        has_join = any(token in value for token in ("соедин", "объедин", "join", "ключи"))
+        has_aggregate = any(token in value for token in ("сумм", "минимум", "максимум", "количество", "aggregate", "операция"))
+        if has_tables and has_join:
+            subtype, confidence = "relational_join_aggregate", 88 if has_aggregate else 74
+            features.extend(("relational_database", "join", "table_extraction"))
+            if not has_aggregate:
+                missing.append("Агрегат и столбец для вычисления")
+    elif task_number == 4:
+        if "таблиц" in value and any(token in value for token in ("истинност", "функци", "логичес")):
+            subtype, confidence = "truth_table_column_order", 88
+            features.extend(("boolean_logic", "truth_table"))
+    elif task_number == 3:
+        has_tables = value.count("таблица") >= 2 or value.count("table") >= 2
+        has_join = any(token in value for token in ("соедин", "объедин", "join", "ключи"))
+        has_aggregate = any(token in value for token in ("сумм", "минимум", "максимум", "количество", "aggregate", "операция"))
+        if has_tables and has_join:
+            subtype, confidence = "relational_join_aggregate", 88 if has_aggregate else 74
+            features.extend(("relational_database", "join", "table_extraction"))
+            if not has_aggregate:
+                missing.append("Агрегат и столбец для вычисления")
+    elif task_number == 4:
         if "таблиц" in value and any(token in value for token in ("истинност", "функци", "логичес")):
             subtype, confidence = "truth_table_column_order", 88
             features.extend(("boolean_logic", "truth_table"))
@@ -370,6 +402,8 @@ def solve_text(text: str, task: int | None = None, data_file: str | None = None,
             warnings=[f"Вручную указан номер {task}, но текст больше похож на задание {detected}. Проверьте номер; принудительный запуск не выполнялся."],
             missing=["Подтвердите правильный номер задания"],confidence=95)
     if chosen==1:return solve_task1_from_input(text, data_file)
+    if chosen==3:return solve_task3_from_text(text, data_file)
+    if chosen==3:return solve_task3_from_text(text, data_file)
     if chosen==2:return parse_task2(text)
     if chosen==4:return parse_task4(text)
     if chosen==7:return parse_task7(text)
