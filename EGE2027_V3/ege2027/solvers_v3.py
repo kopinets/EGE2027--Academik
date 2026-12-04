@@ -839,9 +839,9 @@ def solve_task16_recurrence(base_n: int, base_value: int, recurrence_rhs: str, q
     query_values = dict(values)
     query_values.update(requested_values)
     answer = _eval_recurrence_ast(query, max_n, query_values)
-    rhs_code = re.sub(r"F\\s*\\(([^()]*)\\)", r"F[\\1]", recurrence_rhs)
-    query_code = re.sub(r"F\\s*\\(([^()]*)\\)", r"F[\\1]", query_expr)
-    query_code = re.sub(r"(?<!/)\\/(?!/)", "//", query_code)
+    rhs_code = re.sub(r"F\s*\(([^()]*)\)", r"F[\1]", recurrence_rhs)
+    query_code = re.sub(r"F\s*\(([^()]*)\)", r"F[\1]", query_expr)
+    query_code = re.sub(r"(?<!/)\/(?!/)", "//", query_code)
     keep_code = repr(sorted(requested))
     code = f'''F = {{{base_n}: {base_value}}}
 keep = set({keep_code})
