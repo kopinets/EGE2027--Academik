@@ -247,7 +247,7 @@ def _classify_subtype(
     elif task_number == 23:
         has_add_one = bool(
             re.search(r"\b(?:прибавь|прибавить|добавь|добавить)\s+(?:на\s+)?1\b", value)
-            or re.search(r"\bувелич\w*\s+(?:число\s+)?на\s+1\b", value)
+            or re.search(r"\bувелич\w*\s+(?:числ\w*\s+)?на\s+1\b", value)
         )
         has_digit_swap = bool(
             re.search(r"\bпоменя\w*\s+местами\b", value)
