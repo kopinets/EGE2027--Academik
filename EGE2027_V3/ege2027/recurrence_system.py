@@ -30,19 +30,20 @@ class BaseCase:
 
 @dataclass(frozen=True)
 class RecurrenceFunction:
-    """Определение функции графа рекуррентной системы."""
+    """Определение функции графа; bases может быть пустым для зависимых функций."""
 
     name: str
     bases: tuple[BaseCase, ...]
     recurrence: Recurrence
     dependencies: tuple[tuple[str, int], ...]
+    start_n: int = 0
     analytic: Callable[[int], Scalar] | None = None
 
     def __post_init__(self) -> None:
         if not self.name:
             raise ValueError("Имя функции не может быть пустым")
-        if not self.bases:
-            raise ValueError(f"{self.name}: требуется хотя бы одно базовое условие")
+        if self.start_n < 0:
+            raise ValueError("Начальный аргумент не может быть отрицательным")
         if any(case.first < 0 or case.last < case.first for case in self.bases):
             raise ValueError(f"{self.name}: некорректный диапазон базы")
         ordered = sorted(self.bases, key=lambda case: case.first)
@@ -90,7 +91,7 @@ class RecurrenceSystem:
         targets: Sequence[tuple[str, int]],
         strategy: str = "window",
     ) -> RecurrenceResult:
-        """Вычисляет все запрошенные значения стратегией full или window."""
+        """Вычисляет запрошенные значения стратегией full, window или analytic."""
         if strategy not in ("full", "window", "analytic"):
             raise ValueError("Стратегия должна быть full, window или analytic")
         if not targets:
@@ -99,7 +100,11 @@ class RecurrenceSystem:
         if any(name not in self.by_name or n < 0 for name, n in requested):
             raise ValueError("Неизвестная функция или отрицательный аргумент")
         max_n = max(n for _, n in requested)
-        min_n = min(case.first for fn in self.functions for case in fn.bases)
+        min_n = min(
+            [function.start_n for function in self.functions]
+            + [case.first for fn in self.functions for case in fn.bases],
+            default=0,
+        )
         stores: dict[str, dict[int, Scalar]] = {fn.name: {} for fn in self.functions}
         max_backstep = {
             fn.name: max(
@@ -123,6 +128,8 @@ class RecurrenceSystem:
         current_n = min_n
         for current_n in range(min_n, max_n + 1):
             for function in self.functions:
+                if current_n < function.start_n:
+                    continue
                 base = self._base_value(function, current_n)
                 if base is not None:
                     value = base
@@ -153,20 +160,12 @@ class RecurrenceSystem:
         self,
         targets: Sequence[tuple[str, int]],
     ) -> dict[str, RecurrenceResult]:
-        """Сверяет полную таблицу, скользящее окно и аналитические формулы."""
+        """Сверяет полную таблицу, скользящее окно и полные аналитические callbacks."""
         results = {
             "full": self.compute(targets, "full"),
             "window": self.compute(targets, "window"),
         }
-        analytic_ready = all(
-            function.analytic is not None
-            or all(self._base_value(function, n) is not None for n in range(
-                min(case.first for case in function.bases),
-                max(n for _, n in targets) + 1
-            ))
-            for function in self.functions
-        )
-        if analytic_ready:
+        if all(function.analytic is not None for function in self.functions):
             results["analytic"] = self.compute(targets, "analytic")
         reference = results["full"].values
         if any(result.values != reference for result in results.values()):

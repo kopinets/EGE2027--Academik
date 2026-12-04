@@ -28,6 +28,21 @@ class RecurrenceSystemTests(unittest.TestCase):
         self.assertEqual(results["window"].values[("H", 3)], 5)
         self.assertEqual(results["full"].values, results["window"].values)
 
+    def test_only_h_has_base_case(self) -> None:
+        system = RecurrenceSystem((
+            RecurrenceFunction("H", (BaseCase(0, 0, 2),),
+                               lambda n, get: get("H", n - 1) + 1,
+                               (("H", 1),)),
+            RecurrenceFunction("G", (),
+                               lambda n, get: get("H", n - 1) * 2,
+                               (("H", 1),), start_n=1),
+            RecurrenceFunction("F", (),
+                               lambda n, get: get("G", n - 1) + get("H", n - 1),
+                               (("G", 1), ("H", 1)), start_n=2),
+        ))
+        result = system.cross_check((("F", 4),))
+        self.assertEqual(result["window"].values[("F", 4)], 15)
+
     def test_multiple_base_intervals_and_factorial(self) -> None:
         system = RecurrenceSystem((
             RecurrenceFunction("F", (BaseCase(0, 0, 1), BaseCase(1, 1, 1)),
@@ -51,8 +66,7 @@ class RecurrenceSystemTests(unittest.TestCase):
         system = RecurrenceSystem((
             RecurrenceFunction("F", (BaseCase(0, 0, 0),),
                                lambda n, get: get("F", n - 1) + 2,
-                               (("F", 1),),
-                               analytic=lambda n: 2 * n),
+                               (("F", 1),), analytic=lambda n: 2 * n),
         ))
         results = system.cross_check((("F", 10),))
         self.assertEqual(set(results), {"full", "window", "analytic"})
