@@ -100,6 +100,12 @@ class TaskIR:
 def _infer_task_number(text: str, normalized: NormalizedText) -> tuple[int | None, int]:
     """Первый этап классификации: определение номера по сильным признакам."""
     value = normalized.text
+    raw_value = text.lower().replace("ё", "е")
+    # Фраза о двух наименьших S относится к поиску позиции задачи №20,
+    # даже когда в тексте приведена ссылка на исходную игру из задания №19.
+    if "два наименьших значения s" in raw_value:
+        return 20, 95
+
     explicit = re.search(
         r"\b(?:задани[еияю]|задач[аеияу])\s*(?:№|номер)?\s*(\d{1,2})\b",
         value,

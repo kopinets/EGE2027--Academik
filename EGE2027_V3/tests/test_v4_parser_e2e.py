@@ -81,7 +81,10 @@ class Task23ExecutorEndToEndTests(unittest.TestCase):
         self.assertEqual(len({ir.semantic_key() for ir in irs}), 1)
 
         results = [solve_text(text) for text in self.CASES]
-        self.assertTrue(all(result.status == "solved" for result in results))
+        self.assertTrue(
+            all(result.status == "solved" for result in results),
+            [(text, result.status, result.missing, result.warnings) for text, result in zip(self.CASES, results)],
+        )
         self.assertEqual({result.answer for result in results}, {16})
         for result in results:
             with self.subTest(answer=result.answer):
