@@ -101,5 +101,99 @@ class Task23ExecutorEndToEndTests(unittest.TestCase):
                 self.assertEqual(completed.stdout.strip(), str(result.answer))
 
 
+class Task15DivisibilityEndToEndTests(unittest.TestCase):
+    """Проверяет пять формулировок логической задачи на одном точном интервале."""
+
+    CASES = (
+        "В задаче №15 на отрезке B = [70; 90] выражение "
+        "ДЕЛ(x, A) ИЛИ ((x принадлежит B) -> НЕ ДЕЛ(x, 22)) "
+        "должно быть истинно для любого положительного x. Найдите наибольшее A.",
+        "Для задания №15 требуется наибольшее натуральное A: "
+        "ДЕЛ(x, A) ИЛИ ((x принадлежит B) -> НЕ ДЕЛ(x, 22)), "
+        "где B = [70; 90], условие выполняется для всех положительных x.",
+        "Задание №15. Пусть B = [70; 90]. Определите максимальное A, "
+        "при котором ДЕЛ(x,A) ИЛИ ((x принадлежит B) -> НЕ ДЕЛ(x,22)) "
+        "истинно для каждого положительного x.",
+        "В условии №15 задан интервал B = [70; 90]. Найдите наибольшее A "
+        "для выражения ДЕЛ(x,A) ИЛИ ((x принадлежит B) -> НЕ ДЕЛ(x,22)) "
+        "при любом положительном x.",
+        "Для всех положительных x на отрезке B = [70; 90] должно выполняться "
+        "ДЕЛ(x,A) ИЛИ ((x принадлежит B) -> НЕ ДЕЛ(x,22)). "
+        "В задании №15 определите максимальное натуральное A.",
+    )
+
+    def test_five_paraphrases_have_one_ir_answer_and_executable_code(self) -> None:
+        irs = [classify_task_ir(text) for text in self.CASES]
+        self.assertTrue(all(ir.task_number == 15 for ir in irs), [ir.to_dict() for ir in irs])
+        self.assertTrue(
+            all(ir.subtype == "divisibility_interval_predicate" for ir in irs),
+            [ir.to_dict() for ir in irs],
+        )
+        self.assertEqual(len({ir.semantic_key() for ir in irs}), 1)
+
+        results = [solve_text(text) for text in self.CASES]
+        self.assertTrue(
+            all(result.status == "solved" for result in results),
+            [(text, result.status, result.missing, result.warnings) for text, result in zip(self.CASES, results)],
+        )
+        self.assertEqual({result.answer for result in results}, {88})
+        for result in results:
+            completed = subprocess.run(
+                [sys.executable, "-c", result.code],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=5,
+                check=False,
+            )
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            self.assertEqual(completed.stdout.strip(), str(result.answer))
+
+
+class Task16RecurrenceEndToEndTests(unittest.TestCase):
+    """Проверяет одинаковый ответ и целочисленный код рекуррентного решателя."""
+
+    RECURRENCE = (
+        "F(n)=1 при n=1; F(n)=n*F(n-1), если n>1. "
+        "Вычислить значение выражения (F(3038)+5*F(3037))/F(3036)."
+    )
+    PREFIXES = (
+        "В задании №16 дана рекуррентная функция. ",
+        "Для задачи №16 определена функция F(n). ",
+        "Условие задания 16 содержит следующие правила для F(n). ",
+        "Рассмотрите задание №16 с указанными базовым и рекуррентным случаями. ",
+        "Требуется решить задачу 16 по рекуррентному определению функции. ",
+    )
+
+    def test_five_paraphrases_have_one_ir_answer_and_executable_code(self) -> None:
+        cases = tuple(prefix + self.RECURRENCE for prefix in self.PREFIXES)
+        irs = [classify_task_ir(text) for text in cases]
+        self.assertTrue(all(ir.task_number == 16 for ir in irs), [ir.to_dict() for ir in irs])
+        self.assertTrue(
+            all(ir.subtype == "recurrence_evaluation" for ir in irs),
+            [ir.to_dict() for ir in irs],
+        )
+        self.assertEqual(len({ir.semantic_key() for ir in irs}), 1)
+
+        results = [solve_text(text) for text in cases]
+        self.assertTrue(
+            all(result.status == "solved" for result in results),
+            [(text, result.status, result.missing, result.warnings) for text, result in zip(cases, results)],
+        )
+        self.assertEqual({result.answer for result in results}, {9241591})
+        for result in results:
+            self.assertIn("//", result.code)
+            completed = subprocess.run(
+                [sys.executable, "-c", result.code],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=5,
+                check=False,
+            )
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            self.assertEqual(completed.stdout.strip(), str(result.answer))
+
+
 if __name__ == "__main__":
     unittest.main()
