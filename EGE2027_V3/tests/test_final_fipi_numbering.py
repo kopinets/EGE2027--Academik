@@ -118,6 +118,12 @@ class FinalFipiNumberingTests(unittest.TestCase):
         self.assertIn("исполнител", CATALOG[13][0].lower())
         self.assertIn("кратчайший путь", CATALOG[23][0].lower())
 
+    def test_legacy_task27_does_not_use_2027_one_line_solver(self):
+        text = "Задание №27. Кластеризация частиц по кинетической энергии."
+        result = solve_text(text, 27, exam="legacy2026")
+        self.assertEqual(result.status, "unsupported")
+        self.assertEqual(result.operation, "legacy_two_line_output")
+
     def test_task27_answer_and_generated_code_use_one_line(self):
         rows = [
             ["0", "0", "1", "0", "2", "II"],

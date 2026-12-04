@@ -442,7 +442,7 @@ def solve_text(
             missing=["Укажите редакцию параметром --exam 2027 или --exam legacy2026."],
             confidence=0,
         )
-    detected = detect_task(text, selected_exam, task_hint=task)
+    detected = detect_task(text, selected_exam)
     chosen = task if task is not None else detected
     if task is not None and detected is not None and task != detected:
         return Solution(task, "input_validation", "task_number_mismatch", "needs_input",
@@ -552,6 +552,11 @@ def solve_text(
         return solve_task26_file(data_file) if data_file else Solution(26, "server_log", "client_and_backup_sizes", "needs_input",
             missing=["Путь к текстовому журналу сервера"], confidence=65)
     if chosen == 27:
+        spec = get_task_spec(27, selected_exam)
+        if spec.solver_family == "particle_clustering_legacy":
+            return Solution(27, "legacy_particle_clustering", "legacy_two_line_output", "unsupported",
+                warnings=["Legacy 2026 №27 использует отдельный двухстрочный формат ответа; его solver пока не реализован."],
+                missing=["Отдельная реализация и независимая проверка legacy-контракта №27"], confidence=15)
         return parse_task27(text, data_file, sheet)
     return Solution(chosen, "unknown", "unknown", "unsupported",
         warnings=[f"Для задания {chosen if chosen is not None else 'AUTO'} в карте {selected_exam} нет подтверждённого решателя этого подтипа."],
