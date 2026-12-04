@@ -31,9 +31,19 @@ py -3.12 tools/test_inventory.py tests --minimum 400 --strict
 | S12 inventory | `py -3.12 -m unittest tests.test_test_inventory -v` | 4 PASS; collected scope, ignored files, syntax errors |
 | S12 threshold | `py -3.12 tools/test_inventory.py tests --minimum 400 --strict` | TOTAL ≥400; exit 0 only at threshold |
 
+## Targeted T1 — 2026-12-04
+S12 materialization in Python: exact Git blob SHA-1 matches for:
+- `tests/test_test_inventory.py`: `6b54fd0f85dc02d5dafe9ee000a807cc93d3ea81`
+- `tools/test_inventory.py`: `aca114e013fdc0d4fe6aab85fb6df7e3898a3a73`
+- `tests/__init__.py`: `e69de29bb2d1d6434b8b29ae775ad8c2e48c5391`
+
+Actual command: `python -m unittest tests.test_test_inventory` — **4 tests, 4 PASS, 0 failures, 0 errors**.
+This proves only the targeted inventory test module. Full project inventory ≥400 is still pending. S11 exact-file closure and sanitizer run remain pending; do not infer S11 PASS from expected outcomes.
+
 Фаза 3 остаётся PARTIAL до корпуса 125 paraphrases/25 subtypes, 16 negatives, E2E №13/14/15/16/23 и codegen-exec пяти кейсов. Якорь №13: 95.106.135.150/255.255.255.0 → 95.106.135.0; сумма октетов 336.
 
-T1 exact-files: pending. T3 owner: pending. T2 Actions: UNAVAILABLE (runs #100/#111: runner_id=0, steps=[]).
+S11 T1 exact-file sanitizer run: pending (core.py closure not yet hash-verified in Python).
+T3 owner: pending full package. T2 Actions: UNAVAILABLE (runs #100/#111: runner_id=0, steps=[]).
 
 ## Результат владельца
 ```text
