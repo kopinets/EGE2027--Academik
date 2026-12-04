@@ -6,8 +6,9 @@
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from itertools import permutations
-from typing import Sequence
+from typing import Mapping, Sequence
 
 from .model import Solution
 
@@ -149,4 +150,161 @@ def solve_task1_graph_mapping(
         confidence=96,
         why_algorithm="Изоморфизм графов проверяется биекцией вершин с сохранением смежности.",
         code_verified=None,
+    )
+
+
+@dataclass(frozen=True)
+class TuringRun:
+    """Неизменяемый результат исполнения машины Тьюринга."""
+
+    tape: dict[int, str]
+    state: str
+    head: int
+    steps: int
+    trace: tuple[tuple[str, int, str, str, int, str], ...]
+    halted: bool
+
+
+def run_turing_machine(
+    initial_tape: str,
+    transitions: Mapping[tuple[str, str], tuple[str, int, str]],
+    start_state: str,
+    halt_states: Sequence[str] = (),
+    blank: str = " ",
+    max_steps: int = 100_000,
+) -> TuringRun:
+    """Исполняет детерминированную машину на разреженной бесконечной ленте."""
+    if len(blank) != 1:
+        raise ValueError("Пустой символ должен состоять из одного знака")
+    if max_steps < 1:
+        raise ValueError("Лимит шагов должен быть положительным")
+    rules = dict(transitions)
+    for key, rule in rules.items():
+        if len(key) != 2 or len(rule) != 3:
+            raise ValueError("Переход должен иметь формат (состояние, символ) → (запись, сдвиг, состояние)")
+        write, move, _ = rule
+        if len(key[1]) != 1 or len(write) != 1 or move not in (-1, 0, 1):
+            raise ValueError("Символы должны быть односимвольными, сдвиг — -1, 0 или 1")
+
+    tape = {index: symbol for index, symbol in enumerate(initial_tape) if symbol != blank}
+    state = start_state
+    head = 0
+    trace: list[tuple[str, int, str, str, int, str]] = []
+    halted = state in halt_states
+
+    while not halted and len(trace) < max_steps:
+        read = tape.get(head, blank)
+        rule = rules.get((state, read))
+        if rule is None:
+            halted = True
+            break
+        write, move, next_state = rule
+        trace.append((state, head, read, write, move, next_state))
+        if write == blank:
+            tape.pop(head, None)
+        else:
+            tape[head] = write
+        head += move
+        state = next_state
+        halted = state in halt_states
+
+    if not halted:
+        raise TimeoutError(f"Машина не остановилась за {max_steps} шагов")
+    return TuringRun(dict(tape), state, head, len(trace), tuple(trace), True)
+
+
+def verify_turing_run(
+    initial_tape: str,
+    transitions: Mapping[tuple[str, str], tuple[str, int, str]],
+    start_state: str,
+    result: TuringRun,
+    halt_states: Sequence[str] = (),
+    blank: str = " ",
+) -> bool:
+    """Проверяет трассу переход за переходом без повторного запуска решателя."""
+    tape = {index: symbol for index, symbol in enumerate(initial_tape) if symbol != blank}
+    state = start_state
+    head = 0
+    if state in halt_states and result.trace:
+        return False
+    for old_state, old_head, read, write, move, next_state in result.trace:
+        if state != old_state or head != old_head or tape.get(head, blank) != read:
+            return False
+        rule = transitions.get((state, read))
+        if rule != (write, move, next_state) or move not in (-1, 0, 1):
+            return False
+        if write == blank:
+            tape.pop(head, None)
+        else:
+            tape[head] = write
+        head += move
+        state = next_state
+    if state not in halt_states and (state, tape.get(head, blank)) in transitions:
+        return False
+    return (result.halted and result.steps == len(result.trace)
+            and result.state == state and result.head == head and result.tape == tape)
+
+
+def solve_task12_turing(
+    initial_tape: str,
+    transitions: Mapping[tuple[str, str], tuple[str, int, str]],
+    start_state: str,
+    halt_states: Sequence[str] = (),
+    blank: str = " ",
+    max_steps: int = 100_000,
+) -> Solution:
+    """Решает вычислительный подтип №12 по явной таблице переходов."""
+    result = run_turing_machine(initial_tape, transitions, start_state, halt_states, blank, max_steps)
+    if not verify_turing_run(initial_tape, transitions, start_state, result, halt_states, blank):
+        raise RuntimeError("Независимая проверка трассы машины Тьюринга не пройдена")
+    if result.tape:
+        left, right = min(result.tape), max(result.tape)
+        output = "".join(result.tape.get(index, blank) for index in range(left, right + 1))
+    else:
+        output = ""
+    code = (
+        f"initial_tape = {initial_tape!r}\n"
+        f"transitions = {dict(transitions)!r}\n"
+        f"blank = {blank!r}\n"
+        f"halt_states = {tuple(halt_states)!r}\n"
+        f"state = {start_state!r}\n"
+        "head = 0\n"
+        "tape = {i: ch for i, ch in enumerate(initial_tape) if ch != blank}\n"
+        f"max_steps = {max_steps}\n"
+        "for _ in range(max_steps):\n"
+        "    if state in halt_states:\n"
+        "        break\n"
+        "    read = tape.get(head, blank)\n"
+        "    rule = transitions.get((state, read))\n"
+        "    if rule is None:\n"
+        "        break\n"
+        "    write, move, next_state = rule\n"
+        "    if write == blank:\n"
+        "        tape.pop(head, None)\n"
+        "    else:\n"
+        "        tape[head] = write\n"
+        "    head += move\n"
+        "    state = next_state\n"
+        "else:\n"
+        "    raise RuntimeError('Машина не остановилась за max_steps')\n"
+        "if tape:\n"
+        "    left, right = min(tape), max(tape)\n"
+        "    answer = ''.join(tape.get(i, blank) for i in range(left, right + 1))\n"
+        "else:\n"
+        "    answer = ''\n"
+        "print(answer)"
+    )
+    return Solution(
+        12, "turing_machine", "execute_transition_table", "solved", output,
+        {"steps": result.steps, "final_state": result.state, "head_position": result.head,
+         "tape": dict(result.tape)},
+        [f"Исполнено переходов: {result.steps}.", f"Конечное состояние: {result.state}.",
+         f"Содержимое ленты: {output!r}.", "Трасса независимо проверена по таблице переходов."],
+        ["(state, symbol) → (write, move, next_state)", "move ∈ {-1, 0, 1}"],
+        code,
+        ["Лента бесконечна в обе стороны; не записанные ячейки содержат пустой символ.",
+         "Исполнение ограничено заданным max_steps."],
+        ["Требуется вручную передать таблицу переходов; разбор табличного рисунка условия не реализован."],
+        confidence=96,
+        why_algorithm="Детерминированная симуляция конечного числа переходов с независимой проверкой трассы.",
     )
