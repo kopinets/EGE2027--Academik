@@ -42,7 +42,7 @@ This proves only the targeted inventory test module. Full project inventory ≥4
 
 Фаза 3 остаётся PARTIAL до корпуса 125 paraphrases/25 subtypes, 16 negatives, E2E №13/14/15/16/23 и codegen-exec пяти кейсов. Якорь №13: 95.106.135.150/255.255.255.0 → 95.106.135.0; сумма октетов 336.
 
-S11 targeted T1: exact core.py Git blob SHA-1 matched (c8ff0a4f6a3bbf221e30613e9e97bfece04a1800); Python 3.13.5 local run produced 11/11 sanitizer PASS and 4/4 virtual-file PASS. verify_code passed 9 generated artifacts across all eight catalogued helper_only numbers (№1,3,5,6,12,16,17,18); №12 String Editor is the task solver, legacy Turing helper is additional only. Owner's Python 3.12 full T3 remains pending.
+S11 targeted T1: original core.py at parent HEAD had SHA c8ff0a4f6a3bbf221e30613e9e97bfece04a1800; final patched core.py at commit 9f4d6cd06bb2ba0b173c80aa67ecb89b0d78ff5d has SHA 413fb9d219e0b31374114d65c5a9cd6570a3c6ab (local Git object exact match). Python 3.13.5 local run produced 11/11 sanitizer PASS and 4/4 virtual-file PASS. verify_code passed 9 generated artifacts across all eight catalogued helper_only numbers (№1,3,5,6,12,16,17,18); №12 String Editor is the task solver, legacy Turing helper is additional only. Owner's Python 3.12 full T3 remains pending.
 T3 owner: pending full package. T2 Actions: UNAVAILABLE (runs #100/#111: runner_id=0, steps=[]).
 
 ## Результат владельца

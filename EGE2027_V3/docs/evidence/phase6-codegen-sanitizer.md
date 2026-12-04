@@ -50,3 +50,5 @@
 - Полный compileall, lint_stdlib.py, unittest discover, --selftest, --smoke, catalog и inventory ≥400 должен выполнить владелец на Python 3.12; его T3.log ещё не предоставлен.
 - Не проверялись все входные формулировки ЕГЭ и все варианты извлечения условий; статусы каталога остаются helper_only.
 - P2 Golden №16 не начинался.
+
+Итоговый patched core.py в commit 9f4d6cd06bb2ba0b173c80aa67ecb89b0d78ff5d: Git blob SHA-1 413fb9d219e0b31374114d65c5a9cd6570a3c6ab, 23 481 байт. SHA локального Git object совпал с новым remote tree blob. Итоговые тестовые blobs: sanitizer ea96511ac4bbc459dec79c50739ba724703fceb6; virtual-input tests 2556eed5c6b6fb5d76e0032ff8c5cce64230d9dc.
