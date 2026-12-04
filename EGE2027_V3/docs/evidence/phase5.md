@@ -62,3 +62,11 @@
 - Коммиты: `62b65c864adf973fc2d1bd05fe8161c204b81da5` (ядро), `7c1d91a03ce6a6ca6f0e11b9df9b61d77722ba8e` (тесты), `0cd852c87598a9875091b5bb1902b06d8b25edfb` (каталог), `1392efa9c9feff2ffb5d656989651ff920debff5` (coverage).
 - Проверки checkout: pending-T3. Ни compileall, ни lint, ни unittest, ни codegen-exec на самом репозитории в этой среде не запускались.
 - Ограничение: интерпретатор принимает явную таблицу переходов; распознавание табличного рисунка и интеграция в CLI не выполнены.
+
+
+## Повторный T2 после среза №12
+
+- Actions run #111, ID `47293736167`, точный HEAD `5e476611ec7660b9fd9f17ea7e501acdc4283b6f`.
+- Все 11 jobs завершились `failure`; у всех `runner_id=0`, `runner_name=""`, `steps=[]`, время до завершения 1–3 секунды.
+- Статус `T2 UNAVAILABLE`, не тестовый FAIL. Текущие изменения не получили CI-исполнения. T3 остаётся pending.
+- Владелец: проверить Settings → Actions → General, доступность GitHub-hosted runners/permissions, Billing → Actions minutes и `runs-on` labels; затем повторить workflow. До этого полный прогон остаётся pending.
