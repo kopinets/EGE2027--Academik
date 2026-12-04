@@ -23,6 +23,7 @@ py -3.12 EGE2027.py catalog
 | S5 №17 | `py -3.12 -m unittest tests.test_task17_sequence_windows -v` | 4 PASS; пары/тройки, отрицательные значения, файловый ввод, brute verifier |
 | S6 №18 | `py -3.12 -m unittest tests.test_task18_robot_grid -v` | 4 PASS; min/max/count, внутренняя стена, недостижимый финиш, generated code |
 | S7 №1 | `py -3.12 -m unittest tests.test_task1_graph_input -v` | 4 PASS; текстовые пары, CSV, изоморфизм, malformed/loop rejection |
+| S8 №12 Editor | `py -3.12 -m unittest tests.test_task12_string_editor -v` | 4 PASS; ordered replacements, parser, codegen, лимиты |
 | №1 core | `py -3.12 -m unittest tests.test_task1_graph_mapping -v` | 4 PASS |
 | №12 legacy Turing | `py -3.12 -m unittest tests.test_task12_turing -v` | 5 PASS; не №12 ЕГЭ |
 | №16 rolling window | `py -3.12 -m unittest tests.test_v3_new_tasks -v` | F(20000)/F(19999)=20000 |
