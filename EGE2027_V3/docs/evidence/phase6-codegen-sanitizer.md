@@ -28,7 +28,7 @@
 
 - python -m unittest tests.test_codegen_sanitizer -v: **11 tests, 11 PASS, 0 failures, 0 errors**.
 - python -m unittest tests.test_verify_code_inputs -v: **4 tests, 4 PASS, 0 failures, 0 errors**.
-- python run_p1_verify.py: **9/9 generated artifacts PASS** через verify_code.
+- python -m unittest tests.test_codegen_subtypes -v: **1 unittest, 9 subTest cases PASS** через verify_code.
 
 | Номер | Проверенный артефакт | Вывод | Результат |
 |---|---|---:|---|
@@ -52,3 +52,5 @@
 - P2 Golden №16 не начинался.
 
 Итоговый patched core.py в commit 9f4d6cd06bb2ba0b173c80aa67ecb89b0d78ff5d: Git blob SHA-1 413fb9d219e0b31374114d65c5a9cd6570a3c6ab, 23 481 байт. SHA локального Git object совпал с новым remote tree blob. Итоговые тестовые blobs: sanitizer ea96511ac4bbc459dec79c50739ba724703fceb6; virtual-input tests 2556eed5c6b6fb5d76e0032ff8c5cce64230d9dc.
+
+Committed regression fixture module: `tests/test_codegen_subtypes.py`, Git blob SHA-1 `720c7d73857a5f3b3c2d94b5241ea2349f793aeb`. It contains nine `verify_code` subtests for eight catalogued `helper_only` numbers (№12 includes both String Editor and an additional legacy Turing helper).
