@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import unittest
 
-from ege2027.engine import classify_task_ir, detect_task
+from ege2027.engine import classify_task_ir
 
 
 # Для каждого перечисленного поддержанного подтипа задано ровно пять вариантов.
