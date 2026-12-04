@@ -30,14 +30,16 @@
 | 26 | Журнал сервера | file_partial | TXT заданного формата |
 | 27 | Кластеризация частиц | file_partial | Табличные текстовые форматы |
 
+## Фаза 4 — файловые форматы
+
+В `ioformats.py` реализованы ODS repeat caps/trailing-empty trimming; XLSX sharedStrings/inlineStr, formula/cache, boolean/error/date, merged ranges, dimension и multi-sheet; CSV/TSV/TXT sniffing, UTF-8 BOM/UTF-16/cp1251 и точные числовые значения; structured errors для повреждённых архивов. Новые regression fixtures добавлены в `tests/test_phase4_spreadsheet_regressions.py`.
+
+**S10 остаётся PARTIAL:** новый набор фикстур пока не запускался; отсутствуют подтверждённые round-trip property tests и полная проверка всех перечисленных edge cases на точном checkout. Требуется отдельный audit всех ODS repeat combinations, XLSX relationship paths, shared/inline strings, merged maps, formulas/cache and CSV decimal ambiguity.
+
 ## Фазы 5 / S1–S8
 
 Реализованы вычислительные helpers для №1/3/5/6/12/16/17/18; все остаются helper_only, пока нет полного извлечения параметров, E2E и codegen-exec на соответствующих подтипах. №12 — строковый «Редактор»; машина Тьюринга только legacy.
 
 ## S9 — аудит I5/I6
 
-- Добавлен AST-аудитор `tools/audit_numeric_recursion.py`.
-- Выявляет оператор `/` как кандидат на float, float literals/casts и большие/динамические вызовы setrecursionlimit.
-- Аудитор не исполняет исходники и не делает автоматических исправлений.
-- Наличие findings требует ручной проверки: не всякое деление является ошибкой, например координатная геометрия или расчётное отношение может быть намеренно вещественным.
-- Полный проход по репозиторию и закрытие I5/I6 не подтверждены до запуска на точном checkout и разбора каждого finding.
+AST-аудитор `tools/audit_numeric_recursion.py` выявляет кандидатов на float/division и опасные setrecursionlimit. Полный скан и ручная классификация findings не выполнены; I5/I6 не закрыты.

@@ -24,8 +24,9 @@ py -3.12 EGE2027.py catalog
 | S6 №18 | `py -3.12 -m unittest tests.test_task18_robot_grid -v` | 4 PASS; min/max/count, стены, недостижимый финиш, codegen |
 | S7 №1 | `py -3.12 -m unittest tests.test_task1_graph_input -v` | 4 PASS; текст, CSV, изоморфизм, негативы |
 | S8 №12 Editor | `py -3.12 -m unittest tests.test_task12_string_editor -v` | 4 PASS; замены, parser, codegen, лимиты |
-| S9 audit | `py -3.12 -m unittest tests.test_numeric_recursion_audit -v` | 4 PASS; AST findings для float/division/recursion |
-| S9 full scan | `py -3.12 tools/audit_numeric_recursion.py ege2027 tools --strict` | Список всех findings; strict exit 1 при любом finding, каждый finding требует ручной классификации |
+| S9 audit | `py -3.12 -m unittest tests.test_numeric_recursion_audit -v` | 4 PASS; AST findings |
+| S10 files | `py -3.12 -m unittest tests.test_phase4_spreadsheet_regressions -v` | 5 PASS; ODS repeat cap/trim, XLSX shared/inline/formula/merge, cp1251/UTF16, malformed zip |
+| S9 full scan | `py -3.12 tools/audit_numeric_recursion.py ege2027 tools --strict` | Полный список findings; strict exit 1 при наличии кандидатов, каждый вручную классифицировать |
 
 Фаза 3 остаётся PARTIAL до корпуса 125/25, 16 негативов, E2E №13/14/15/16/23 и codegen-exec пяти кейсов. Якорь №13: 95.106.135.150/255.255.255.0 → 95.106.135.0; сумма октетов 336.
 
