@@ -65,3 +65,12 @@ PENDING — полный вывод владельца не предоставл
 | extra | Turing transition-table helper; not counted as task №12 solver | PASS |
 
 Итого: 9/9 generated artifacts PASS; отдельные защитные проверки виртуального read-only ввода: 4/4 PASS. Каталог на исходном HEAD: 8 helper_only, 0 supported. Полный owner T3 / Python 3.12 / inventory ≥400 остаются pending.
+
+
+## Order №10 — W1/W2/W3 status
+
+- W1: Windows runner and initial bundle added in commit `c0b2603`; Windows execution pending T3.
+- W2 Golden №16: six anchors and seven unittest methods committed in `7f8de11`; T1-targeted pending exact closure; no PASS asserted.
+- W3 №1: engine routing, text/CSV graph extraction, five E2E tests committed in `2b06b51`; T1-targeted pending; no catalog promotion.
+- Checkout bundle snapshot head: `2b06b51101792d531cf4a7ea37775b223cd12346`; seven blobs present; incomplete; see `tools/checkout_bundle.json`.
+- Full T3 / Python 3.12 and inventory ≥400 remain pending.
