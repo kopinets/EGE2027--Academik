@@ -251,7 +251,7 @@ def _classify_subtype(
         )
         has_digit_swap = bool(
             re.search(r"\bпоменя\w*\s+местами\b", value)
-            or re.search(r"\bперестав\w*\b", value)
+            or re.search(r"\b(?:перестав\w*|перестанов\w*)\b", value)
         )
         if has_add_one and has_digit_swap:
             subtype, confidence = "executor_program_count", 90
