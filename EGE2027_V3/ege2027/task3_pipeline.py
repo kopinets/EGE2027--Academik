@@ -8,6 +8,8 @@ from typing import Any
 
 from .core import verify_code
 from .model import Solution
+from .ioformats import read_workbook
+from .task3_file_loader import relations_from_workbook
 from .task3_relational import (
     JoinQuery,
     Relation,
@@ -163,16 +165,13 @@ def _needs_input(message: str, missing: list[str] | None = None) -> Solution:
 
 def solve_task3_from_text(text: str, data_file: str | None = None) -> Solution:
     """Извлекает две таблицы и JoinQuery из явно размеченного текстового/табличного условия."""
-    if data_file:
-        return _needs_input(
-            "Файловый путь отдельно не подмешивается: для этого подтипа таблицы должны быть "
-            "переданы как явные текстовые блоки в условии.",
-            ["Встроенные текстовые блоки «Таблица A/B» либо отдельный поддерживаемый loader-контракт"],
-        )
     try:
-        tables = _read_tables(text)
-    except ValueError as exc:
-        return _needs_input(str(exc))
+        tables = (
+            relations_from_workbook(read_workbook(data_file))
+            if data_file else _read_tables(text)
+        )
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return _needs_input(f"Не удалось извлечь две таблицы: {exc}")
     join_match = _JOIN_PATTERN.search(text)
     aggregate_match = _AGGREGATE_PATTERN.search(text)
     if join_match is None:
@@ -259,5 +258,7 @@ def solve_task3_from_text(text: str, data_file: str | None = None) -> Solution:
         "filter_value": filter_value,
         "group_column": group_column,
     })
+    if data_file:
+        result.parameters["source_file"] = str(data_file)
     result.confidence = 90
     return result
