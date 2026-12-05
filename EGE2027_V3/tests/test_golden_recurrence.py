@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import unittest
+import time
+import tracemalloc
 
 from ege2027.core import verify_code
 from ege2027.golden_recurrence import golden_anchor_names, run_golden_anchor, solve_golden_anchor
@@ -44,6 +46,22 @@ class GoldenRecurrenceTests(unittest.TestCase):
 
     def test_anchor_catalog(self) -> None:
         self.assertEqual(golden_anchor_names(), ("T1", "T2", "T3", "T4", "T5", "T6"))
+
+    def test_all_anchors_stay_within_time_and_memory_budget(self) -> None:
+        for name in golden_anchor_names():
+            with self.subTest(anchor=name):
+                tracemalloc.start()
+                try:
+                    started = time.perf_counter()
+                    result = run_golden_anchor(name)
+                    elapsed = time.perf_counter() - started
+                    _, peak_bytes = tracemalloc.get_traced_memory()
+                finally:
+                    tracemalloc.stop()
+                self.assertEqual(result.status, "pass", result.details)
+                self.assertLess(elapsed, 2.0, f"{name}: {elapsed:.3f}s")
+                self.assertLess(peak_bytes, 200 * 1024 * 1024,
+                                f"{name}: {peak_bytes / 1024 / 1024:.1f} MiB")
 
 
 if __name__ == "__main__":
