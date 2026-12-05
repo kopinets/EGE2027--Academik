@@ -39,13 +39,18 @@ echo RESULTS: !TOTAL! checks, !FAILURES! failed
 echo Full log: "%LOG%"
 if !FAILURES! EQU 0 (
     echo STATUS: PASS - all executed commands returned exit code 0
-    echo NOTE: inspect T3.log; inventory is informational and reports its real count.
+    echo NOTE: inspect T3.log; strict inventory below 400 makes this run FAIL.
 ) else (
     echo STATUS: FAIL - inspect T3.log and attach it in chat.
 )
 echo ============================================================
 echo.
 pause
+if !FAILURES! GTR 0 (
+    endlocal
+    exit /b 1
+)
+endlocal
 exit /b 0
 
 :run

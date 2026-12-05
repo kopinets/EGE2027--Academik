@@ -1,8 +1,10 @@
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 
-from tools.test_runner import run_one
+from tools.test_runner import run_all, run_one
 
 
 class GuardedRunnerTests(unittest.TestCase):
@@ -34,6 +36,43 @@ class GuardedRunnerTests(unittest.TestCase):
         status, elapsed, _ = run_one("test_demo.Demo.test_wait", root, 0.8)
         self.assertEqual(status, "TIMEOUT")
         self.assertLess(elapsed, 2)
+
+
+    def test_run_all_exposes_green_red_and_timeout_modules(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        tests = root / "tests"
+        tests.mkdir()
+        (tests / "__init__.py").write_text("", encoding="utf-8")
+        (tests / "test_green.py").write_text(
+            "import unittest\n"
+            "class Demo(unittest.TestCase):\n"
+            " def test_green(self): self.assertEqual(2 + 2, 4)\n",
+            encoding="utf-8",
+        )
+        (tests / "test_red.py").write_text(
+            "import unittest\n"
+            "class Demo(unittest.TestCase):\n"
+            " def test_red(self): self.assertEqual(2 + 2, 5)\n",
+            encoding="utf-8",
+        )
+        (tests / "test_slow.py").write_text(
+            "import time,unittest\n"
+            "class Demo(unittest.TestCase):\n"
+            " def test_slow(self): time.sleep(5)\n",
+            encoding="utf-8",
+        )
+        output = StringIO()
+        with redirect_stdout(output):
+            exit_code = run_all(root=root, timeout=1.5, workers=1)
+        report = output.getvalue()
+        self.assertEqual(exit_code, 1, report)
+        self.assertIn("test_green.Demo.test_green ... pass", report)
+        self.assertIn("test_red.Demo.test_red ... fail", report)
+        self.assertIn("test_slow.Demo.test_slow ... timeout", report)
+        self.assertIn("failures=1", report)
+        self.assertIn("timeouts=1", report)
 
 
 if __name__ == "__main__":

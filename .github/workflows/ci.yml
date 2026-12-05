@@ -82,9 +82,11 @@ jobs:
           compile_rc=$?
           python EGE2027.py --selftest >> logs-tests.txt 2>&1
           selftest_rc=$?
+          python tools/test_inventory.py tests --minimum 400 --strict >> logs-tests.txt 2>&1
+          inventory_rc=$?
           cat logs-tests.txt
-          printf '\ncompile_rc=%s\nselftest_rc=%s\n' "$compile_rc" "$selftest_rc" >> logs-tests.txt
-          if [ "$compile_rc" -ne 0 ] || [ "$selftest_rc" -ne 0 ]; then
+          printf '\ncompile_rc=%s\nselftest_rc=%s\ninventory_rc=%s\n' "$compile_rc" "$selftest_rc" "$inventory_rc" >> logs-tests.txt
+          if [ "$compile_rc" -ne 0 ] || [ "$selftest_rc" -ne 0 ] || [ "$inventory_rc" -ne 0 ]; then
             exit 1
           fi
       - name: Upload test log

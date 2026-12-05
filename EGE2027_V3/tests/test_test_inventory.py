@@ -1,6 +1,8 @@
 """Тесты AST-инвентаризатора тестовых определений."""
 from __future__ import annotations
 
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -48,6 +50,24 @@ class TestInventoryTests(unittest.TestCase):
                 encoding="utf-8",
             )
             self.assertEqual(count_tests(root)[0], 1)
+
+
+    def test_strict_cli_fails_below_minimum_and_passes_at_minimum(self) -> None:
+        script = Path(__file__).resolve().parents[1] / "tools" / "test_inventory.py"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "test_sample.py").write_text("def test_one(): pass\n", encoding="utf-8")
+            failed = subprocess.run(
+                [sys.executable, str(script), str(root), "--minimum", "2", "--strict"],
+                capture_output=True, text=True, encoding="utf-8", check=False,
+            )
+            passed = subprocess.run(
+                [sys.executable, str(script), str(root), "--minimum", "1", "--strict"],
+                capture_output=True, text=True, encoding="utf-8", check=False,
+            )
+        self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
+        self.assertIn("TOTAL: 1; TARGET: 2; GAP: 1", failed.stdout)
+        self.assertEqual(passed.returncode, 0, passed.stdout + passed.stderr)
 
 
 if __name__ == "__main__":
