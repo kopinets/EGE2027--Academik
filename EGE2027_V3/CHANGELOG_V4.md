@@ -16,6 +16,8 @@
 - Task 12 mapping is the string executor «Редактор»; Turing-machine functionality is legacy/helper only.
 - Catalog and coverage documents preserve `helper_only` where extraction/E2E gates are not met.
 - Evidence documents distinguish pending T1/T3 from successful execution.
+- TaskIR serialization schema is `ege2027.task-ir.v2`; parser and CLI regression assertions are aligned with the v2 serializer.
+- CLI parser-test diagnostics combine stdout/stderr safely when either stream is absent.
 
 ### Not yet released / not verified
 - Version 4.0.0 is not assigned to the CLI runtime.

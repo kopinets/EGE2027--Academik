@@ -171,7 +171,7 @@ class CanonicalTaskIRTests(unittest.TestCase):
     def test_ir_is_json_serializable(self) -> None:
         ir = classify_task_ir(self.PREFIX + self.PARAPHRASES[0], exam="approved2027")
         encoded = json.dumps(ir.to_dict(), ensure_ascii=False)
-        self.assertIn('"schema": "ege2027.task-ir.v1"', encoded)
+        self.assertIn('"schema": "ege2027.task-ir.v2"', encoded)
 
     def test_cli_show_parse_prints_canonical_ir(self) -> None:
         root = Path(__file__).resolve().parents[1]
@@ -196,8 +196,8 @@ class CanonicalTaskIRTests(unittest.TestCase):
             timeout=15,
             check=False,
         )
-        self.assertEqual(completed.returncode, 0, completed.stderr + completed.stdout)
-        self.assertIn("ege2027.task-ir.v1", completed.stdout)
+        self.assertEqual(completed.returncode, 0, (completed.stderr or "") + (completed.stdout or ""))
+        self.assertIn("ege2027.task-ir.v2", completed.stdout)
         self.assertNotIn("V3-heuristic-parser", completed.stdout)
 
 
