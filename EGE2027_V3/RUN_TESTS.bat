@@ -23,7 +23,7 @@ call :run "compileall" "py -3.12 -m compileall -q ."
 call :run "stdlib lint" "py -3.12 tools/lint_stdlib.py"
 call :run "guarded unittest (25s per test)" "py -3.12 EGE2027.py --selftest"
 call :run "CLI smoke" "py -3.12 EGE2027.py --smoke"
-call :run "CLI catalog" "py -3.12 EGE2027.py catalog"
+call :run "CLI catalog" "py -3.12 EGE2027.py catalog --exam approved2027"
 call :run "test inventory (strict >=400)" "py -3.12 tools/test_inventory.py tests --minimum 400 --strict"
 
 >> "%LOG%" echo.

@@ -122,9 +122,9 @@ jobs:
           set +e
           python EGE2027.py --smoke > logs-smoke.txt 2>&1
           smoke_rc=$?
-          python EGE2027.py catalog >> logs-smoke.txt 2>&1
+          python EGE2027.py catalog --exam approved2027 >> logs-smoke.txt 2>&1
           catalog_rc=$?
-          python EGE2027.py solve --task 13 --text "Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов." >> logs-smoke.txt 2>&1
+          python EGE2027.py solve --exam approved2027 --task 13 --text "Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов." >> logs-smoke.txt 2>&1
           solve_rc=$?
           printf '1\n13\nСеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов.\nКОНЕЦ\n\n0\n' | python EGE2027.py >> logs-smoke.txt 2>&1
           menu_rc=$?
