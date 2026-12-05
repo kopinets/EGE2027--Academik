@@ -8,6 +8,7 @@ from ege2027.recurrence_system import (
     BaseCase,
     RecurrenceFunction,
     RecurrenceSystem,
+    chain_product_ratio,
 )
 
 
@@ -77,6 +78,35 @@ class RecurrenceSystemTests(unittest.TestCase):
             RecurrenceFunction("F", (BaseCase(0, 0, 1),),
                                lambda n, get: get("F", n),
                                (("F", 0),))
+
+    def test_function_order_is_topological_even_when_declared_reverse(self) -> None:
+        system = RecurrenceSystem((
+            RecurrenceFunction("F", (), lambda n, get: get("G", n - 1) + get("H", n - 1),
+                               (("G", 1), ("H", 1)), start_n=2),
+            RecurrenceFunction("G", (), lambda n, get: 2 * get("H", n - 1),
+                               (("H", 1),), start_n=1),
+            RecurrenceFunction("H", (BaseCase(0, 0, 2),),
+                               lambda n, get: get("H", n - 1) + 1,
+                               (("H", 1),), start_n=0),
+        ))
+        self.assertEqual(system.topological_names, ("H", "G", "F"))
+        result = system.compute((("F", 4),), "window")
+        self.assertEqual(result.values[("F", 4)], 13)
+
+    def test_cross_function_cycle_is_rejected(self) -> None:
+        a = RecurrenceFunction("A", (), lambda n, get: get("B", n - 1), (("B", 1),))
+        b = RecurrenceFunction("B", (), lambda n, get: get("A", n - 1), (("A", 1),))
+        with self.assertRaisesRegex(ValueError, "образуют цикл"):
+            RecurrenceSystem((a, b))
+
+    def test_chain_product_ratio_avoids_recurrence_values(self) -> None:
+        ratio = chain_product_ratio(12, 3, 3, lambda n: n + 3)
+        self.assertEqual(ratio, 15 * 12 * 9)
+        self.assertEqual(chain_product_ratio(8, 8, 2, lambda n: n), 1)
+        with self.assertRaisesRegex(ValueError, "классу вычетов"):
+            chain_product_ratio(10, 3, 3, lambda n: n + 1)
+        with self.assertRaisesRegex(ValueError, "положительным"):
+            chain_product_ratio(10, 0, 0, lambda n: n + 1)
 
 
 if __name__ == "__main__":

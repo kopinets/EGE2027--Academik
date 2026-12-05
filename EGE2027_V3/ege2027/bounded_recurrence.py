@@ -1,6 +1,8 @@
 from collections import deque
 from fractions import Fraction
 
+from .recurrence_system import topological_order
+
 
 def compute_iterative_window(system, targets):
     requested = set(targets)
@@ -8,7 +10,7 @@ def compute_iterative_window(system, targets):
         raise ValueError("No targets")
     if any(name not in system.by_name or n < 0 for name, n in requested):
         raise ValueError("Invalid target")
-    funcs = system.functions
+    funcs = topological_order(system.functions)
     hi = max(n for _, n in requested)
     lo = min([f.start_n for f in funcs] +
              [b.first for f in funcs for b in f.bases])

@@ -16,6 +16,28 @@ Resolver = Callable[[str, int], Scalar]
 Recurrence = Callable[[int, Resolver], Scalar]
 
 
+def chain_product_ratio(
+    numerator_index: int,
+    denominator_index: int,
+    step: int,
+    multiplier: Callable[[int], Scalar],
+) -> Scalar:
+    """Точно сокращает F(a)/F(b) для F(n)=m(n)*F(n-step), без больших F."""
+    if step < 1:
+        raise ValueError("Шаг цепочки должен быть положительным")
+    if numerator_index < denominator_index:
+        raise ValueError("Числитель должен иметь индекс не меньше знаменателя")
+    if (numerator_index - denominator_index) % step:
+        raise ValueError("Индексы должны принадлежать одному классу вычетов")
+    result: Scalar = 1
+    for index in range(numerator_index, denominator_index, -step):
+        factor = multiplier(index)
+        if isinstance(factor, bool) or not isinstance(factor, (int, Fraction)):
+            raise TypeError("Множитель цепочки должен быть int или Fraction")
+        result *= factor
+    return result
+
+
 @dataclass(frozen=True)
 class BaseCase:
     """Базовое условие функции на целочисленном интервале."""
@@ -62,6 +84,38 @@ class RecurrenceResult:
     retained_cells: int
 
 
+
+
+def topological_order(functions: Sequence[RecurrenceFunction]) -> tuple[RecurrenceFunction, ...]:
+    """Стабильный порядок графа функций: поставщик вычисляется раньше потребителя."""
+    ordered=tuple(functions)
+    by_name={fn.name:fn for fn in ordered}
+    if len(by_name)!=len(ordered): raise ValueError("Имена функций должны быть уникальны")
+    index={fn.name:i for i,fn in enumerate(ordered)}
+    consumers={fn.name:set() for fn in ordered}
+    indegree={fn.name:0 for fn in ordered}
+    for fn in ordered:
+        for dependency,_ in fn.dependencies:
+            if dependency not in by_name:
+                raise ValueError(f"{fn.name}: неизвестная функция {dependency}")
+            if dependency==fn.name or fn.name in consumers[dependency]: continue
+            consumers[dependency].add(fn.name)
+            indegree[fn.name]+=1
+    ready=sorted((index[name],name) for name,degree in indegree.items() if degree==0)
+    result=[]
+    while ready:
+        _,name=ready.pop(0)
+        result.append(by_name[name])
+        for consumer in sorted(consumers[name],key=index.__getitem__):
+            indegree[consumer]-=1
+            if indegree[consumer]==0:
+                ready.append((index[consumer],consumer))
+                ready.sort()
+    if len(result)!=len(ordered):
+        raise ValueError("Межфункциональные зависимости образуют цикл")
+    return tuple(result)
+
+
 class RecurrenceSystem:
     """Вычисляет граф функций в порядке возрастания аргумента."""
 
@@ -74,6 +128,8 @@ class RecurrenceSystem:
             for dependency, _ in function.dependencies:
                 if dependency not in self.by_name:
                     raise ValueError(f"{function.name}: неизвестная функция {dependency}")
+        self.topological_functions = topological_order(self.functions)
+        self.topological_names = tuple(fn.name for fn in self.topological_functions)
 
     @staticmethod
     def floor_value(value: Scalar) -> int:
@@ -127,7 +183,7 @@ class RecurrenceSystem:
 
         current_n = min_n
         for current_n in range(min_n, max_n + 1):
-            for function in self.functions:
+            for function in self.topological_functions:
                 if current_n < function.start_n:
                     continue
                 base = self._base_value(function, current_n)
@@ -140,7 +196,7 @@ class RecurrenceSystem:
                 stores[function.name][current_n] = value
 
             if strategy == "window":
-                for function in self.functions:
+                for function in self.topological_functions:
                     keep_from = current_n - max_backstep[function.name]
                     for old_n in tuple(stores[function.name]):
                         if old_n < keep_from and (function.name, old_n) not in requested:

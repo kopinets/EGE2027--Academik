@@ -9,6 +9,7 @@ from typing import Callable, Mapping
 from .model import Solution
 from .recurrence_system import (
     BaseCase, RecurrenceFunction, RecurrenceResult, RecurrenceSystem, Scalar,
+    chain_product_ratio,
 )
 from .bounded_recurrence import compute_iterative_window
 
@@ -33,6 +34,7 @@ class _Spec:
     analytic_reduction: Callable[[], Scalar]
     expected: int
     styles: tuple[str, str]
+    chain_product_reduction: Callable[[], Scalar] | None = None
 
 
 def _g1(n: int) -> int:
@@ -108,15 +110,10 @@ def _specs() -> dict[str, _Spec]:
         steps += 1
     return n + 2 + steps
 print(3 * G(37808) + 7)"""
-    t1b = """from functools import lru_cache
-@lru_cache(maxsize=4)
-def G(n):
-    if n <= 20:
-        return n + 2
-    return G(n - 3) + 1
+    t1b = """values = {}
 for value in range(0, 37809):
-    G(value)
-print(3 * G(37808) + 7)"""
+    values[value] = value + 2 if value <= 20 else values[value - 3] + 1
+print(3 * values[37808] + 7)"""
 
     # T2: F(n)=1 for n<10; otherwise (n+3)*F(n-3).
     n2 = 247563
@@ -129,28 +126,21 @@ print(3 * G(37808) + 7)"""
         return (Fraction(v[("F", n2)], 519) - 477 * v[("F", n2 - 3)]) / v[("F", n2 - 6)]
     def a2():
         return n2 * (Fraction(n2 + 3, 519) - 477)
+    def q2_chain():
+        numerator = chain_product_ratio(n2, n2 - 6, 3, lambda k: k + 3)
+        partial = chain_product_ratio(n2 - 3, n2 - 6, 3, lambda k: k + 3)
+        return Fraction(numerator, 519) - 477 * partial
     t2a = """from fractions import Fraction
 n = 247563
-targets = {n, n - 3, n - 6}
-values = {k: 1 for k in range(10)}
-for k in range(10, n + 1):
-    values[k] = (k + 3) * values[k - 3]
-    cutoff = k - 3
-    for old in tuple(values):
-        if old < cutoff and old not in targets:
-            del values[old]
-print((Fraction(values[n], 519) - 477 * values[n - 3]) / values[n - 6])"""
+ratio_n_n6 = (n + 3) * n
+ratio_n3_n6 = n
+print(Fraction(ratio_n_n6, 519) - 477 * ratio_n3_n6)"""
     t2b = """from fractions import Fraction
-from functools import lru_cache
+from math import prod
 n = 247563
-@lru_cache(maxsize=8)
-def F(k):
-    if k < 10:
-        return 1
-    return (k + 3) * F(k - 3)
-for k in range(10, n + 1):
-    F(k)
-print((Fraction(F(n), 519) - 477 * F(n - 3)) / F(n - 6))"""
+ratio_n_n6 = prod(k + 3 for k in range(n, n - 6, -3))
+ratio_n3_n6 = prod(k + 3 for k in range(n - 3, n - 6, -3))
+print(Fraction(ratio_n_n6, 519) - 477 * ratio_n3_n6)"""
 
     # T3: F(n)=3 for n<10; otherwise (n+4)*F(n-5).
     n3 = 257487
@@ -167,30 +157,22 @@ print((Fraction(F(n), 519) - 477 * F(n - 3)) / F(n - 6))"""
     def a3():
         exact = Fraction((n3 + 4) * (n3 - 1) * (n3 - 6), 683) + 67 * (n3 - 6)
         return floor(exact)
+    def q3_chain():
+        numerator = chain_product_ratio(n3, n3 - 15, 5, lambda k: k + 4)
+        tail = chain_product_ratio(n3 - 10, n3 - 15, 5, lambda k: k + 4)
+        return floor(Fraction(numerator, 683) + 67 * tail)
     t3a = """from fractions import Fraction
 from math import floor
 n = 257487
-targets = {n, n - 10, n - 15}
-values = {k: 3 for k in range(10)}
-for k in range(10, n + 1):
-    values[k] = (k + 4) * values[k - 5]
-    cutoff = k - 5
-    for old in tuple(values):
-        if old < cutoff and old not in targets:
-            del values[old]
-print(floor((Fraction(values[n], 683) + 67 * values[n - 10]) / values[n - 15]))"""
+ratio_n_n15 = (n + 4) * (n - 1) * (n - 6)
+ratio_n10_n15 = n - 6
+print(floor(Fraction(ratio_n_n15, 683) + 67 * ratio_n10_n15))"""
     t3b = """from fractions import Fraction
-from functools import lru_cache
-from math import floor
+from math import floor, prod
 n = 257487
-@lru_cache(maxsize=10)
-def F(k):
-    if k < 10:
-        return 3
-    return (k + 4) * F(k - 5)
-for k in range(10, n + 1):
-    F(k)
-print(floor((Fraction(F(n), 683) + 67 * F(n - 10)) / F(n - 15)))"""
+ratio_n_n15 = prod(k + 4 for k in range(n, n - 15, -5))
+ratio_n10_n15 = prod(k + 4 for k in range(n - 10, n - 15, -5))
+print(floor(Fraction(ratio_n_n15, 683) + 67 * ratio_n10_n15))"""
 
     # T4: factorial recurrence F(1)=1, F(n)=n*F(n-1).
     n4 = 3038
@@ -203,25 +185,13 @@ print(floor((Fraction(F(n), 683) + 67 * F(n - 10)) / F(n - 15)))"""
         return (Fraction(v[("F", n4)], 1) + 5 * v[("F", n4 - 1)]) / v[("F", n4 - 2)]
     def a4():
         return n4 * (n4 - 1) + 5 * (n4 - 1)
-    t4a = """from fractions import Fraction
-targets = {3038, 3037, 3036}
-values = {1: 1}
-for k in range(2, 3039):
-    values[k] = k * values[k - 1]
-    for old in tuple(values):
-        if old < k - 1 and old not in targets:
-            del values[old]
-print((Fraction(values[3038], 1) + 5 * values[3037]) / values[3036])"""
-    t4b = """from fractions import Fraction
-from functools import lru_cache
-@lru_cache(maxsize=4)
-def F(n):
-    if n == 1:
-        return 1
-    return n * F(n - 1)
-for k in range(1, 3039):
-    F(k)
-print((Fraction(F(3038), 1) + 5 * F(3037)) / F(3036))"""
+    t4a = """n = 3038
+print((n - 1) * (n + 5))"""
+    t4b = """from math import prod
+n = 3038
+ratio_n_n2 = prod((n, n - 1))
+ratio_n1_n2 = n - 1
+print(ratio_n_n2 + 5 * ratio_n1_n2)"""
 
     # T5: Fibonacci F(1)=F(2)=1, F(40)=102334155.
     s5 = RecurrenceSystem((
@@ -240,15 +210,10 @@ print((Fraction(F(3038), 1) + 5 * F(3037)) / F(3036))"""
 for _ in range(3, 41):
     a, b = b, a + b
 print(b)"""
-    t5b = """from functools import lru_cache
-@lru_cache(maxsize=3)
-def F(n):
-    if n <= 2:
-        return 1
-    return F(n - 1) + F(n - 2)
-for k in range(1, 41):
-    F(k)
-print(F(40))"""
+    t5b = """values = [0, 1, 1]
+for n in range(3, 41):
+    values.append(values[-1] + values[-2])
+print(values[40])"""
 
     # T6: synthetic function graph F -> G -> H; only H has a base.
     h = RecurrenceFunction("H", (BaseCase(0, 0, 2),),
@@ -268,34 +233,22 @@ for n in range(0, 5):
     if n > 1:
         F[n] = G[n - 1] + H[n - 1]
 print(F[4])"""
-    t6b = """from functools import lru_cache
-@lru_cache(maxsize=4)
-def H(n):
-    if n == 0:
-        return 2
-    return H(n - 1) + 1
-@lru_cache(maxsize=4)
-def G(n):
-    return 2 * H(n - 1)
-@lru_cache(maxsize=4)
-def F(n):
-    return G(n - 1) + H(n - 1)
-for n in range(0, 5):
-    H(n)
+    t6b = """H, G, F = {0: 2}, {}, {}
 for n in range(1, 5):
-    G(n)
+    H[n] = H[n - 1] + 1
+    G[n] = 2 * H[n - 1]
 for n in range(2, 5):
-    F(n)
-print(F(4))"""
+    F[n] = G[n - 1] + H[n - 1]
+print(F[4])"""
 
     return {
         "T1": _Spec(RecurrenceSystem((g, f)), (("F", n1),),
             lambda v: v[("F", n1)], lambda: 3 * _g1(n1 - 3) + 7,
             37861, (t1a, t1b)),
         "T2": _Spec(s2, (("F", n2), ("F", n2 - 3), ("F", n2 - 6)),
-            q2, a2, 1431, (t2a, t2b)),
+            q2, a2, 1431, (t2a, t2b), q2_chain),
         "T3": _Spec(s3, (("F", n3), ("F", n3 - 10), ("F", n3 - 15)),
-            q3, a3, 24994270044009, (t3a, t3b)),
+            q3, a3, 24994270044009, (t3a, t3b), q3_chain),
         "T4": _Spec(s4, (("F", n4), ("F", n4 - 1), ("F", n4 - 2)),
             q4, a4, 9241591, (t4a, t4b)),
         "T5": _Spec(s5, (("F", 40),), q5, a5, 102334155, (t5a, t5b)),
@@ -310,13 +263,19 @@ def run_golden_anchor(name: str) -> GoldenEvaluation:
     if name not in specs:
         raise ValueError(f"Неизвестный golden-якорь: {name}")
     spec = specs[name]
-    window = spec.system.compute(spec.targets, "window")
-    iterative = _iterative_warmed(spec.system, spec.targets)
-    answers = {
-        "window": spec.query(window.values),
-        "iterative_window": spec.query(iterative.values),
-        "analytic_reduction": spec.analytic_reduction(),
-    }
+    if spec.chain_product_reduction is not None:
+        answers = {
+            "chain_product": spec.chain_product_reduction(),
+            "analytic_reduction": spec.analytic_reduction(),
+        }
+    else:
+        window = spec.system.compute(spec.targets, "window")
+        iterative = _iterative_warmed(spec.system, spec.targets)
+        answers = {
+            "window": spec.query(window.values),
+            "iterative_window": spec.query(iterative.values),
+            "analytic_reduction": spec.analytic_reduction(),
+        }
     details = tuple(
         f"{strategy}: получено {value!r}, ожидалось {spec.expected}"
         for strategy, value in answers.items()

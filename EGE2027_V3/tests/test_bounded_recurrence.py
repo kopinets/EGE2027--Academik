@@ -46,6 +46,17 @@ class BoundedWindowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not computed"):
             compute_iterative_window(System(f), (("F", 2),))
 
+    def test_reversed_function_declarations_are_warmed_topologically(self):
+        h = NS(name="H", bases=(NS(first=0, last=0, value=2),), start_n=0,
+               dependencies=(("H", 1),), recurrence=lambda n, get: get("H", n - 1) + 1)
+        g = NS(name="G", bases=(), start_n=1, dependencies=(("H", 1),),
+               recurrence=lambda n, get: 2 * get("H", n - 1))
+        f = NS(name="F", bases=(), start_n=2, dependencies=(("G", 1), ("H", 1)),
+               recurrence=lambda n, get: get("G", n - 1) + get("H", n - 1))
+        values, kept = compute_iterative_window(System(f, g, h), (("F", 4),))
+        self.assertEqual(values[("F", 4)], 13)
+        self.assertLessEqual(kept, 6)
+
 
 if __name__ == "__main__":
     unittest.main()
