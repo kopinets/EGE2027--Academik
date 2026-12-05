@@ -15,7 +15,6 @@ from .task3_relational import (
     Relation,
     relation_from_rows,
     solve_join_aggregate,
-    verify_join_aggregate_bruteforce,
 )
 
 
