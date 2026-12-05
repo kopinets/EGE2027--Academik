@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from .topological_order import deterministic_kahn_order
 from decimal import Decimal, InvalidOperation, localcontext
 from typing import Hashable, Iterable
 
@@ -48,16 +49,7 @@ def topological_order(
     for source, target, _ in normalized:
         outgoing[source].append(target)
         indegree[target] += 1
-    ready = sorted((node for node in ordered if indegree[node] == 0), key=str)
-    result: list[Node] = []
-    while ready:
-        node = ready.pop(0)
-        result.append(node)
-        for target in sorted(outgoing[node], key=str):
-            indegree[target] -= 1
-            if indegree[target] == 0:
-                ready.append(target)
-                ready.sort(key=str)
+    result = deterministic_kahn_order(ordered, outgoing, indegree)
     if len(result) != len(ordered):
         raise ValueError("Граф содержит цикл; DAG-алгоритм неприменим")
     return tuple(result)
