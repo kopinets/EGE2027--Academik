@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import unittest
+import runpy
 from pathlib import Path
 
 # На Windows стандартная кодировка консоли может быть cp1252/cp1251.
@@ -59,9 +59,12 @@ def read_multiline(prompt: str = "Вставьте полное условие. 
 
 
 def run_tests() -> int:
-    suite = unittest.defaultTestLoader.discover(str(Path(__file__).parent / "tests"))
-    result = unittest.TextTestRunner(verbosity=2).run(suite)
-    return 0 if result.wasSuccessful() else 1
+    runner = Path(__file__).parent / "tools" / "test_runner.py"
+    if not runner.is_file():
+        print(f"Test runner not found: {runner}", file=sys.stderr)
+        return 2
+    namespace = runpy.run_path(str(runner))
+    return int(namespace["run_all"]())
 
 
 def run_smoke() -> int:

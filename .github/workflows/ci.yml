@@ -80,13 +80,11 @@ jobs:
           set +e
           python -m compileall -q . > logs-tests.txt 2>&1
           compile_rc=$?
-          python -m unittest discover -s tests -v >> logs-tests.txt 2>&1
-          unittest_rc=$?
           python EGE2027.py --selftest >> logs-tests.txt 2>&1
           selftest_rc=$?
           cat logs-tests.txt
-          printf '\ncompile_rc=%s\nunittest_rc=%s\nselftest_rc=%s\n' "$compile_rc" "$unittest_rc" "$selftest_rc" >> logs-tests.txt
-          if [ "$compile_rc" -ne 0 ] || [ "$unittest_rc" -ne 0 ] || [ "$selftest_rc" -ne 0 ]; then
+          printf '\ncompile_rc=%s\nselftest_rc=%s\n' "$compile_rc" "$selftest_rc" >> logs-tests.txt
+          if [ "$compile_rc" -ne 0 ] || [ "$selftest_rc" -ne 0 ]; then
             exit 1
           fi
       - name: Upload test log
