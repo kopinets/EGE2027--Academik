@@ -4,12 +4,13 @@ from __future__ import annotations
 import tempfile
 import unittest
 import zipfile
+from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 from ege2027.ioformats import read_workbook
-from ege2027.solvers_v3 import solve_task27_particles
+from ege2027.solvers_v3 import solve_task27_file
 from ege2027.task3_pipeline import solve_task3_from_text
 
 
@@ -24,6 +25,11 @@ def _ods_cell(value):
             '<table:table-cell office:value-type="string">'
             f"<text:p>{escape(value)}</text:p></table:table-cell>"
         )
+    if isinstance(value, Fraction):
+        decimal_value = Decimal(value.numerator) / Decimal(value.denominator)
+        if Fraction(decimal_value) != value:
+            raise ValueError("ODS test fixture requires a finite exact decimal")
+        value = format(decimal_value, "f")
     return f'<table:table-cell office:value-type="float" office:value="{value}"/>'
 
 
@@ -85,12 +91,15 @@ class OdsSolverIntegrationTests(unittest.TestCase):
             rows = read_workbook(path)["Particles"]
             self.assertEqual(len(rows[0]), 6)
             self.assertEqual(rows[1][0], Fraction(1, 2))
-            result = solve_task27_particles(rows, k=4, radius=0.5)
+            result = solve_task27_file(
+                str(path), k=4, radius=0.5, feature="II", sheet="Particles"
+            )
 
         self.assertEqual(result.status, "solved", result.warnings)
         self.assertEqual(result.answer, "0 80000")
         self.assertTrue(result.code_verified)
         self.assertEqual(result.parameters["particles"], 4)
+        self.assertEqual(result.parameters["file"], str(path))
 
 
 if __name__ == "__main__":
