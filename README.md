@@ -23,6 +23,8 @@
 - [Карта покрытия](EGE2027_V3/docs/COVERAGE.md)
 - [История тестовых прогонов](docs/evidence/T3_owner_2026-12-05.log)
 - [Отчёт этапа 0](docs/evidence/stage0.md)
+- [Нормативный этап 1](docs/evidence/stage1.md)
+- [Отчёт этапа 2](docs/evidence/stage2.md)
 - [Нормативная карта ЕГЭ-2027](docs/EXAM_MAP_2027.md) — три карты: approved2027 (по умолчанию), legacy2026 и perspective.
 - [Решения по тестам](docs/TEST_DECISIONS.md) — обоснование семантики тестовых сценариев.
 
