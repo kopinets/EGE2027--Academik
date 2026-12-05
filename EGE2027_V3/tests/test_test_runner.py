@@ -60,12 +60,12 @@ class GuardedRunnerTests(unittest.TestCase):
         (tests / "test_slow.py").write_text(
             "import time,unittest\n"
             "class Demo(unittest.TestCase):\n"
-            " def test_slow(self): time.sleep(5)\n",
+            " def test_slow(self): time.sleep(10)\n",
             encoding="utf-8",
         )
         output = StringIO()
         with redirect_stdout(output):
-            exit_code = run_all(root=root, timeout=1.5, workers=1)
+            exit_code = run_all(root=root, timeout=8, workers=1)
         report = output.getvalue()
         self.assertEqual(exit_code, 1, report)
         self.assertIn("test_green.Demo.test_green ... pass", report)
@@ -73,6 +73,31 @@ class GuardedRunnerTests(unittest.TestCase):
         self.assertIn("test_slow.Demo.test_slow ... timeout", report)
         self.assertIn("failures=1", report)
         self.assertIn("timeouts=1", report)
+
+
+    def test_run_all_adds_project_root_for_project_imports(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        tests = root / "tests"
+        tests.mkdir()
+        (tests / "__init__.py").write_text("", encoding="utf-8")
+        package = root / "ege2027"
+        package.mkdir()
+        (package / "__init__.py").write_text("ROOT_MARKER = 'loaded'\\n", encoding="utf-8")
+        (tests / "test_project_import.py").write_text(
+            "import unittest\\n"
+            "from ege2027 import ROOT_MARKER\\n"
+            "class Demo(unittest.TestCase):\\n"
+            " def test_project_import(self): self.assertEqual(ROOT_MARKER, 'loaded')\\n",
+            encoding="utf-8",
+        )
+        output = StringIO()
+        with redirect_stdout(output):
+            exit_code = run_all(root=root, timeout=5, workers=1)
+        report = output.getvalue()
+        self.assertEqual(exit_code, 0, report)
+        self.assertIn("test_project_import.Demo.test_project_import ... pass", report)
 
 
 if __name__ == "__main__":

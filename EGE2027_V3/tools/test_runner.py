@@ -7,7 +7,10 @@ import time
 import unittest
 
 _CHILD = """import io,sys,unittest
-sys.path.insert(0,sys.argv[2])
+from pathlib import Path
+root=Path(sys.argv[2]).resolve()
+sys.path.insert(0,str(root))
+sys.path.insert(0,str(root / "tests"))
 s=unittest.defaultTestLoader.loadTestsFromName(sys.argv[1])
 if s.countTestCases()!=1: sys.exit(3)
 o=io.StringIO()
@@ -21,7 +24,7 @@ def run_one(test_id, root, timeout):
     start = time.monotonic()
     try:
         p = subprocess.run(
-            [sys.executable, "-c", _CHILD, test_id, str(root / "tests")],
+            [sys.executable, "-c", _CHILD, test_id, str(root)],
             cwd=root, capture_output=True, text=True, encoding="utf-8",
             errors="replace", timeout=timeout)
         status = {0: "PASS", 1: "FAIL", 2: "ERROR"}.get(p.returncode, "ERROR")
@@ -43,8 +46,23 @@ def _ids(suite):
 
 def run_all(root=None, timeout=25.0, workers=4):
     root = Path(root or Path(__file__).resolve().parents[1]).resolve()
-    suite = unittest.defaultTestLoader.discover(
-        str(root / "tests"), pattern="test*.py", top_level_dir=str(root / "tests"))
+    loader = unittest.TestLoader()
+    original_sys_path = list(sys.path)
+    try:
+        root_text = str(root)
+        if root_text not in sys.path:
+            sys.path.insert(0, root_text)
+        suite = loader.discover(
+            str(root / "tests"), pattern="test*.py",
+            top_level_dir=str(root / "tests"))
+    finally:
+        sys.path[:] = original_sys_path
+
+    if loader.errors:
+        print(f"Test discovery/import errors: {len(loader.errors)}")
+        for error in loader.errors:
+            print(error)
+        return 2
     ids = list(_ids(suite))
     if not ids:
         return 2
