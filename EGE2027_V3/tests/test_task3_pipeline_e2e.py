@@ -9,10 +9,10 @@ from ege2027.engine import classify_task_ir, solve_text
 
 class Task3RelationalPipelineTests(unittest.TestCase):
     def _solve(self, text: str, expected: str) -> None:
-        ir = classify_task_ir(text)
+        ir = classify_task_ir(text, exam="approved2027")
         self.assertEqual(ir.task_number, 3, ir.to_dict())
         self.assertEqual(ir.subtype, "relational_join_aggregate", ir.to_dict())
-        result = solve_text(text)
+        result = solve_text(text, exam="approved2027")
         self.assertEqual(result.status, "solved", (result.warnings, result.missing))
         self.assertEqual(result.answer, expected)
         self.assertTrue(result.checks)
@@ -88,7 +88,7 @@ id,amount
 
 Операция: sum B.amount
 """
-        result = solve_text(text)
+        result = solve_text(text, exam="approved2027")
         self.assertEqual(result.status, "needs_input")
         self.assertTrue(any("ключ" in item.lower() for item in result.missing))
 
@@ -105,7 +105,7 @@ id,amount
 JOIN: A.id = B.id
 Агрегат: sum B.amount
 """
-        result = solve_text(text)
+        result = solve_text(text, exam="approved2027")
         self.assertEqual(result.status, "needs_input")
         self.assertTrue(result.missing)
 

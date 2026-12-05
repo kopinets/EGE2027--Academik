@@ -104,9 +104,9 @@ C; ; 1.75; -
         ))
 
     def test_engine_routes_weighted_task1_and_retains_task_ir(self):
-        ir = classify_task_ir(BASE, task_hint=1)
+        ir = classify_task_ir(BASE, task_hint=1, exam="approved2027")
         self.assertEqual(ir.subtype, "weighted_graph_mapping")
-        result = solve_text(BASE, task=1)
+        result = solve_text(BASE, task=1, exam="approved2027")
         self.assertEqual(str(result.status), "solved")
         self.assertEqual(result.answer, "17")
         self.assertTrue(result.code_verified)

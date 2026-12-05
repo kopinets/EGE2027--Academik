@@ -9,10 +9,10 @@ from ege2027.core import verify_code
 
 class Task1GraphPipelineTests(unittest.TestCase):
     def _assert_graph_pair_solved(self, text: str) -> None:
-        ir = classify_task_ir(text)
+        ir = classify_task_ir(text, exam="approved2027")
         self.assertEqual(ir.task_number, 1, ir.to_dict())
         self.assertEqual(ir.subtype, "graph_edge_list_isomorphism", ir.to_dict())
-        result = solve_text(text)
+        result = solve_text(text, exam="approved2027")
         self.assertEqual(result.status, "solved", (result.warnings, result.missing))
         self.assertEqual(result.task, 1)
         self.assertEqual(result.parameters["input_mode"], "text" if "graph," not in text.lower() else "csv")
@@ -47,13 +47,13 @@ class Task1GraphPipelineTests(unittest.TestCase):
 
     def test_weighted_table_requests_weighted_structured_input(self) -> None:
         text = "Задание №1\n graph,from,to,weight\nG1,A,B,7\nG2,X,Y,7\n"
-        result = solve_text(text, 1)
+        result = solve_text(text, 1, exam="approved2027")
         self.assertEqual(result.status, "needs_input")
         self.assertTrue(any("вес" in item.lower() for item in result.missing))
 
     def test_non_structured_graph_description_requests_edge_lists(self) -> None:
         text = "Задание №1. На рисунке показаны две схемы графов. Сопоставьте вершины."
-        result = solve_text(text, 1)
+        result = solve_text(text, 1, exam="approved2027")
         self.assertEqual(result.status, "needs_input")
         self.assertTrue(any("спис" in item.lower() and "рёбер" in item.lower()
                             for item in result.missing))

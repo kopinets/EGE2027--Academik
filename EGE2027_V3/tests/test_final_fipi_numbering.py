@@ -89,7 +89,7 @@ class FinalFipiNumberingTests(unittest.TestCase):
 
     def test_cross_map_markers_require_explicit_correction(self):
         text = "Задание №10. Сеть задана IP-адресом 95.106.135.150 и маской 255.255.255.0."
-        result = solve_text(text, 10, exam="2027")
+        result = solve_text(text, 10, exam="approved2027")
         self.assertEqual(result.status, "needs_input")
         self.assertEqual(result.operation, "exam_map_conflict")
 
@@ -131,7 +131,7 @@ class FinalFipiNumberingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             solve_task13_ip_mask("192.168.1.10", "255.0.255.0")
 
-    def test_catalog_is_2027_default_and_does_not_claim_old_map(self):
+    def test_catalog_exposes_approved2027_content(self):
         self.assertIn("поиск", CATALOG[10][0].lower())
         self.assertIn("исполнител", CATALOG[12][0].lower())
         self.assertIn("IPv4", CATALOG[13][0])

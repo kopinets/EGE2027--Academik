@@ -18,12 +18,14 @@ class ExamMapTests(unittest.TestCase):
                 self.assertEqual(sorted(mapping), list(range(1, 28)))
                 self.assertTrue(all(spec.number == number for number, spec in mapping.items()))
 
-    def test_approved2027_is_default_and_aliases_are_equal(self):
+    def test_approved2027_explicit_lookup_is_stable(self):
         self.assertIs(TASKS_APPROVED_2027, TASKS_2027)
         for number in range(1, 28):
-            with self.subTest(task=number):
-                self.assertEqual(get_task_spec(number), get_task_spec(number, "approved2027"))
-                self.assertEqual(get_task_spec(number, "2027"), get_task_spec(number, "approved2027"))
+            with self.subTest(task=number, exam="approved2027"):
+                self.assertEqual(
+                    get_task_spec(number, "approved2027"),
+                    TASKS_APPROVED_2027[number],
+                )
 
     def test_approved_and_legacy_share_content_map_through_task26(self):
         for number in range(1, 27):
@@ -72,10 +74,17 @@ class ExamMapTests(unittest.TestCase):
         self.assertIsNone(selected)
         self.assertIsNotNone(error)
 
-    def test_ambiguous_ip_and_executor_markers_need_explicit_map(self):
+    def test_ambiguous_ip_and_executor_markers_remain_ambiguous_on_explicit_maps(self):
         self.assertEqual(detect_exam_from_markers("IP-адрес и маска сети"), "ambiguous")
         self.assertEqual(detect_exam_from_markers("Исполнитель: Прибавь 1; Поменяй местами цифры"), "ambiguous")
-        self.assertIsNotNone(resolve_exam("IP-адрес и маска сети", "auto")[1])
+        selected, error, marker = resolve_exam("IP-адрес и маска сети", "approved2027")
+        self.assertEqual(selected, "2027")
+        self.assertIsNone(error)
+        self.assertEqual(marker, "ambiguous")
+        selected, error, marker = resolve_exam("IP-адрес и маска сети", "perspective")
+        self.assertEqual(selected, "perspective")
+        self.assertIsNone(error)
+        self.assertEqual(marker, "ambiguous")
 
     def test_task27_contracts_are_map_specific(self):
         approved = get_task_spec(27, "approved2027").answer_contract

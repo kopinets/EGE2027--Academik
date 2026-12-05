@@ -69,7 +69,7 @@ class TextNormalizationTests(unittest.TestCase):
         result = normalize_text("Количество цифр больше двадцати одного.")
         self.assertIn("больше 21", result.text)
         self.assertIn("21", result.numbers)
-        ir = classify_task_ir("Количество цифр, значение которых больше двадцати одного.")
+        ir = classify_task_ir("Количество цифр, значение которых больше двадцати одного.", exam="approved2027")
         self.assertEqual(ir.task_number, 14)
         self.assertEqual(ir.slots["threshold"], 21)
 
@@ -121,7 +121,7 @@ class CanonicalTaskIRTests(unittest.TestCase):
     )
 
     def test_five_digit_count_paraphrases_have_one_semantic_ir(self) -> None:
-        irs = [classify_task_ir(self.PREFIX + phrase) for phrase in self.PARAPHRASES]
+        irs = [classify_task_ir(self.PREFIX + phrase, exam="approved2027") for phrase in self.PARAPHRASES]
         self.assertTrue(all(ir.task_number == 14 for ir in irs))
         self.assertTrue(all(ir.subtype == "count_digits_by_value" for ir in irs))
         self.assertEqual(len({ir.semantic_key() for ir in irs}), 1)
@@ -130,47 +130,46 @@ class CanonicalTaskIRTests(unittest.TestCase):
         self.assertIsNone(irs[0].to_dict()["unit_power_base"])
 
     def test_five_paraphrases_produce_the_same_solver_answer_and_verified_code(self) -> None:
-        results = [solve_text(self.PREFIX + phrase) for phrase in self.PARAPHRASES]
+        results = [solve_text(self.PREFIX + phrase, exam="approved2027") for phrase in self.PARAPHRASES]
         self.assertTrue(all(result.status == "solved" for result in results))
         self.assertEqual({result.answer for result in results}, {6})
         self.assertTrue(all(result.code_verified is True for result in results))
 
     def test_digit_threshold_without_base_requests_exact_missing_slots(self) -> None:
-        ir = classify_task_ir("Количество цифр, значение которых больше девяти.")
+        ir = classify_task_ir("Количество цифр, значение которых больше девяти.", exam="approved2027")
         self.assertEqual(ir.task_number, 14)
         self.assertEqual(ir.subtype, "count_digits_by_value")
         self.assertIn("Основание системы счисления", ir.missing)
         self.assertIn("Исходное число или арифметическое выражение", ir.missing)
 
     def test_similar_process_count_does_not_become_task_14(self) -> None:
-        self.assertIsNone(detect_task("Определите количество процессов, число которых больше девяти."))
+        self.assertIsNone(detect_task("Определите количество процессов, число которых больше девяти.", exam="approved2027"))
 
     def test_task7_mixed_domains_require_subtype_clarification(self) -> None:
         ir = classify_task_ir(
-            "В задаче №7 сравниваются частота дискретизации аудио и размер растрового изображения."
-        )
+            "В задаче №7 сравниваются частота дискретизации аудио и размер растрового изображения.", exam="approved2027")
         self.assertEqual(ir.task_number, 7)
         self.assertIsNone(ir.subtype)
         self.assertTrue(any("Уточните подтип №7" in item for item in ir.missing))
 
     def test_legacy_game_follow_up_detection_uses_original_number_words(self) -> None:
         text = "Для игры, описанной в задании 19, найдите два наименьших значения S."
-        self.assertEqual(detect_task(text), 20)
-        ir = classify_task_ir(text)
+        self.assertEqual(detect_task(text, exam="approved2027"), 20)
+        ir = classify_task_ir(text, exam="approved2027")
         self.assertEqual(ir.task_number, 20)
 
     def test_existing_ip_mask_detection_is_preserved(self) -> None:
         text = "Сеть задана IP-адресом 192.168.1.12 и маской 255.255.255.0."
-        self.assertEqual(detect_task(text), 13)
-        self.assertEqual(classify_task_ir(text).subtype, "ipv4_network_address")
+        self.assertEqual(detect_task(text, exam="approved2027"), 13)
+        self.assertEqual(classify_task_ir(text, exam="approved2027").subtype, "ipv4_network_address")
 
     def test_explicit_task_hint_is_kept_and_conflict_is_reported(self) -> None:
-        ir = classify_task_ir("Сеть задана IP-адресом 192.168.1.12 и маской 255.255.255.0.", task_hint=14)
+        ir = classify_task_ir("Сеть задана IP-адресом 192.168.1.12 и маской 255.255.255.0.", task_hint=14, exam="approved2027")
         self.assertEqual(ir.task_number, 14)
         self.assertTrue(any("обнаружены признаки №13" in warning for warning in ir.warnings))
 
     def test_ir_is_json_serializable(self) -> None:
-        ir = classify_task_ir(self.PREFIX + self.PARAPHRASES[0])
+        ir = classify_task_ir(self.PREFIX + self.PARAPHRASES[0], exam="approved2027")
         encoded = json.dumps(ir.to_dict(), ensure_ascii=False)
         self.assertIn('"schema": "ege2027.task-ir.v1"', encoded)
 
@@ -186,6 +185,8 @@ class CanonicalTaskIRTests(unittest.TestCase):
                 "AUTO",
                 "--text",
                 text,
+                "--exam",
+                "approved2027",
                 "--show-parse",
             ],
             cwd=root,
