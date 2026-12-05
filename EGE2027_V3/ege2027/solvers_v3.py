@@ -16,6 +16,7 @@ from typing import Any
 from .model import Solution, SolutionStatus
 from .core import explain_code, verify_code
 from .ioformats import first_sheet_rows, read_odt_paragraphs
+from .numeric_coercion import to_finite_float
 
 
 # ---------- Общие средства ----------
@@ -1517,7 +1518,7 @@ def solve_task27_particles(rows: list[list[Any]], k: int = 4, radius: float = 2.
     for row in rows:
         if len(row) < 6: continue
         try:
-            x, y, vx, vy, mass = [float(str(v).replace(",", ".")) for v in row[:5]]
+            x, y, vx, vy, mass = [to_finite_float(v) for v in row[:5]]
         except (ValueError, TypeError):
             continue
         tag = str(row[5]).strip().upper()

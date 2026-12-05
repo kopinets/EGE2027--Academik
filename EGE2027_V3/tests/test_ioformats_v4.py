@@ -31,7 +31,7 @@ class CsvHardeningTests(unittest.TestCase):
     def test_decimal_comma_is_normalized_only_with_non_comma_delimiter(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "decimal.csv"
-            path.write_text('"A;B\n"1,5";2,25\n', encoding="utf-8")
+            path.write_text('A;B\n"1,5";2,25\n', encoding="utf-8")
             rows = read_workbook(path)["Лист1"]
             self.assertEqual(rows[1], [Fraction(3, 2), Fraction(9, 4)])
 
