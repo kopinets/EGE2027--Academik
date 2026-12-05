@@ -71,3 +71,18 @@ T3 Windows RUN_TESTS.bat is optional.
 - Python interpreter: 3.13.5; environment startup emitted a non-fatal artifact_tool spreadsheet warmup warning. Python 3.12 full run remains pending.
 - Evidence: `V2_INVENTORY_T1_TARGETED.md`.
 - V2 remains OPEN. Sanitizer, virtual files, codegen, routing, Golden №16, №1 E2E, №3 E2E and №27 runtime remain pending. No new solvers.
+
+
+## Correction and evidence — Order №20 (snapshot 779c1265f91c1f83ea0733de4b7114f8fac6cd2a)
+
+This section supersedes earlier blanket wording that solver development must wait for V2: Orders №17–№20 permit development while V2 remains an independent promotion/release gate.
+
+- Repository: kopinets/EGE2027--Academik; branch v4; source snapshot 779c1265f91c1f83ea0733de4b7114f8fac6cd2a.
+- main remains 9d459cf1473aa5387e50065e0545ea3fe3e4c97d; PR #1 remains open/draft/unmerged.
+- E2 exact_math.py: targeted PASS from the prior recorded run (9 assertions, py_compile, exact Git blob SHA). This is not a full T3 result.
+- E2 context.py, geometry.py, graph_algorithms.py: pending-T3; not transferred or locally executed under Order №20 F1.
+- model.py and ioformats.py changes are present; targeted verification pending-T3.
+- Added tests/test_e2_order20_gate.py: three regression tests for exact provenance span, Pick theorem, and Decimal DAG path; execution pending-T3.
+- checkout_bundle.json reconciled against the Git tree: changed content is not represented by stale base64; incomplete entries are pending-T3; complete=false.
+- V2 retrospective gate remains OPEN. This blocks status promotion/release only; implementation work continues under Orders №17–№20.
+- No supported status promotion; no tag; no merge; main untouched.
