@@ -12,7 +12,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_manual_number_mismatch_is_reported(self):
         text = "Значение арифметического выражения 3*27**10 записали в 27-ричной системе. Сколько цифр больше 9?"
-        result = solve_text(text, 11)
+        result = solve_text(text, 11, exam="approved2027")
         self.assertEqual(result.status, "needs_input")
         self.assertEqual(result.operation, "task_number_mismatch")
 

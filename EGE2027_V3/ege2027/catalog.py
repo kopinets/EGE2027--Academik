@@ -46,7 +46,7 @@ def catalog_for_exam(exam: str = "2027") -> dict[int, tuple[str, str]]:
     return {number: (spec.title, statuses[number]) for number, spec in specs.items()}
 
 
-CATALOG = catalog_for_exam("2027")
+CATALOG = catalog_for_exam("approved2027")
 
 
 def render_catalog(exam: str = "2027") -> str:

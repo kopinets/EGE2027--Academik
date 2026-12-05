@@ -113,7 +113,7 @@ class Task14ExpandedTests(unittest.TestCase):
         self.assertTrue(verify_code(r.code, r.answer)[0])
 
     def test_all_official_demo14_variants(self):
-        for r, expected in ((demo_task14(), 276296118), (demo_task14_zeros(), 10), (demo_task14_search_x(), 2029)):
+        for r, expected in ((demo_task14(exam="approved2027"), 276296118), (demo_task14_zeros(exam="approved2027"), 10), (demo_task14_search_x(exam="approved2027"), 2029)):
             self.assertEqual(r.status, "solved")
             self.assertEqual(r.answer, expected)
             self.assertTrue(verify_code(r.code, r.answer)[0])

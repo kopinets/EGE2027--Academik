@@ -53,7 +53,7 @@ class PlainContractTests(unittest.TestCase):
         self.assertIn("\x1b[", rendered)
 
     def test_catalog_rich_has_status_and_t3_column(self):
-        rendered = render_catalog_rich(width=100, force_color=True)
+        rendered = render_catalog_rich(exam="approved2027", width=100, force_color=True)
         self.assertIn("Тесты", rendered)
         self.assertIn("T3 pending", rendered)
 
