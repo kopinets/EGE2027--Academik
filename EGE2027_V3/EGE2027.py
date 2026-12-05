@@ -1,0 +1,270 @@
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import runpy
+from pathlib import Path
+
+# На Windows стандартная кодировка консоли может быть cp1252/cp1251.
+# Переводим I/O приложения в UTF-8 для русских сообщений и символов ЕГЭ.
+for stream in (sys.stdin, sys.stdout, sys.stderr):
+    if hasattr(stream, "reconfigure"):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (OSError, ValueError):
+            pass
+
+from ege2027.catalog import render_catalog
+from ege2027 import ui
+from ege2027.engine import (
+    detect_task,
+    classify_task_ir,
+    demo_task7,
+    demo_task7_image_saving,
+    demo_task7_transfer,
+    demo_task11,
+    demo_task14,
+    demo_task14_zeros,
+    demo_task14_search_x,
+    render_solution,
+    solve_text,
+)
+
+VERSION = "4.0.0-dev"
+FILE_TASKS = {3, 9, 10, 12, 17, 18, 22, 23, 24, 26, 27}
+
+BANNER = f"""==============================================================
+             EGE2027 ADVANCED V4 — УЧЕБНАЯ СИСТЕМА
+                         {VERSION}
+==============================================================
+Полностью офлайн: Python, детерминированные правила и алгоритмы.
+Нейросети, облачные API и сетевые запросы не используются.
+Ответ сопровождается формулами, ходом решения и копируемым Python-кодом.
+"""
+
+
+def read_multiline(prompt: str = "Вставьте полное условие. Завершите строкой КОНЕЦ:") -> str:
+    print(prompt)
+    lines: list[str] = []
+    while True:
+        try:
+            line = input()
+        except EOFError:
+            break
+        if line.strip().upper() == "КОНЕЦ":
+            break
+        lines.append(line)
+    return "\n".join(lines).strip()
+
+
+def run_tests() -> int:
+    runner = Path(__file__).parent / "tools" / "test_runner.py"
+    if not runner.is_file():
+        print(f"Test runner not found: {runner}", file=sys.stderr)
+        return 2
+    namespace = runpy.run_path(str(runner))
+    return int(namespace["run_all"]())
+
+
+def run_smoke() -> int:
+    """Небольшой детерминированный smoke-тест реального маршрута CLI."""
+    sample = (
+        "Задание №13. Сеть задана IP-адресом узла 95.106.135.150 и маской "
+        "255.255.255.0. Найдите IP-адрес сети и сумму октетов."
+    )
+    result = solve_text(sample, 13, exam="approved2027")
+    if result.status == "solved" and result.answer == 336:
+        print("CLI smoke: OK (approved2027 №13, ответ 336)")
+        return 0
+    print(f"CLI smoke: FAIL (status={result.status}, answer={result.answer!r})")
+    return 1
+
+
+def _parse_task_number(raw: str) -> int | None:
+    value = raw.strip().upper()
+    if value in ("", "AUTO"):
+        return None
+    try:
+        task = int(value)
+    except ValueError:
+        raise ValueError("Введите номер от 1 до 27 или AUTO")
+    if not 1 <= task <= 27:
+        raise ValueError("Номер задания должен быть от 1 до 27")
+    return task
+
+
+def _rich_enabled(options: argparse.Namespace | None) -> bool:
+    if options is None:
+        return False
+    return ui.should_render_rich(
+        stream=sys.stdout, color_mode=options.color, plain=options.plain
+    )
+
+
+def _print_solution(result, options: argparse.Namespace | None, recognized_text: str | None = None) -> None:
+    if _rich_enabled(options):
+        print(ui.render_rich(
+            result, recognized_text=recognized_text, ascii_mode=options.ascii,
+            theme=options.theme, width=options.width, force_color=True, stream=sys.stdout
+        ))
+    else:
+        # Legacy renderer is deliberately kept byte-for-byte on the plain path.
+        print(render_solution(result))
+
+
+def _print_catalog(options: argparse.Namespace | None, exam: str = "2027") -> None:
+    if _rich_enabled(options):
+        print(ui.render_catalog_rich(
+            exam, ascii_mode=options.ascii, theme=options.theme,
+            width=options.width, force_color=True
+        ))
+    else:
+        print(render_catalog(exam))
+
+
+def _solve_interactively(options: argparse.Namespace | None = None) -> None:
+    try:
+        task = _parse_task_number(input("Номер задания 1–27 или AUTO: "))
+    except ValueError as exc:
+        print(f"Ошибка: {exc}")
+        return
+
+    text = read_multiline()
+    if not text:
+        print("Пустое условие. Решение не запускалось.")
+        return
+
+    data_file = None
+    sheet = None
+    resolved_task = task if task is not None else detect_task(text)
+    if resolved_task in FILE_TASKS:
+        data_file = input("Путь к файлу с данными (ODS/XLSX/CSV/TSV/TXT для №9, №12, №22, №23, №24, №26, №27; ODT только для legacy2026 №10): ").strip().strip('"')
+        if not data_file:
+            data_file = None
+        elif not Path(data_file).is_file():
+            print(f"Файл не найден: {data_file}")
+            return
+        if data_file and Path(data_file).suffix.lower() in {".ods", ".xlsx"}:
+            sheet = input("Имя листа (Enter — выбрать автоматически, если лист один): ").strip() or None
+
+    result = solve_text(text, task, data_file=data_file, sheet=sheet)
+    _print_solution(result, options, recognized_text=text)
+
+
+def interactive(options: argparse.Namespace | None = None) -> int:
+    demos = {
+        "2": demo_task7,
+        "3": demo_task7_image_saving,
+        "4": demo_task7_transfer,
+        "5": demo_task11,
+        "6": demo_task14,
+        "7": demo_task14_zeros,
+        "8": demo_task14_search_x,
+    }
+    while True:
+        print(BANNER)
+        if _rich_enabled(options):
+            print(ui.render_menu(
+                ascii_mode=options.ascii, theme=options.theme,
+                width=options.width, force_color=True
+            ))
+        else:
+            print(ui._legacy_menu())
+        choice = input("\nВыберите пункт: ").strip().lower()
+        if choice == "0":
+            return 0
+        if choice == "1":
+            _solve_interactively(options)
+            input("\nНажмите Enter для возврата в меню...")
+            continue
+        if choice == "10":
+            _print_catalog(options)
+            input("\nEnter — назад...")
+            continue
+        if choice == "11":
+            run_tests()
+            input("\nEnter — назад...")
+            continue
+        if choice == "9":
+            for fn in (demo_task7, demo_task7_image_saving, demo_task7_transfer,
+                       demo_task11, demo_task14, demo_task14_zeros, demo_task14_search_x):
+                _print_solution(fn(), options)
+            input("\nНажмите Enter для возврата в меню...")
+            continue
+        if choice in demos:
+            _print_solution(demos[choice](), options)
+            input("\nНажмите Enter для возврата в меню...")
+            continue
+        print("Неизвестный пункт меню.")
+        input("Enter...")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="EGE2027 Advanced V4 — полностью офлайн-решатель и учебная система"
+    )
+    parser.add_argument("--selftest", action="store_true", help="неинтерактивно запустить полный unittest-набор")
+    parser.add_argument("--smoke", action="store_true", help="неинтерактивно проверить базовый CLI-сценарий")
+    parser.add_argument("--color", choices=("auto", "always", "never"), default="auto")
+    parser.add_argument("--plain", action="store_true", help="всегда использовать legacy/plain вывод")
+    parser.add_argument("--ascii", action="store_true", help="ASCII-рамки и confidence bar")
+    parser.add_argument("--theme", choices=("dark", "light", "mono"), default="dark")
+    parser.add_argument("--width", type=int, help="ширина терминала (минимум 40)")
+    sub = parser.add_subparsers(dest="command")
+
+    solve = sub.add_parser("solve", help="решить текстовое условие")
+    solve.add_argument("--task", default="AUTO", help="номер 1–27 или AUTO")
+    solve.add_argument("--exam", choices=("2027", "approved2027", "legacy2026", "perspective", "auto"), default="2027", help="карта: approved2027 (по умолчанию), legacy2026 или perspective")
+    solve.add_argument("--text", help="условие одной строкой; без него текст читается из stdin")
+    solve.add_argument("--data", help="файл входных данных для табличных/файловых задач")
+    solve.add_argument("--sheet", help="имя листа ODS/XLSX")
+    solve.add_argument("--show-parse", action="store_true", help="показать диагностический разбор условия до решения")
+    solve.add_argument("--color", choices=("auto", "always", "never"), default=argparse.SUPPRESS)
+    solve.add_argument("--plain", action="store_true", default=argparse.SUPPRESS)
+    solve.add_argument("--ascii", action="store_true", default=argparse.SUPPRESS)
+    solve.add_argument("--theme", choices=("dark", "light", "mono"), default=argparse.SUPPRESS)
+    solve.add_argument("--width", type=int, default=argparse.SUPPRESS)
+
+    catalog_parser = sub.add_parser("catalog", help="каталог заданий 1–27")
+    catalog_parser.add_argument("--exam", choices=("2027", "approved2027", "legacy2026", "perspective"), default="2027")
+    test_parser = sub.add_parser("test", help="запустить автоматические тесты")
+    for command_parser in (catalog_parser, test_parser):
+        command_parser.add_argument("--color", choices=("auto", "always", "never"), default=argparse.SUPPRESS)
+        command_parser.add_argument("--plain", action="store_true", default=argparse.SUPPRESS)
+        command_parser.add_argument("--ascii", action="store_true", default=argparse.SUPPRESS)
+        command_parser.add_argument("--theme", choices=("dark", "light", "mono"), default=argparse.SUPPRESS)
+        command_parser.add_argument("--width", type=int, default=argparse.SUPPRESS)
+
+    args = parser.parse_args()
+    if args.width is not None and args.width < 40:
+        parser.error("--width должен быть не меньше 40")
+    if args.selftest:
+        return run_tests()
+    if args.smoke:
+        return run_smoke()
+    if args.command == "catalog":
+        _print_catalog(args, exam=args.exam)
+        return 0
+    if args.command == "test":
+        return run_tests()
+    if args.command == "solve":
+        text = args.text if args.text is not None else sys.stdin.read()
+        try:
+            task = _parse_task_number(args.task)
+        except ValueError as exc:
+            parser.error(str(exc))
+        if args.data and not Path(args.data).is_file():
+            parser.error(f"Файл данных не найден: {args.data}")
+        if args.show_parse:
+            parse_ir = classify_task_ir(text, task_hint=task, exam=args.exam)
+            print("=== PARSE VIEW (канонический TaskIR) ===")
+            print(json.dumps(parse_ir.to_dict(), ensure_ascii=False, indent=2))
+        result = solve_text(text, task, data_file=args.data, sheet=args.sheet, exam=args.exam)
+        _print_solution(result, args, recognized_text=text)
+        return 0 if result.status == "solved" else 2
+    return interactive(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

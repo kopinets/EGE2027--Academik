@@ -1,0 +1,82 @@
+import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+import subprocess
+import sys
+import time
+import unittest
+
+_CHILD = """import io,sys,unittest
+sys.path.insert(0,sys.argv[2])
+s=unittest.defaultTestLoader.loadTestsFromName(sys.argv[1])
+if s.countTestCases()!=1: sys.exit(3)
+o=io.StringIO()
+r=unittest.TextTestRunner(stream=o,verbosity=2).run(s)
+sys.stdout.write(o.getvalue())
+sys.exit(2 if r.errors else 1 if r.failures else 0)
+"""
+
+
+def run_one(test_id, root, timeout):
+    start = time.monotonic()
+    try:
+        p = subprocess.run(
+            [sys.executable, "-c", _CHILD, test_id, str(root / "tests")],
+            cwd=root, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=timeout)
+        status = {0: "PASS", 1: "FAIL", 2: "ERROR"}.get(p.returncode, "ERROR")
+        return status, time.monotonic() - start, p.stdout + p.stderr
+    except subprocess.TimeoutExpired as exc:
+        out = exc.stdout or ""
+        if isinstance(out, bytes):
+            out = out.decode("utf-8", "replace")
+        return "TIMEOUT", time.monotonic() - start, out
+
+
+def _ids(suite):
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            yield from _ids(item)
+        else:
+            yield item.id()
+
+
+def run_all(root=None, timeout=25.0, workers=4):
+    root = Path(root or Path(__file__).resolve().parents[1]).resolve()
+    suite = unittest.defaultTestLoader.discover(
+        str(root / "tests"), pattern="test*.py", top_level_dir=str(root / "tests"))
+    ids = list(_ids(suite))
+    if not ids:
+        return 2
+    started = time.monotonic()
+    results = [None] * len(ids)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        jobs = {pool.submit(run_one, name, root, timeout): i
+                for i, name in enumerate(ids)}
+        for job in as_completed(jobs):
+            results[jobs[job]] = job.result()
+    counts = {key: 0 for key in ("FAIL", "ERROR", "TIMEOUT")}
+    for name, result in zip(ids, results):
+        status, elapsed, output = result
+        print(f"{name} ... {status.lower()} ({elapsed:.2f}s)")
+        if status != "PASS":
+            counts[status] += 1
+            print(output[-4000:])
+    wall = time.monotonic() - started
+    print(f"Ran {len(ids)} tests; failures={counts['FAIL']}; errors={counts['ERROR']}; "
+          f"timeouts={counts['TIMEOUT']}; wall={wall:.2f}s; workers={workers}")
+    return int(any(counts.values()))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--timeout", type=float, default=25.0)
+    parser.add_argument("--workers", type=int, default=4)
+    args = parser.parse_args(argv)
+    if args.timeout <= 0 or args.workers <= 0:
+        parser.error("timeout and workers must be positive")
+    return run_all(timeout=args.timeout, workers=args.workers)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
