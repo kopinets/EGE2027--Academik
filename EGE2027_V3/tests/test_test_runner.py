@@ -84,12 +84,12 @@ class GuardedRunnerTests(unittest.TestCase):
         (tests / "__init__.py").write_text("", encoding="utf-8")
         package = root / "ege2027"
         package.mkdir()
-        (package / "__init__.py").write_text("ROOT_MARKER = 'loaded'\\n", encoding="utf-8")
+        (package / "__init__.py").write_text("ROOT_MARKER = 'loaded'\n", encoding="utf-8")
         (tests / "test_project_import.py").write_text(
-            "import unittest\\n"
-            "from ege2027 import ROOT_MARKER\\n"
-            "class Demo(unittest.TestCase):\\n"
-            " def test_project_import(self): self.assertEqual(ROOT_MARKER, 'loaded')\\n",
+            "import unittest\n"
+            "from ege2027 import ROOT_MARKER\n"
+            "class Demo(unittest.TestCase):\n"
+            " def test_project_import(self): self.assertEqual(ROOT_MARKER, 'loaded')\n",
             encoding="utf-8",
         )
         output = StringIO()
@@ -98,7 +98,6 @@ class GuardedRunnerTests(unittest.TestCase):
         report = output.getvalue()
         self.assertEqual(exit_code, 0, report)
         self.assertIn("test_project_import.Demo.test_project_import ... pass", report)
-
 
 if __name__ == "__main__":
     unittest.main()
