@@ -15,21 +15,27 @@ for stream in (sys.stdin, sys.stdout, sys.stderr):
         except (OSError, ValueError):
             pass
 
-from ege2027.catalog import render_catalog
-from ege2027 import ui
-from ege2027.engine import (
-    detect_task,
-    classify_task_ir,
-    demo_task7,
-    demo_task7_image_saving,
-    demo_task7_transfer,
-    demo_task11,
-    demo_task14,
-    demo_task14_zeros,
-    demo_task14_search_x,
-    render_solution,
-    solve_text,
-)
+try:
+    from ege2027.catalog import render_catalog
+    from ege2027 import ui
+    from ege2027.engine import (
+        detect_task,
+        classify_task_ir,
+        demo_task7,
+        demo_task7_image_saving,
+        demo_task7_transfer,
+        demo_task11,
+        demo_task14,
+        demo_task14_zeros,
+        demo_task14_search_x,
+        render_solution,
+        solve_text,
+    )
+except Exception as exc:
+    print("ОШИБКА ЗАГРУЗКИ: не удалось импортировать модули EGE2027.", file=sys.stderr)
+    print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
+    print("Запустите RUN_TESTS.bat; полный диагностический вывод будет записан в T3.log.", file=sys.stderr)
+    raise SystemExit(1) from exc
 
 VERSION = "4.0.0-dev"
 FILE_TASKS = {3, 9, 10, 12, 17, 18, 22, 23, 24, 26, 27}
@@ -267,4 +273,12 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except SystemExit:
+        raise
+    except Exception as exc:
+        print("ОШИБКА ВЫПОЛНЕНИЯ: программа завершилась с необработанной ошибкой.", file=sys.stderr)
+        print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
+        print("Запустите RUN_TESTS.bat; полный диагностический вывод будет записан в T3.log.", file=sys.stderr)
+        raise SystemExit(1) from exc

@@ -1,6 +1,8 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
 chcp 65001 >nul
+set "PYTHONUTF8=1"
+set "PYTHONIOENCODING=utf-8"
 cd /d "%~dp0"
 set "LOG=%~dp0T3.log"
 set /a TOTAL=0
@@ -21,7 +23,7 @@ echo.
 call :run "Python 3.12" "py -3.12 --version"
 call :run "compileall" "py -3.12 -m compileall -q ."
 call :run "stdlib lint" "py -3.12 tools/lint_stdlib.py"
-call :run "guarded unittest (25s per test)" "py -3.12 EGE2027.py --selftest"
+call :run "guarded unittest (25s per test)" "py -3.12 tools/test_runner.py"
 call :run "CLI smoke" "py -3.12 EGE2027.py --smoke"
 call :run "CLI catalog" "py -3.12 EGE2027.py catalog --exam approved2027"
 call :run "test inventory (strict >=400)" "py -3.12 tools/test_inventory.py tests --minimum 400 --strict"
@@ -61,8 +63,14 @@ echo [RUN] !STEP!
 >> "%LOG%" echo.
 >> "%LOG%" echo [RUN] !STEP!
 >> "%LOG%" echo COMMAND: !CMD!
-call !CMD! >> "%LOG%" 2>&1
+set "STEPLOG=%TEMP%\EGE2027_T3_!RANDOM!_!RANDOM!.tmp"
+call !CMD! > "!STEPLOG!" 2>&1
 set "RC=!ERRORLEVEL!"
+if exist "!STEPLOG!" (
+    type "!STEPLOG!"
+    type "!STEPLOG!" >> "%LOG%"
+    del /q "!STEPLOG!" >nul 2>nul
+)
 if "!RC!"=="0" (
     echo [PASS] !STEP!
     >> "%LOG%" echo [PASS] !STEP! ^(exit !RC!^)

@@ -88,9 +88,6 @@ def _detect_task_legacy(text: str, exam: str = "2027") -> int | None:
 
 @dataclass(frozen=True)
 class TaskIR:
-
-@dataclass(frozen=True)
-class TaskIR:
     """Каноническая структура разбора условия до маршрутизации решателя."""
 
     task_number: int | None
