@@ -1,1 +1,9489 @@
 # EGE2027--Academik
+
+Данные из файла Т3
+
+EGE2027 V4 - owner T3 log
+Started: 05.12.2026 16:28:32,00
+Working directory: D:\Р Р°Р±РѕС‡РёР№ СЃС‚РѕР»\EGE2027--Academik-4\EGE2027_V4
+Expected runtime: Python 3.12
+
+
+[RUN] Python 3.12
+COMMAND: py -3.12 --version
+Python 3.12.10
+[PASS] Python 3.12 (exit 0)
+
+[RUN] compileall
+COMMAND: py -3.12 -m compileall -q .
+*** Error compiling '.\\EGE2027.py'...
+  File ".\EGE2027.py", line 34
+    VERSION = "4.0.0-dev
+              ^
+SyntaxError: unterminated string literal (detected at line 34)
+
+[FAIL] compileall (exit 1)
+
+[RUN] stdlib lint
+COMMAND: py -3.12 tools/lint_stdlib.py
+ege2027\solvers_v4_tasks.py:10: unused import 'permutations' (itertools.permutations)
+ege2027\task3_pipeline.py:11: unused import 'verify_join_aggregate_bruteforce' (task3_relational.verify_join_aggregate_bruteforce)
+ege2027\turtle_geometry.py:6: unused import 'Iterable' (typing.Iterable)
+tests\test_task12_string_editor.py:33: exec вне core.verify_code
+tests\test_task12_turing.py:25: exec вне core.verify_code
+tests\test_task18_robot_grid.py:38: exec вне core.verify_code
+tests\test_task1_graph_mapping.py:33: exec вне core.verify_code
+tests\test_task3_relational.py:30: exec вне core.verify_code
+tests\test_task5_binary_transform.py:33: exec вне core.verify_code
+tests\test_task6_turtle_geometry.py:36: exec вне core.verify_code
+tests\test_v3_new_tasks.py:194: exec вне core.verify_code
+AST lint: найдено замечаний — 11
+[FAIL] stdlib lint (exit 1)
+
+[RUN] unittest discover
+COMMAND: py -3.12 -m unittest discover -s tests -v
+test_all_27_positions_are_listed (test_catalog_and_routing.CatalogTests.test_all_27_positions_are_listed) ... ok
+test_manual_number_mismatch_is_reported (test_catalog_and_routing.CatalogTests.test_manual_number_mismatch_is_reported) ... ok
+test_statuses_are_explicit (test_catalog_and_routing.CatalogTests.test_statuses_are_explicit) ... ok
+test_dedents_code_block (test_codegen_sanitizer.CodegenSanitizerTests.test_dedents_code_block) ... ok
+test_empty_source_rejected (test_codegen_sanitizer.CodegenSanitizerTests.test_empty_source_rejected) ... ok
+test_generated_artifact_must_match_expected_answer (test_codegen_sanitizer.CodegenSanitizerTests.test_generated_artifact_must_match_expected_answer) ... ok
+test_mixed_numbering_is_not_rewritten (test_codegen_sanitizer.CodegenSanitizerTests.test_mixed_numbering_is_not_rewritten) ... ok
+test_rejects_builtin_escape_hatches (test_codegen_sanitizer.CodegenSanitizerTests.test_rejects_builtin_escape_hatches) ... ok
+test_rejects_dunder_attribute_access (test_codegen_sanitizer.CodegenSanitizerTests.test_rejects_dunder_attribute_access) ... ok
+test_rejects_dynamic_execution (test_codegen_sanitizer.CodegenSanitizerTests.test_rejects_dynamic_execution) ... ok
+test_rejects_forbidden_import (test_codegen_sanitizer.CodegenSanitizerTests.test_rejects_forbidden_import) ... ok
+test_rejects_malformed_syntax (test_codegen_sanitizer.CodegenSanitizerTests.test_rejects_malformed_syntax) ... ok
+test_rejects_unapproved_standard_library_import (test_codegen_sanitizer.CodegenSanitizerTests.test_rejects_unapproved_standard_library_import) ... ok
+test_removes_numbered_lines_and_preserves_execution (test_codegen_sanitizer.CodegenSanitizerTests.test_removes_numbered_lines_and_preserves_execution) ... ok
+test_each_helper_only_codegen_template_verifies (test_codegen_subtypes.HelperOnlyCodegenVerificationTests.test_each_helper_only_codegen_template_verifies) ... ok
+test_decimal_and_fraction_parse_without_float (test_e2_common.ExactMathTests.test_decimal_and_fraction_parse_without_float) ... ok
+test_decimal_conversion_requires_explicit_precision (test_e2_common.ExactMathTests.test_decimal_conversion_requires_explicit_precision) ... ok
+test_fraction_rounding_is_mathematical_for_negative_values (test_e2_common.ExactMathTests.test_fraction_rounding_is_mathematical_for_negative_values) ... ok
+test_nonfinite_and_zero_denominator_are_rejected (test_e2_common.ExactMathTests.test_nonfinite_and_zero_denominator_are_rejected) ... ok
+test_pick_theorem_for_rectangle (test_e2_common.GeometryTests.test_pick_theorem_for_rectangle) ... ok
+test_segment_and_fraction_bounds (test_e2_common.GeometryTests.test_segment_and_fraction_bounds) ... ok
+test_dag_path_count_and_cycle_guard (test_e2_common.GraphAlgorithmTests.test_dag_path_count_and_cycle_guard) ... ok
+test_dag_shortest_path_uses_decimal_and_dp (test_e2_common.GraphAlgorithmTests.test_dag_shortest_path_uses_decimal_and_dp) ... ok
+test_file_cell_requires_sheet_and_address (test_e2_common.ProvenanceTests.test_file_cell_requires_sheet_and_address) ... ok
+test_text_provenance_uses_exact_character_span (test_e2_common.ProvenanceTests.test_text_provenance_uses_exact_character_span) ... ok
+test_context_retains_exact_source_span (test_e2_order20_gate.E2Order20GateTests.test_context_retains_exact_source_span) ... ok
+test_dag_path_uses_exact_decimal_sum (test_e2_order20_gate.E2Order20GateTests.test_dag_path_uses_exact_decimal_sum) ... ok
+test_geometry_pick_theorem_rectangle (test_e2_order20_gate.E2Order20GateTests.test_geometry_pick_theorem_rectangle) ... ok
+test_2027_and_legacy_overrides_are_explicit (test_exam_map.ExamMapTests.test_2027_and_legacy_overrides_are_explicit) ... ok
+test_auto_detects_unique_turing_and_dag_markers (test_exam_map.ExamMapTests.test_auto_detects_unique_turing_and_dag_markers) ... ok
+test_both_maps_cover_all_27_task_numbers (test_exam_map.ExamMapTests.test_both_maps_cover_all_27_task_numbers) ... ok
+test_cross_map_conflicts_are_reported (test_exam_map.ExamMapTests.test_cross_map_conflicts_are_reported) ... ok
+test_explicit_task_number_disambiguates_map (test_exam_map.ExamMapTests.test_explicit_task_number_disambiguates_map) ... ok
+test_ip_and_executor_markers_need_number_or_explicit_exam (test_exam_map.ExamMapTests.test_ip_and_executor_markers_need_number_or_explicit_exam) ... ok
+test_task_27_2027_answer_contract_is_single_line_two_numbers (test_exam_map.ExamMapTests.test_task_27_2027_answer_contract_is_single_line_two_numbers) ... ok
+test_task_27_legacy_contract_remains_two_lines (test_exam_map.ExamMapTests.test_task_27_legacy_contract_remains_two_lines) ... ok
+test_2027_task10_is_ipv4_network_mask (test_final_fipi_numbering.FinalFipiNumberingTests.test_2027_task10_is_ipv4_network_mask) ... ok
+test_2027_task12_routes_to_turing_structured_input (test_final_fipi_numbering.FinalFipiNumberingTests.test_2027_task12_routes_to_turing_structured_input) ... ok
+test_2027_task13_is_number_executor (test_final_fipi_numbering.FinalFipiNumberingTests.test_2027_task13_is_number_executor) ... ok
+test_2027_task23_is_weighted_dag_shortest_path_not_old_executor (test_final_fipi_numbering.FinalFipiNumberingTests.test_2027_task23_is_weighted_dag_shortest_path_not_old_executor) ... ok
+test_catalog_is_2027_default_and_does_not_claim_old_map (test_final_fipi_numbering.FinalFipiNumberingTests.test_catalog_is_2027_default_and_does_not_claim_old_map) ... ok
+test_cross_map_markers_require_explicit_correction (test_final_fipi_numbering.FinalFipiNumberingTests.test_cross_map_markers_require_explicit_correction) ... ok
+test_legacy_ip_mask_rejects_non_contiguous_mask (test_final_fipi_numbering.FinalFipiNumberingTests.test_legacy_ip_mask_rejects_non_contiguous_mask) ... ok
+test_legacy_odt_reader_counts_only_standalone_word_in_chapter_ii (test_final_fipi_numbering.FinalFipiNumberingTests.test_legacy_odt_reader_counts_only_standalone_word_in_chapter_ii) ... ok
+test_legacy_task10_remains_odt_word_count (test_final_fipi_numbering.FinalFipiNumberingTests.test_legacy_task10_remains_odt_word_count) ... ok
+test_legacy_task12_remains_string_editor (test_final_fipi_numbering.FinalFipiNumberingTests.test_legacy_task12_remains_string_editor) ... ok
+test_legacy_task13_remains_ipv4 (test_final_fipi_numbering.FinalFipiNumberingTests.test_legacy_task13_remains_ipv4) ... ok
+test_legacy_task23_remains_number_executor (test_final_fipi_numbering.FinalFipiNumberingTests.test_legacy_task23_remains_number_executor) ... ok
+test_legacy_task27_does_not_use_2027_one_line_solver (test_final_fipi_numbering.FinalFipiNumberingTests.test_legacy_task27_does_not_use_2027_one_line_solver) ... ok
+test_task27_answer_and_generated_code_use_one_line (test_final_fipi_numbering.FinalFipiNumberingTests.test_task27_answer_and_generated_code_use_one_line) ... ok
+test_anchor_catalog (test_golden_recurrence.GoldenRecurrenceTests.test_anchor_catalog) ... ok
+test_t1_dependency_system (test_golden_recurrence.GoldenRecurrenceTests.test_t1_dependency_system) ... ERROR
+test_t2_large_step_three_exact_ratio (test_golden_recurrence.GoldenRecurrenceTests.test_t2_large_step_three_exact_ratio) ... ERROR
+test_t3_large_step_five_and_floor (test_golden_recurrence.GoldenRecurrenceTests.test_t3_large_step_five_and_floor) ... ERROR
+test_t4_factorial_ratio_exact (test_golden_recurrence.GoldenRecurrenceTests.test_t4_factorial_ratio_exact) ... ok
+test_t5_fibonacci_40 (test_golden_recurrence.GoldenRecurrenceTests.test_t5_fibonacci_40) ... ok
+test_t6_base_only_in_h (test_golden_recurrence.GoldenRecurrenceTests.test_t6_base_only_in_h) ... ok
+test_cp1251_semicolon_and_empty_cells (test_ioformats_v4.CsvHardeningTests.test_cp1251_semicolon_and_empty_cells) ... ok
+test_csv_keeps_decimal_with_comma_delimiter_as_separate_columns (test_ioformats_v4.CsvHardeningTests.test_csv_keeps_decimal_with_comma_delimiter_as_separate_columns) ... ok
+test_decimal_comma_is_normalized_only_with_non_comma_delimiter (test_ioformats_v4.CsvHardeningTests.test_decimal_comma_is_normalized_only_with_non_comma_delimiter) ... ERROR
+test_three_digit_comma_suffix_is_not_assumed_decimal (test_ioformats_v4.CsvHardeningTests.test_three_digit_comma_suffix_is_not_assumed_decimal) ... ok
+test_damaged_archive_is_an_error (test_ioformats_v4.OdsHardeningTests.test_damaged_archive_is_an_error) ... ok
+test_repeated_nonempty_ods_cells_are_capped (test_ioformats_v4.OdsHardeningTests.test_repeated_nonempty_ods_cells_are_capped) ... ok
+test_repeated_trailing_empty_columns_are_trimmed_and_interior_blank_kept (test_ioformats_v4.OdsHardeningTests.test_repeated_trailing_empty_columns_are_trimmed_and_interior_blank_kept) ... ok
+test_missing_part_returns_error_without_traceback (test_ioformats_v4.XlsxHardeningTests.test_missing_part_returns_error_without_traceback) ... ok
+test_types_formula_cache_exact_numbers_merge_and_dimension (test_ioformats_v4.XlsxHardeningTests.test_types_formula_cache_exact_numbers_merge_and_dimension) ... ok
+test_directory_scan_is_deterministic (test_numeric_recursion_audit.NumericRecursionAuditTests.test_directory_scan_is_deterministic) ... ok
+test_float_division_cast_and_literal_detected (test_numeric_recursion_audit.NumericRecursionAuditTests.test_float_division_cast_and_literal_detected) ... ok
+test_large_recursion_limit_detected (test_numeric_recursion_audit.NumericRecursionAuditTests.test_large_recursion_limit_detected) ... ok
+test_small_recursion_limit_not_flagged (test_numeric_recursion_audit.NumericRecursionAuditTests.test_small_recursion_limit_not_flagged) ... ok
+test_csv_cp1251_utf16_and_decimal_comma (test_phase4_spreadsheet_regressions.SpreadsheetFormatRegressionTests.test_csv_cp1251_utf16_and_decimal_comma) ... ok
+test_malformed_zip_returns_structured_error (test_phase4_spreadsheet_regressions.SpreadsheetFormatRegressionTests.test_malformed_zip_returns_structured_error) ... ok
+test_ods_repeat_expansion_cap (test_phase4_spreadsheet_regressions.SpreadsheetFormatRegressionTests.test_ods_repeat_expansion_cap) ... ok
+test_ods_trims_trailing_empty_columns_and_preserves_repeats (test_phase4_spreadsheet_regressions.SpreadsheetFormatRegressionTests.test_ods_trims_trailing_empty_columns_and_preserves_repeats) ... ok
+test_xlsx_shared_inline_formula_boolean_and_merge (test_phase4_spreadsheet_regressions.SpreadsheetFormatRegressionTests.test_xlsx_shared_inline_formula_boolean_and_merge) ... ok
+test_analytic_strategy_cross_checked (test_recurrence_system.RecurrenceSystemTests.test_analytic_strategy_cross_checked) ... ok
+test_fraction_and_mathematical_floor (test_recurrence_system.RecurrenceSystemTests.test_fraction_and_mathematical_floor) ... ok
+test_function_graph_f_to_g_to_h (test_recurrence_system.RecurrenceSystemTests.test_function_graph_f_to_g_to_h) ... ok
+test_multiple_base_intervals_and_factorial (test_recurrence_system.RecurrenceSystemTests.test_multiple_base_intervals_and_factorial) ... ok
+test_non_decreasing_dependency_rejected (test_recurrence_system.RecurrenceSystemTests.test_non_decreasing_dependency_rejected) ... ok
+test_only_h_has_base_case (test_recurrence_system.RecurrenceSystemTests.test_only_h_has_base_case) ... ok
+test_legacy_dijkstra_helper (test_regressions.LegacyRegressionTests.test_legacy_dijkstra_helper) ... ok
+test_task13_subnet (test_regressions.LegacyRegressionTests.test_task13_subnet) ... ok
+test_task17_adjacent_pairs (test_regressions.LegacyRegressionTests.test_task17_adjacent_pairs) ... ok
+test_task18_grid (test_regressions.LegacyRegressionTests.test_task18_grid) ... ok
+test_empty_needle_and_limits_rejected (test_task12_string_editor.StringEditorTests.test_empty_needle_and_limits_rejected) ... ok
+test_ordered_replacements (test_task12_string_editor.StringEditorTests.test_ordered_replacements) ... FAIL
+test_parser_extracts_commands (test_task12_string_editor.StringEditorTests.test_parser_extracts_commands) ... ok
+test_solver_codegen (test_task12_string_editor.StringEditorTests.test_solver_codegen) ... ok
+test_cycle_is_stopped_by_step_budget (test_task12_turing.TuringMachineTests.test_cycle_is_stopped_by_step_budget) ... ok
+test_machine_can_extend_tape_to_the_left (test_task12_turing.TuringMachineTests.test_machine_can_extend_tape_to_the_left) ... ok
+test_missing_transition_is_a_halt (test_task12_turing.TuringMachineTests.test_missing_transition_is_a_halt) ... ok
+test_tampered_trace_fails_independent_verification (test_task12_turing.TuringMachineTests.test_tampered_trace_fails_independent_verification) ... ok
+test_unary_increment_and_generated_code (test_task12_turing.TuringMachineTests.test_unary_increment_and_generated_code) ... ok
+test_file_loader_and_solver (test_task17_sequence_windows.SequenceWindowsTests.test_file_loader_and_solver) ... ok
+test_invalid_condition_and_bad_token (test_task17_sequence_windows.SequenceWindowsTests.test_invalid_condition_and_bad_token) ... ok
+test_pairs_stream_and_bruteforce (test_task17_sequence_windows.SequenceWindowsTests.test_pairs_stream_and_bruteforce) ... ok
+test_triples_negative_values (test_task17_sequence_windows.SequenceWindowsTests.test_triples_negative_values) ... ok
+test_blocked_cells_can_make_path_impossible (test_task18_robot_grid.RobotGridTests.test_blocked_cells_can_make_path_impossible) ... ok
+test_blocked_internal_edge (test_task18_robot_grid.RobotGridTests.test_blocked_internal_edge) ... ok
+test_min_max_and_path_count (test_task18_robot_grid.RobotGridTests.test_min_max_and_path_count) ... ok
+test_solver_generated_code_and_invalid_wall (test_task18_robot_grid.RobotGridTests.test_solver_generated_code_and_invalid_wall) ... ok
+test_base_text_edge_lists (test_task1_graph_e2e.Task1GraphPipelineTests.test_base_text_edge_lists) ... ok
+test_csv_table_edge_extraction (test_task1_graph_e2e.Task1GraphPipelineTests.test_csv_table_edge_extraction) ... ok
+test_non_structured_graph_description_requests_edge_lists (test_task1_graph_e2e.Task1GraphPipelineTests.test_non_structured_graph_description_requests_edge_lists) ... ERROR
+test_paraphrased_scheme_a_b_input (test_task1_graph_e2e.Task1GraphPipelineTests.test_paraphrased_scheme_a_b_input) ... ok
+test_weighted_table_requests_weighted_structured_input (test_task1_graph_e2e.Task1GraphPipelineTests.test_weighted_table_requests_weighted_structured_input) ... ok
+test_csv_with_header (test_task1_graph_input.GraphInputTests.test_csv_with_header) ... ok
+test_edge_order_does_not_change_isomorphism_answer (test_task1_graph_input.GraphInputTests.test_edge_order_does_not_change_isomorphism_answer) ... ok
+test_malformed_edge_and_loop_rejected (test_task1_graph_input.GraphInputTests.test_malformed_edge_and_loop_rejected) ... ok
+test_text_formats_and_stable_labels (test_task1_graph_input.GraphInputTests.test_text_formats_and_stable_labels) ... ok
+test_invalid_asymmetric_matrix_is_rejected (test_task1_graph_mapping.GraphMappingTests.test_invalid_asymmetric_matrix_is_rejected) ... ok
+test_isomorphic_path_with_reordered_vertices (test_task1_graph_mapping.GraphMappingTests.test_isomorphic_path_with_reordered_vertices) ... ok
+test_non_isomorphic_graphs_with_same_vertex_count (test_task1_graph_mapping.GraphMappingTests.test_non_isomorphic_graphs_with_same_vertex_count) ... ok
+test_solver_returns_label_mapping_and_executable_code (test_task1_graph_mapping.GraphMappingTests.test_solver_returns_label_mapping_and_executable_code) ... ok
+test_ambiguous_mappings_with_different_totals_need_input (test_task1_weighted_graph.WeightedGraphSolverTests.test_ambiguous_mappings_with_different_totals_need_input) ... ok
+test_base_mapping_has_unique_sum_and_verified_codegen (test_task1_weighted_graph.WeightedGraphSolverTests.test_base_mapping_has_unique_sum_and_verified_codegen) ... FAIL
+test_decimal_boundary_and_numeric_labels (test_task1_weighted_graph.WeightedGraphSolverTests.test_decimal_boundary_and_numeric_labels) ... ok
+test_engine_routes_weighted_task1_and_retains_task_ir (test_task1_weighted_graph.WeightedGraphSolverTests.test_engine_routes_weighted_task1_and_retains_task_ir) ... ERROR
+test_image_only_condition_returns_structured_input_example (test_task1_weighted_graph.WeightedGraphSolverTests.test_image_only_condition_returns_structured_input_example) ... ok
+test_independent_verifier_rejects_non_bijective_mapping (test_task1_weighted_graph.WeightedGraphSolverTests.test_independent_verifier_rejects_non_bijective_mapping) ... ok
+test_nonsymmetric_matrix_is_rejected (test_task1_weighted_graph.WeightedGraphSolverTests.test_nonsymmetric_matrix_is_rejected) ... ok
+test_paraphrased_headers_are_supported (test_task1_weighted_graph.WeightedGraphSolverTests.test_paraphrased_headers_are_supported) ... FAIL
+test_base_tables_join_and_sum (test_task3_pipeline_e2e.Task3RelationalPipelineTests.test_base_tables_join_and_sum) ... ok
+test_empty_join_result_returns_needs_input (test_task3_pipeline_e2e.Task3RelationalPipelineTests.test_empty_join_result_returns_needs_input) ... ok
+test_grouped_maximum (test_task3_pipeline_e2e.Task3RelationalPipelineTests.test_grouped_maximum) ... ok
+test_missing_join_key_returns_needs_input (test_task3_pipeline_e2e.Task3RelationalPipelineTests.test_missing_join_key_returns_needs_input) ... ok
+test_paraphrase_with_filter_and_minimum (test_task3_pipeline_e2e.Task3RelationalPipelineTests.test_paraphrase_with_filter_and_minimum) ... ok
+test_csv_and_zip_csv_loaders (test_task3_relational.Task3RelationalTests.test_csv_and_zip_csv_loaders) ... ok
+test_grouped_max_and_duplicate_keys (test_task3_relational.Task3RelationalTests.test_grouped_max_and_duplicate_keys) ... ok
+test_join_sum_filter_bruteforce_and_codegen (test_task3_relational.Task3RelationalTests.test_join_sum_filter_bruteforce_and_codegen) ... ok
+test_xml_loader_and_invalid_schema (test_task3_relational.Task3RelationalTests.test_xml_loader_and_invalid_schema) ... ok
+test_direct_transform_and_independent_verifier (test_task5_binary_transform.BinaryTransformTests.test_direct_transform_and_independent_verifier) ... ok
+test_invalid_rules_and_negative_input_rejected (test_task5_binary_transform.BinaryTransformTests.test_invalid_rules_and_negative_input_rejected) ... ok
+test_reverse_search_is_bounded_and_exact (test_task5_binary_transform.BinaryTransformTests.test_reverse_search_is_bounded_and_exact) ... ok
+test_solver_codegen_executes_same_answer (test_task5_binary_transform.BinaryTransformTests.test_solver_codegen_executes_same_answer) ... ok
+test_boundary_is_not_inside (test_task6_turtle_geometry.TurtleGeometryTests.test_boundary_is_not_inside) ... ok
+test_invalid_command_rejected (test_task6_turtle_geometry.TurtleGeometryTests.test_invalid_command_rejected) ... ok
+test_rectangle_interior_lattice_points (test_task6_turtle_geometry.TurtleGeometryTests.test_rectangle_interior_lattice_points) ... ok
+test_solver_codegen (test_task6_turtle_geometry.TurtleGeometryTests.test_solver_codegen) ... ok
+test_all_task11_demo_code (test_task7_11_14_expanded.Task11ExpandedTests.test_all_task11_demo_code) ... ok
+test_direct_storage_code_uses_compact_bit_length (test_task7_11_14_expanded.Task11ExpandedTests.test_direct_storage_code_uses_compact_bit_length) ... ok
+test_missing_min_or_max_requests_clarification (test_task7_11_14_expanded.Task11ExpandedTests.test_missing_min_or_max_requests_clarification) ... ok
+test_original_user_wording_alphabet (test_task7_11_14_expanded.Task11ExpandedTests.test_original_user_wording_alphabet) ... ok
+test_strict_greater_lower_bound (test_task7_11_14_expanded.Task11ExpandedTests.test_strict_greater_lower_bound) ... ok
+test_strict_less_than_differs_from_at_most (test_task7_11_14_expanded.Task11ExpandedTests.test_strict_less_than_differs_from_at_most) ... ok
+test_all_official_demo14_variants (test_task7_11_14_expanded.Task14ExpandedTests.test_all_official_demo14_variants) ... ok
+test_console_render_has_copyable_unprefixed_code (test_task7_11_14_expanded.Task14ExpandedTests.test_console_render_has_copyable_unprefixed_code) ... ok
+test_superscript_expression (test_task7_11_14_expanded.Task14ExpandedTests.test_superscript_expression) ... ok
+test_user_two_examples (test_task7_11_14_expanded.Task14ExpandedTests.test_user_two_examples) ... ok
+test_fipi_audio_answer_and_code (test_task7_11_14_expanded.Task7ExpandedTests.test_fipi_audio_answer_and_code) ... ok
+test_image_color_count_and_megabytes (test_task7_11_14_expanded.Task7ExpandedTests.test_image_color_count_and_megabytes) ... ok
+test_image_saving_code_respects_unit (test_task7_11_14_expanded.Task7ExpandedTests.test_image_saving_code_respects_unit) ... ok
+test_image_transfer_time (test_task7_11_14_expanded.Task7ExpandedTests.test_image_transfer_time) ... ok
+test_mono_audio_ru_synonyms (test_task7_11_14_expanded.Task7ExpandedTests.test_mono_audio_ru_synonyms) ... ok
+test_tex_braces_palette_and_snapshot_count (test_task7_11_14_expanded.Task7ExpandedTests.test_tex_braces_palette_and_snapshot_count) ... ok
+test_web_variant_50_snapshots_traffic_saving (test_task7_11_14_expanded.Task7ExpandedTests.test_web_variant_50_snapshots_traffic_saving) ... ok
+test_direct_storage_199 (test_tasks_7_11_14.Task11Tests.test_direct_storage_199) ... ok
+test_fipi_2027_max_alphabet (test_tasks_7_11_14.Task11Tests.test_fipi_2027_max_alphabet) ... ok
+test_generated_code_matches_answer (test_tasks_7_11_14.Task11Tests.test_generated_code_matches_answer) ... ok
+test_min_alphabet_8193 (test_tasks_7_11_14.Task11Tests.test_min_alphabet_8193) ... ok
+test_parse_fipi_2027 (test_tasks_7_11_14.Task11Tests.test_parse_fipi_2027) ... ok
+test_code_has_no_prefix_line_numbers (test_tasks_7_11_14.Task14Tests.test_code_has_no_prefix_line_numbers) ... ok
+test_fipi_variant_1_unknown_digit (test_tasks_7_11_14.Task14Tests.test_fipi_variant_1_unknown_digit) ... ok
+test_fipi_variant_2_count_zeroes (test_tasks_7_11_14.Task14Tests.test_fipi_variant_2_count_zeroes) ... ok
+test_fipi_variant_3_search_x (test_tasks_7_11_14.Task14Tests.test_fipi_variant_3_search_x) ... ok
+test_malformed_lost_exponents_is_not_guessed (test_tasks_7_11_14.Task14Tests.test_malformed_lost_exponents_is_not_guessed) ... ok
+test_safe_evaluator_rejects_calls (test_tasks_7_11_14.Task14Tests.test_safe_evaluator_rejects_calls) ... ok
+test_unknown_base_example (test_tasks_7_11_14.Task14Tests.test_unknown_base_example) ... ok
+test_user_base16_greater_than_9 (test_tasks_7_11_14.Task14Tests.test_user_base16_greater_than_9) ... ok
+test_user_base27_even_greater_than_9 (test_tasks_7_11_14.Task14Tests.test_user_base27_even_greater_than_9) ... ok
+test_user_base27_greater_than_12 (test_tasks_7_11_14.Task14Tests.test_user_base27_greater_than_12) ... ok
+test_128khz_audio_variant (test_tasks_7_11_14.Task7Tests.test_128khz_audio_variant) ... ok
+test_audio_text_parser (test_tasks_7_11_14.Task7Tests.test_audio_text_parser) ... ok
+test_fipi_2027_audio (test_tasks_7_11_14.Task7Tests.test_fipi_2027_audio) ... ok
+test_image_saving_text_parser (test_tasks_7_11_14.Task7Tests.test_image_saving_text_parser) ... ok
+test_image_saving_variant (test_tasks_7_11_14.Task7Tests.test_image_saving_variant) ... ok
+test_mono_22050_8bit_48sec (test_tasks_7_11_14.Task7Tests.test_mono_22050_8bit_48sec) ... ok
+test_counts_module_functions_and_collectable_test_methods (test_test_inventory.TestInventoryTests.test_counts_module_functions_and_collectable_test_methods) ... ok
+test_ignores_nested_functions_and_non_test_classes (test_test_inventory.TestInventoryTests.test_ignores_nested_functions_and_non_test_classes) ... ok
+test_ignores_non_test_files (test_test_inventory.TestInventoryTests.test_ignores_non_test_files) ... ok
+test_reports_parse_errors_without_counting_them (test_test_inventory.TestInventoryTests.test_reports_parse_errors_without_counting_them) ... ok
+test_mojibake_and_underscore_between_digits_are_repaired (test_ui_layer.NormalizationMojibakeTests.test_mojibake_and_underscore_between_digits_are_repaired) ... ok
+test_ascii_and_width_wrapping (test_ui_layer.PlainContractTests.test_ascii_and_width_wrapping) ... ok
+test_catalog_rich_has_status_and_t3_column (test_ui_layer.PlainContractTests.test_catalog_rich_has_status_and_t3_column) ... ok
+test_force_color_and_plain_highlighting_are_separate (test_ui_layer.PlainContractTests.test_force_color_and_plain_highlighting_are_separate) ... ok
+test_plain_result_snapshot_is_legacy_byte_contract (test_ui_layer.PlainContractTests.test_plain_result_snapshot_is_legacy_byte_contract) ... ok
+test_redirect_auto_and_no_color_choose_plain (test_ui_layer.PlainContractTests.test_redirect_auto_and_no_color_choose_plain) ... ok
+test_auto_detect_follow_up_variants (test_v3_new_tasks.GameTests.test_auto_detect_follow_up_variants) ... ok
+test_fipi_2027_tasks_19_21 (test_v3_new_tasks.GameTests.test_fipi_2027_tasks_19_21) ... ok
+test_fipi_2027_parameter (test_v3_new_tasks.Task15Tests.test_fipi_2027_parameter) ... ok
+test_fipi_factorial_recurrence (test_v3_new_tasks.Task16Tests.test_fipi_factorial_recurrence) ... ok
+test_large_factorial_recurrence_uses_bounded_window (test_v3_new_tasks.Task16Tests.test_large_factorial_recurrence_uses_bounded_window) ... ok
+test_auto_detect_2027_wording (test_v3_new_tasks.Task22Tests.test_auto_detect_2027_wording) ... ok
+test_fipi_sample_process_table (test_v3_new_tasks.Task22Tests.test_fipi_sample_process_table) ... ok
+test_missing_target_time_is_not_guessed (test_v3_new_tasks.Task22Tests.test_missing_target_time_is_not_guessed) ... ok
+test_fipi_2027_executor_sample_is_number_23 (test_v3_new_tasks.Task23ExecutorTests.test_fipi_2027_executor_sample_is_number_23) ... FAIL
+test_dfa_matches_bruteforce_for_all_short_strings (test_v3_new_tasks.Task24Tests.test_dfa_matches_bruteforce_for_all_short_strings) ... ok
+test_edge_cases (test_v3_new_tasks.Task24Tests.test_edge_cases) ... ok
+test_full_alphabet_exhaustive_length_four (test_v3_new_tasks.Task24Tests.test_full_alphabet_exhaustive_length_four) ... ok
+test_leading_star_mask (test_v3_new_tasks.Task25Tests.test_leading_star_mask) ... ok
+test_official_mask_example (test_v3_new_tasks.Task25Tests.test_official_mask_example) ... ok
+test_official_semiprime_example (test_v3_new_tasks.Task25Tests.test_official_semiprime_example) ... ok
+test_fipi_sample_log (test_v3_new_tasks.Task26Tests.test_fipi_sample_log) ... ok
+test_ods_file_reader_for_task27 (test_v3_new_tasks.Task27Tests.test_ods_file_reader_for_task27) ... ERROR
+test_parameter_parser_requires_data_file_and_extracts_settings (test_v3_new_tasks.Task27Tests.test_parameter_parser_requires_data_file_and_extracts_settings) ... ok
+test_synthetic_four_cluster_dataset (test_v3_new_tasks.Task27Tests.test_synthetic_four_cluster_dataset) ... ok
+test_ege_precedence_not_python_precedence (test_v3_new_tasks.Task2Tests.test_ege_precedence_not_python_precedence) ... ok
+test_fipi_2027_truth_table_sample (test_v3_new_tasks.Task2Tests.test_fipi_2027_truth_table_sample) ... ok
+test_fipi_2027_fano_sample (test_v3_new_tasks.Task4Tests.test_fipi_2027_fano_sample) ... ok
+test_user_fano_example (test_v3_new_tasks.Task4Tests.test_user_fano_example) ... ok
+test_fipi_word_index (test_v3_new_tasks.Task8Tests.test_fipi_word_index) ... ok
+test_russian_alphabet_order_with_yo (test_v3_new_tasks.Task8Tests.test_russian_alphabet_order_with_yo) ... ok
+test_csv_file_route (test_v3_new_tasks.Task9Tests.test_csv_file_route) ... ok
+test_five_numbers_rule_and_header (test_v3_new_tasks.Task9Tests.test_five_numbers_rule_and_header) ... ok
+test_fractional_cells_are_not_silently_truncated (test_v3_new_tasks.Task9Tests.test_fractional_cells_are_not_silently_truncated) ... ok
+test_large_integer_values_are_not_rounded_through_float (test_v3_new_tasks.Task9Tests.test_large_integer_values_are_not_rounded_through_float) ... ok
+test_xlsx_file_route_without_external_libraries (test_v3_new_tasks.Task9Tests.test_xlsx_file_route_without_external_libraries) ... ok
+test_decimal_weights_do_not_round_below_integer (test_v3_new_tasks.WeightedDagHelperTests.test_decimal_weights_do_not_round_below_integer) ... ok
+test_weighted_dag_helper_sample (test_v3_new_tasks.WeightedDagHelperTests.test_weighted_dag_helper_sample) ... ok
+test_floor_is_mathematical_for_negative_fraction (test_v4_core.ExactArithmeticTests.test_floor_is_mathematical_for_negative_fraction) ... ok
+test_fraction_expression_preserves_large_integer_ratio (test_v4_core.ExactArithmeticTests.test_fraction_expression_preserves_large_integer_ratio) ... ok
+test_fraction_parser_rejects_float_literal (test_v4_core.ExactArithmeticTests.test_fraction_parser_rejects_float_literal) ... ok
+test_integer_expression_keeps_large_integer_exact (test_v4_core.ExactArithmeticTests.test_integer_expression_keeps_large_integer_exact) ... ok
+test_allowed_fraction_import_executes_in_child_process (test_v4_core.GeneratedCodeVerificationTests.test_allowed_fraction_import_executes_in_child_process) ... ok
+test_builtin_bytearray_used_by_number_theory_templates (test_v4_core.GeneratedCodeVerificationTests.test_builtin_bytearray_used_by_number_theory_templates) ... ok
+test_forbidden_names_are_rejected_before_execution (test_v4_core.GeneratedCodeVerificationTests.test_forbidden_names_are_rejected_before_execution) ... ok
+test_generated_code_can_raise_on_invalid_control_data (test_v4_core.GeneratedCodeVerificationTests.test_generated_code_can_raise_on_invalid_control_data) ... ok
+test_import_outside_exact_allowlist_is_rejected (test_v4_core.GeneratedCodeVerificationTests.test_import_outside_exact_allowlist_is_rejected) ... ok
+test_output_limit_is_enforced (test_v4_core.GeneratedCodeVerificationTests.test_output_limit_is_enforced) ... ok
+test_result_mismatch_does_not_claim_success (test_v4_core.GeneratedCodeVerificationTests.test_result_mismatch_does_not_claim_success) ... ok
+test_stdout_and_stderr_share_one_output_limit (test_v4_core.GeneratedCodeVerificationTests.test_stdout_and_stderr_share_one_output_limit) ... ok
+test_timeout_is_reported_without_raising_to_caller (test_v4_core.GeneratedCodeVerificationTests.test_timeout_is_reported_without_raising_to_caller) ... ok
+test_utf8_source_is_independent_of_windows_code_page (test_v4_core.GeneratedCodeVerificationTests.test_utf8_source_is_independent_of_windows_code_page) ... ok
+test_wrong_output_is_not_verified (test_v4_core.GeneratedCodeVerificationTests.test_wrong_output_is_not_verified) ... ok
+test_cli_show_parse_prints_canonical_ir (test_v4_parser.CanonicalTaskIRTests.test_cli_show_parse_prints_canonical_ir) ... Exception in thread Thread-7802 (_readerthread):
+Traceback (most recent call last):
+  File "C:\Users\kopin\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "C:\Users\kopin\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Users\kopin\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1599, in _readerthread
+    buffer.append(fh.read())
+                  ^^^^^^^^^
+  File "<frozen codecs>", line 322, in decode
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd0 in position 11: invalid continuation byte
+ERROR
+test_digit_threshold_without_base_requests_exact_missing_slots (test_v4_parser.CanonicalTaskIRTests.test_digit_threshold_without_base_requests_exact_missing_slots) ... ok
+test_existing_ip_mask_detection_is_preserved (test_v4_parser.CanonicalTaskIRTests.test_existing_ip_mask_detection_is_preserved) ... FAIL
+test_explicit_task_hint_is_kept_and_conflict_is_reported (test_v4_parser.CanonicalTaskIRTests.test_explicit_task_hint_is_kept_and_conflict_is_reported) ... FAIL
+test_five_digit_count_paraphrases_have_one_semantic_ir (test_v4_parser.CanonicalTaskIRTests.test_five_digit_count_paraphrases_have_one_semantic_ir) ... ok
+test_five_paraphrases_produce_the_same_solver_answer_and_verified_code (test_v4_parser.CanonicalTaskIRTests.test_five_paraphrases_produce_the_same_solver_answer_and_verified_code) ... ok
+test_ir_is_json_serializable (test_v4_parser.CanonicalTaskIRTests.test_ir_is_json_serializable) ... FAIL
+test_legacy_game_follow_up_detection_uses_original_number_words (test_v4_parser.CanonicalTaskIRTests.test_legacy_game_follow_up_detection_uses_original_number_words) ... ok
+test_similar_process_count_does_not_become_task_14 (test_v4_parser.CanonicalTaskIRTests.test_similar_process_count_does_not_become_task_14) ... ok
+test_task7_mixed_domains_require_subtype_clarification (test_v4_parser.CanonicalTaskIRTests.test_task7_mixed_domains_require_subtype_clarification) ... ok
+test_group_matching_returns_domains (test_v4_parser.RussianLexiconTests.test_group_matching_returns_domains) ... ok
+test_lexicon_covers_expected_domains (test_v4_parser.RussianLexiconTests.test_lexicon_covers_expected_domains) ... ok
+test_lexicon_has_at_least_120_semantic_groups (test_v4_parser.RussianLexiconTests.test_lexicon_has_at_least_120_semantic_groups) ... ok
+test_russian_ending_stemming_recognizes_inflected_word (test_v4_parser.RussianLexiconTests.test_russian_ending_stemming_recognizes_inflected_word) ... ok
+test_compound_russian_numerals_are_composed (test_v4_parser.TextNormalizationTests.test_compound_russian_numerals_are_composed) ... ok
+test_conflicting_unit_rules_are_not_silently_resolved (test_v4_parser.TextNormalizationTests.test_conflicting_unit_rules_are_not_silently_resolved) ... ok
+test_explicit_binary_and_decimal_unit_rules_are_recorded (test_v4_parser.TextNormalizationTests.test_explicit_binary_and_decimal_unit_rules_are_recorded) ... ok
+test_explicit_numeric_base_is_recorded (test_v4_parser.TextNormalizationTests.test_explicit_numeric_base_is_recorded) ... ok
+test_named_base_is_recorded (test_v4_parser.TextNormalizationTests.test_named_base_is_recorded) ... ok
+test_narrow_and_nonbreaking_spaces_are_normalized (test_v4_parser.TextNormalizationTests.test_narrow_and_nonbreaking_spaces_are_normalized) ... ok
+test_ocr_underscore_is_reported_not_guessed (test_v4_parser.TextNormalizationTests.test_ocr_underscore_is_reported_not_guessed) ... ok
+test_operator_symbols_are_canonicalized (test_v4_parser.TextNormalizationTests.test_operator_symbols_are_canonicalized) ... ok
+test_superscript_is_converted_to_explicit_power (test_v4_parser.TextNormalizationTests.test_superscript_is_converted_to_explicit_power) ... ok
+test_unit_scale_is_not_guessed_from_raw_byte_count (test_v4_parser.TextNormalizationTests.test_unit_scale_is_not_guessed_from_raw_byte_count) ... ok
+test_yo_and_russian_number_words_are_normalized (test_v4_parser.TextNormalizationTests.test_yo_and_russian_number_words_are_normalized) ... ok
+test_five_paraphrases_produce_identical_semantic_ir (test_v4_parser_corpus.TaskIRParaphraseCorpusTests.test_five_paraphrases_produce_identical_semantic_ir) ... 
+  test_five_paraphrases_produce_identical_semantic_ir (test_v4_parser_corpus.TaskIRParaphraseCorpusTests.test_five_paraphrases_produce_identical_semantic_ir) (task=10, subtype='document_chapter_word_count') ... FAIL
+  test_five_paraphrases_produce_identical_semantic_ir (test_v4_parser_corpus.TaskIRParaphraseCorpusTests.test_five_paraphrases_produce_identical_semantic_ir) (task=13, subtype='ipv4_network_address') ... FAIL
+  test_five_paraphrases_produce_identical_semantic_ir (test_v4_parser_corpus.TaskIRParaphraseCorpusTests.test_five_paraphrases_produce_identical_semantic_ir) (task=23, subtype='executor_program_count') ... FAIL
+test_inflected_explicit_task_number_is_recognized (test_v4_parser_corpus.TaskIRParaphraseCorpusTests.test_inflected_explicit_task_number_is_recognized) ... ok
+test_semantically_conflicting_or_unrelated_text_does_not_claim_a_subtype (test_v4_parser_corpus.TaskIRParaphraseCorpusTests.test_semantically_conflicting_or_unrelated_text_does_not_claim_a_subtype) ... 
+  test_semantically_conflicting_or_unrelated_text_does_not_claim_a_subtype (test_v4_parser_corpus.TaskIRParaphraseCorpusTests.test_semantically_conflicting_or_unrelated_text_does_not_claim_a_subtype) (text='В формулировке задания №13 исполнитель прибавляет 1 к числу и меняет местами цифры.') ... FAIL
+test_five_paraphrases_have_one_ir_answer_and_executable_code (test_v4_parser_e2e.Task13NetworkEndToEndTests.test_five_paraphrases_have_one_ir_answer_and_executable_code) ... FAIL
+test_five_paraphrases_have_one_ir_answer_and_executable_code (test_v4_parser_e2e.Task15DivisibilityEndToEndTests.test_five_paraphrases_have_one_ir_answer_and_executable_code) ... FAIL
+test_five_paraphrases_have_one_ir_answer_and_executable_code (test_v4_parser_e2e.Task16RecurrenceEndToEndTests.test_five_paraphrases_have_one_ir_answer_and_executable_code) ... ok
+test_five_paraphrases_have_one_ir_answer_and_executable_code (test_v4_parser_e2e.Task23ExecutorEndToEndTests.test_five_paraphrases_have_one_ir_answer_and_executable_code) ... FAIL
+test_fibonacci_bottom_up_and_warmed_cache_match (test_v4_strategies.RecurrenceStrategyTests.test_fibonacci_bottom_up_and_warmed_cache_match) ... ok
+test_float_is_rejected_by_exact_strategy (test_v4_strategies.RecurrenceStrategyTests.test_float_is_rejected_by_exact_strategy) ... ok
+test_lru_strategy_warms_increasing_argument_order (test_v4_strategies.RecurrenceStrategyTests.test_lru_strategy_warms_increasing_argument_order) ... ok
+test_ratio_can_be_reversed_exactly (test_v4_strategies.RecurrenceStrategyTests.test_ratio_can_be_reversed_exactly) ... ok
+test_ratio_cancels_common_recurrence_prefix (test_v4_strategies.RecurrenceStrategyTests.test_ratio_cancels_common_recurrence_prefix) ... ok
+test_ratio_rejects_different_residue_classes (test_v4_strategies.RecurrenceStrategyTests.test_ratio_rejects_different_residue_classes) ... ok
+test_step_three_window_strategy (test_v4_strategies.RecurrenceStrategyTests.test_step_three_window_strategy) ... ok
+test_window_rejects_missing_lag (test_v4_strategies.RecurrenceStrategyTests.test_window_rejects_missing_lag) ... ok
+test_open_rejected_without_virtual_file_map (test_verify_code_inputs.VerifyCodeVirtualFileTests.test_open_rejected_without_virtual_file_map) ... ok
+test_reads_only_declared_virtual_file (test_verify_code_inputs.VerifyCodeVirtualFileTests.test_reads_only_declared_virtual_file) ... ok
+test_rejects_undeclared_file (test_verify_code_inputs.VerifyCodeVirtualFileTests.test_rejects_undeclared_file) ... ok
+test_rejects_write_mode (test_verify_code_inputs.VerifyCodeVirtualFileTests.test_rejects_write_mode) ... ok
+
+======================================================================
+ERROR: test_t1_dependency_system (test_golden_recurrence.GoldenRecurrenceTests.test_t1_dependency_system)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_golden_recurrence.py", line 24, in test_t1_dependency_system
+    self._check("T1", 37861)
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_golden_recurrence.py", line 12, in _check
+    result = run_golden_anchor(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 377, in run_golden_anchor
+    lru = _lru_warmed(spec.system, spec.targets)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 144, in _lru_warmed
+    value = caches[function.name](n)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 159, in <lambda>
+    "G", g_bases, lambda n, get: get("G", n - 3) + 1,
+                                 ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+RecursionError: maximum recursion depth exceeded
+
+======================================================================
+ERROR: test_t2_large_step_three_exact_ratio (test_golden_recurrence.GoldenRecurrenceTests.test_t2_large_step_three_exact_ratio)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_golden_recurrence.py", line 27, in test_t2_large_step_three_exact_ratio
+    self._check("T2", 1431)
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_golden_recurrence.py", line 12, in _check
+    result = run_golden_anchor(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 377, in run_golden_anchor
+    lru = _lru_warmed(spec.system, spec.targets)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 144, in _lru_warmed
+    value = caches[function.name](n)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 188, in <lambda>
+    lambda n, get: (n + 3) * get("F", n - 3),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+RecursionError: maximum recursion depth exceeded
+
+======================================================================
+ERROR: test_t3_large_step_five_and_floor (test_golden_recurrence.GoldenRecurrenceTests.test_t3_large_step_five_and_floor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_golden_recurrence.py", line 30, in test_t3_large_step_five_and_floor
+    self._check("T3", 24994270044009)
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_golden_recurrence.py", line 12, in _check
+    result = run_golden_anchor(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 377, in run_golden_anchor
+    lru = _lru_warmed(spec.system, spec.targets)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 144, in _lru_warmed
+    value = caches[function.name](n)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 129, in evaluate
+    value = function.recurrence(n, resolve)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 222, in <lambda>
+    lambda n, get: (n + 4) * get("F", n - 5),
+                             ^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\golden_recurrence.py", line 115, in resolve
+    return caches[name](n)
+           ^^^^^^^^^^^^^^^
+RecursionError: maximum recursion depth exceeded
+
+======================================================================
+ERROR: test_decimal_comma_is_normalized_only_with_non_comma_delimiter (test_ioformats_v4.CsvHardeningTests.test_decimal_comma_is_normalized_only_with_non_comma_delimiter)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_ioformats_v4.py", line 36, in test_decimal_comma_is_normalized_only_with_non_comma_delimiter
+    self.assertEqual(rows[1], [Fraction(3, 2), Fraction(9, 4)])
+                     ~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_non_structured_graph_description_requests_edge_lists (test_task1_graph_e2e.Task1GraphPipelineTests.test_non_structured_graph_description_requests_edge_lists)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_task1_graph_e2e.py", line 56, in test_non_structured_graph_description_requests_edge_lists
+    result = solve_text(text, 1)
+             ^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\engine.py", line 467, in solve_text
+    detected = detect_task(text, selected_exam)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\engine.py", line 444, in detect_task
+    ir = classify_task_ir(text, task_hint=task_hint, exam=exam)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\engine.py", line 401, in classify_task_ir
+    subtype, slots, features, subtype_confidence, missing = _classify_subtype(
+                                                            ^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\engine.py", line 200, in _classify_subtype
+    if graph_sections or has_csv_columns or has_edge_data:
+       ^^^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'graph_sections' where it is not associated with a value
+
+======================================================================
+ERROR: test_engine_routes_weighted_task1_and_retains_task_ir (test_task1_weighted_graph.WeightedGraphSolverTests.test_engine_routes_weighted_task1_and_retains_task_ir)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_task1_weighted_graph.py", line 107, in test_engine_routes_weighted_task1_and_retains_task_ir
+    ir = classify_task_ir(BASE, task_hint=1)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\engine.py", line 401, in classify_task_ir
+    subtype, slots, features, subtype_confidence, missing = _classify_subtype(
+                                                            ^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\engine.py", line 200, in _classify_subtype
+    if graph_sections or has_csv_columns or has_edge_data:
+       ^^^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'graph_sections' where it is not associated with a value
+
+======================================================================
+ERROR: test_ods_file_reader_for_task27 (test_v3_new_tasks.Task27Tests.test_ods_file_reader_for_task27)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_v3_new_tasks.py", line 387, in test_ods_file_reader_for_task27
+    result = solve_task27_file(str(path), k=4, radius=2.0, feature="II", sheet="Particles")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\solvers_v3.py", line 1597, in solve_task27_file
+    s = solve_task27_particles(rows, k=k, radius=radius, feature=feature)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\ege2027\solvers_v3.py", line 1526, in solve_task27_particles
+    if not particles: raise ValueError("Не найдены строки частиц с шестью столбцами")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Не найдены строки частиц с шестью столбцами
+
+======================================================================
+ERROR: test_cli_show_parse_prints_canonical_ir (test_v4_parser.CanonicalTaskIRTests.test_cli_show_parse_prints_canonical_ir)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_v4_parser.py", line 198, in test_cli_show_parse_prints_canonical_ir
+    self.assertEqual(completed.returncode, 0, completed.stderr + completed.stdout)
+                                              ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+
+======================================================================
+FAIL: test_ordered_replacements (test_task12_string_editor.StringEditorTests.test_ordered_replacements)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_task12_string_editor.py", line 19, in test_ordered_replacements
+    self.assertEqual(result.value, "11")
+AssertionError: '0' != '11'
+- 0
++ 11
+
+
+======================================================================
+FAIL: test_base_mapping_has_unique_sum_and_verified_codegen (test_task1_weighted_graph.WeightedGraphSolverTests.test_base_mapping_has_unique_sum_and_verified_codegen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_task1_weighted_graph.py", line 26, in test_base_mapping_has_unique_sum_and_verified_codegen
+    self.assertEqual(str(result.status), "solved")
+AssertionError: 'needs_input' != 'solved'
+- needs_input
++ solved
+
+
+======================================================================
+FAIL: test_paraphrased_headers_are_supported (test_task1_weighted_graph.WeightedGraphSolverTests.test_paraphrased_headers_are_supported)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_task1_weighted_graph.py", line 57, in test_paraphrased_headers_are_supported
+    self.assertEqual(str(result.status), "solved")
+AssertionError: 'needs_input' != 'solved'
+- needs_input
++ solved
+
+
+======================================================================
+FAIL: test_fipi_2027_executor_sample_is_number_23 (test_v3_new_tasks.Task23ExecutorTests.test_fipi_2027_executor_sample_is_number_23)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_v3_new_tasks.py", line 158, in test_fipi_2027_executor_sample_is_number_23
+    self.assertEqual(result.status, "solved")
+AssertionError: <SolutionStatus.NEEDS_INPUT: 'needs_input'> != 'solved'
+
+======================================================================
+FAIL: test_existing_ip_mask_detection_is_preserved (test_v4_parser.CanonicalTaskIRTests.test_existing_ip_mask_detection_is_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_v4_parser.py", line 164, in test_existing_ip_mask_detection_is_preserved
+    self.assertEqual(detect_task(text), 13)
+AssertionError: 10 != 13
+
+======================================================================
+FAIL: test_explicit_task_hint_is_kept_and_conflict_is_reported (test_v4_parser.CanonicalTaskIRTests.test_explicit_task_hint_is_kept_and_conflict_is_reported)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_v4_parser.py", line 170, in test_explicit_task_hint_is_kept_and_conflict_is_reported
+    self.assertTrue(any("обнаружены признаки №13" in warning for warning in ir.warnings))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_ir_is_json_serializable (test_v4_parser.CanonicalTaskIRTests.test_ir_is_json_serializable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_v4_parser.py", line 175, in test_ir_is_json_serializable
+    self.assertIn('"schema": "ege2027.task-ir.v1"', encoded)
+AssertionError: '"schema": "ege2027.task-ir.v1"' not found in '{"schema": "ege2027.task-ir.v2", "exam": "2027", "provenance": {"task_number": {"kind": "condition_text", "excerpt": "Значение арифметического выражения 15*16**5+14*16**4+13*16**3+12*16**2+11*16+10 записали в системе счисления с основанием 16. Сколько цифр больше 9?"}, "exam": {"kind": "default_or_flag", "value": "2027"}, "slots": {"digit_measure": {"kind": "condition_text", "excerpt": "Значение арифметического выражения 15*16**5+14*16**4+13*16**3+12*16**2+11*16+10 записали в системе счисления с основанием 16. Сколько цифр больше 9?"}, "comparison": {"kind": "condition_text", "excerpt": "Значение арифметического выражения 15*16**5+14*16**4+13*16**3+12*16**2+11*16+10 записали в системе счисления с основанием 16. Сколько цифр больше 9?"}, "threshold": {"kind": "condition_text", "excerpt": "Значение арифметического выражения 15*16**5+14*16**4+13*16**3+12*16**2+11*16+10 записали в системе счисления с основанием 16. Сколько цифр больше 9?"}, "base": {"kind": "condition_text", "excerpt": "Значение арифметического выражения 15*16**5+14*16**4+13*16**3+12*16**2+11*16+10 записали в системе счисления с основанием 16. Сколько цифр больше 9?"}}}, "task_number": 14, "subtype": "count_digits_by_value", "slots": {"digit_measure": "numeric_value", "comparison": "greater_than", "threshold": 9, "base": 16}, "features": ["count_digits", "greater_than"], "confidence": 86, "missing": [], "warnings": [], "normalized_text": "значение арифметического выражения 15*16**5+14*16**4+13*16**3+12*16**2+11*16+10 записали в системе счисления с основанием 16. сколько цифр больше 9?", "numbers": ["15", "16", "5", "14", "16", "4", "13", "16", "3", "12", "16", "2", "11", "16", "10", "16", "9"], "units": [], "number_system_base": 16, "unit_system": "unspecified", "unit_power_base": null, "ambiguous_slots": [], "matched_lexicon_groups": ["quantity.count_total", "quantity.count_digits", "quantity.how_many", "quantity.more_than", "comparison.greater", "number.digit", "text.arithmetic"]}'
+
+======================================================================
+FAIL: test_five_paraphrases_produce_identical_semantic_ir (test_v4_parser_corpus.TaskIRParaphraseCorpusTests.test_five_paraphrases_produce_identical_semantic_ir) (task=10, subtype='document_chapter_word_count')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_v4_parser_corpus.py", line 207, in test_five_paraphrases_produce_identical_semantic_ir
+    self.assertTrue(
+AssertionError: False is not true : [{'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'condition_text', 'excerpt': 'В формулировке задания №10: В главе II ODT-файла подсчитать отдельное слово «и».'}, 'exam': {'kind': 'default_or_flag', 'value': '2027'}, 'slots': {}}, 'task_number': 10, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 100, 'missing': ['Однозначный подтип задания по формулировке'], 'warnings': [], 'normalized_text': 'в формулировке задания №10: в главе ii odt-файла подсчитать отдельное слово «и».', 'numbers': ['10'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['text.word', 'text.chapter', 'text.whole_word']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'condition_text', 'excerpt': 'В формулировке задания №10: Найти число вхождений слова «и» во второй главе документа ODT.'}, 'exam': {'kind': 'default_or_flag', 'value': '2027'}, 'slots': {}}, 'task_number': 10, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 100, 'missing': ['Однозначный подтип задания по формулировке'], 'warnings': [], 'normalized_text': 'в формулировке задания №10: найти число вхождений слова «и» во второй главе документа odt.', 'numbers': ['10'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['quantity.count_total', 'quantity.count_occurrences', 'text.word', 'text.chapter']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'condition_text', 'excerpt': 'В формулировке задания №10: Посчитать, сколько раз самостоятельное слово «и» встречается в главе II.'}, 'exam': {'kind': 'default_or_flag', 'value': '2027'}, 'slots': {}}, 'task_number': 10, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 100, 'missing': ['Однозначный подтип задания по формулировке'], 'warnings': [], 'normalized_text': 'в формулировке задания №10: посчитать, сколько раз самостоятельное слово «и» встречается в главе ii.', 'numbers': ['10'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['quantity.count_total', 'quantity.how_many', 'text.word', 'text.chapter']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'condition_text', 'excerpt': 'В формулировке задания №10: Определить количество употреблений слова «и» в тексте главы 2 ODT.'}, 'exam': {'kind': 'default_or_flag', 'value': '2027'}, 'slots': {}}, 'task_number': 10, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 100, 'missing': ['Однозначный подтип задания по формулировке'], 'warnings': [], 'normalized_text': 'в формулировке задания №10: определить количество употреблений слова «и» в тексте главы 2 odt.', 'numbers': ['10', '2'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['quantity.count_total', 'text.word', 'text.chapter']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'condition_text', 'excerpt': 'В формулировке задания №10: Подсчитать вхождения отдельного слова «и» в содержимом главы II файла ODT.'}, 'exam': {'kind': 'default_or_flag', 'value': '2027'}, 'slots': {}}, 'task_number': 10, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 100, 'missing': ['Однозначный подтип задания по формулировке'], 'warnings': [], 'normalized_text': 'в формулировке задания №10: подсчитать вхождения отдельного слова «и» в содержимом главы ii файла odt.', 'numbers': ['10'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['text.word', 'text.chapter']}]
+
+======================================================================
+FAIL: test_five_paraphrases_produce_identical_semantic_ir (test_v4_parser_corpus.TaskIRParaphraseCorpusTests.test_five_paraphrases_produce_identical_semantic_ir) (task=13, subtype='ipv4_network_address')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_v4_parser_corpus.py", line 203, in test_five_paraphrases_produce_identical_semantic_ir
+    self.assertTrue(
+AssertionError: False is not true : [{'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'explicit_task_hint', 'excerpt': 'В формулировке задания №13: По IPv4-адресу узла и маске подсети определить адрес сети.'}, 'exam': {'kind': 'marker', 'value': 'unresolved'}, 'slots': {}}, 'task_number': None, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 0, 'missing': ['Текст содержит маркеры legacy2026, но выбрана карта 2027. Уточните редакцию экзамена.'], 'warnings': [], 'normalized_text': 'в формулировке задания №13: по ipv4-адресу узла и маске подсети определить адрес сети.', 'numbers': ['13'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['network.mask', 'network.subnet']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'condition_text', 'excerpt': 'В формулировке задания №13: Найти сетевой адрес по IP и заданной маске.'}, 'exam': {'kind': 'default_or_flag', 'value': '2027'}, 'slots': {}}, 'task_number': 13, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 100, 'missing': ['Однозначный подтип задания по формулировке'], 'warnings': [], 'normalized_text': 'в формулировке задания №13: найти сетевой адрес по ip и заданной маске.', 'numbers': ['13'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['network.mask']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'explicit_task_hint', 'excerpt': 'В формулировке задания №13: Вычислить номер сети, используя IP-адрес и маску.'}, 'exam': {'kind': 'marker', 'value': 'unresolved'}, 'slots': {}}, 'task_number': None, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 0, 'missing': ['Текст содержит маркеры legacy2026, но выбрана карта 2027. Уточните редакцию экзамена.'], 'warnings': [], 'normalized_text': 'в формулировке задания №13: вычислить номер сети, используя ip-адрес и маску.', 'numbers': ['13'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['network.address', 'network.mask']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'explicit_task_hint', 'excerpt': 'В формулировке задания №13: Определить адрес сети по адресу узла и маске подсети.'}, 'exam': {'kind': 'marker', 'value': 'unresolved'}, 'slots': {}}, 'task_number': None, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 0, 'missing': ['Текст содержит маркеры legacy2026, но выбрана карта 2027. Уточните редакцию экзамена.'], 'warnings': [], 'normalized_text': 'в формулировке задания №13: определить адрес сети по адресу узла и маске подсети.', 'numbers': ['13'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['network.mask', 'network.subnet']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'condition_text', 'excerpt': 'В формулировке задания №13: Найти сетевую часть IPv4-адреса с учётом маски.'}, 'exam': {'kind': 'default_or_flag', 'value': '2027'}, 'slots': {}}, 'task_number': 13, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 100, 'missing': ['Однозначный подтип задания по формулировке'], 'warnings': [], 'normalized_text': 'в формулировке задания №13: найти сетевую часть ipv4-адреса с учетом маски.', 'numbers': ['13'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['network.mask']}]
+
+======================================================================
+FAIL: test_five_paraphrases_produce_identical_semantic_ir (test_v4_parser_corpus.TaskIRParaphraseCorpusTests.test_five_paraphrases_produce_identical_semantic_ir) (task=23, subtype='executor_program_count')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_v4_parser_corpus.py", line 203, in test_five_paraphrases_produce_identical_semantic_ir
+    self.assertTrue(
+AssertionError: False is not true : [{'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'explicit_task_hint', 'excerpt': 'В формулировке задания №23: Исполнитель преобразует число командами «Прибавь 1» и «Поменяй местами».'}, 'exam': {'kind': 'marker', 'value': 'unresolved'}, 'slots': {}}, 'task_number': None, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 0, 'missing': ['Текст содержит маркеры legacy2026, но выбрана карта 2027. Уточните редакцию экзамена.'], 'warnings': [], 'normalized_text': 'в формулировке задания №23: исполнитель преобразует число командами «прибавь 1» и «поменяй местами».', 'numbers': ['23', '1'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['quantity.count_total', 'algorithm.executor', 'algorithm.command']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'explicit_task_hint', 'excerpt': 'В формулировке задания №23: Для исполнителя заданы операции: прибавь 1 и поменяй местами цифры.'}, 'exam': {'kind': 'marker', 'value': 'unresolved'}, 'slots': {}}, 'task_number': None, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 0, 'missing': ['Текст содержит маркеры legacy2026, но выбрана карта 2027. Уточните редакцию экзамена.'], 'warnings': [], 'normalized_text': 'в формулировке задания №23: для исполнителя заданы операции: прибавь 1 и поменяй местами цифры.', 'numbers': ['23', '1'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['number.digit', 'algorithm.process']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'explicit_task_hint', 'excerpt': 'В формулировке задания №23: Подсчитать программы исполнителя с командами «Прибавь 1», «Поменяй местами».'}, 'exam': {'kind': 'marker', 'value': 'unresolved'}, 'slots': {}}, 'task_number': None, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 0, 'missing': ['Текст содержит маркеры legacy2026, но выбрана карта 2027. Уточните редакцию экзамена.'], 'warnings': [], 'normalized_text': 'в формулировке задания №23: подсчитать программы исполнителя с командами «прибавь 1», «поменяй местами».', 'numbers': ['23', '1'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['algorithm.command']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'explicit_task_hint', 'excerpt': 'В формулировке задания №23: Рассмотреть преобразование числа: прибавь 1, затем поменяй местами разряды.'}, 'exam': {'kind': 'marker', 'value': 'unresolved'}, 'slots': {}}, 'task_number': None, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 0, 'missing': ['Текст содержит маркеры legacy2026, но выбрана карта 2027. Уточните редакцию экзамена.'], 'warnings': [], 'normalized_text': 'в формулировке задания №23: рассмотреть преобразование числа: прибавь 1, затем поменяй местами разряды.', 'numbers': ['23', '1'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['number.place']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'condition_text', 'excerpt': 'В формулировке задания №23: Найти число программ исполнителя, который может выполнить команду «Прибавь 1» и переставить цифры.'}, 'exam': {'kind': 'default_or_flag', 'value': '2027'}, 'slots': {}}, 'task_number': 23, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 100, 'missing': ['Однозначный подтип задания по формулировке'], 'warnings': [], 'normalized_text': 'в формулировке задания №23: найти число программ исполнителя, который может выполнить команду «прибавь 1» и переставить цифры.', 'numbers': ['23', '1'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['quantity.count_total', 'number.digit', 'algorithm.command']}]
+
+======================================================================
+FAIL: test_semantically_conflicting_or_unrelated_text_does_not_claim_a_subtype (test_v4_parser_corpus.TaskIRParaphraseCorpusTests.test_semantically_conflicting_or_unrelated_text_does_not_claim_a_subtype) (text='В формулировке задания №13 исполнитель прибавляет 1 к числу и меняет местами цифры.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_v4_parser_corpus.py", line 240, in test_semantically_conflicting_or_unrelated_text_does_not_claim_a_subtype
+    self.assertIsNone(ir.subtype, ir.to_dict())
+AssertionError: 'number_executor_count' is not None : {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'condition_text', 'excerpt': 'В формулировке задания №13 исполнитель прибавляет 1 к числу и меняет местами цифры.'}, 'exam': {'kind': 'default_or_flag', 'value': '2027'}, 'slots': {}}, 'task_number': 13, 'subtype': 'number_executor_count', 'slots': {}, 'features': ['state_dp', 'executor_commands'], 'confidence': 88, 'missing': [], 'warnings': [], 'normalized_text': 'в формулировке задания №13 исполнитель прибавляет 1 к числу и меняет местами цифры.', 'numbers': ['13', '1'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['number.digit', 'algorithm.executor']}
+
+======================================================================
+FAIL: test_five_paraphrases_have_one_ir_answer_and_executable_code (test_v4_parser_e2e.Task13NetworkEndToEndTests.test_five_paraphrases_have_one_ir_answer_and_executable_code)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_v4_parser_e2e.py", line 29, in test_five_paraphrases_have_one_ir_answer_and_executable_code
+    self.assertTrue(all(ir.task_number == 13 for ir in irs), [ir.to_dict() for ir in irs])
+AssertionError: False is not true : [{'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'explicit_task_hint', 'excerpt': 'В задании №13 по IP-адресу узла 95.106.135.150 и маске 255.255.255.0 найдите адрес сети и сумму четырёх октетов.'}, 'exam': {'kind': 'marker', 'value': 'unresolved'}, 'slots': {}}, 'task_number': None, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 0, 'missing': ['Текст содержит маркеры legacy2026, но выбрана карта 2027. Уточните редакцию экзамена.'], 'warnings': [], 'normalized_text': 'в задании №13 по ip-адресу узла 95.106.135.150 и маске 255.255.255.0 найдите адрес сети и сумму 4 октетов.', 'numbers': ['13', '95.106', '135.150', '255.255', '255.0', '4'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['network.address', 'network.mask', 'network.subnet', 'network.octet']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'condition_text', 'excerpt': 'Для задания №13 определите сетевой адрес узла 95.106.135.150; маска подсети 255.255.255.0. Сложите октеты сети.'}, 'exam': {'kind': 'default_or_flag', 'value': '2027'}, 'slots': {}}, 'task_number': 13, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 100, 'missing': ['Однозначный подтип задания по формулировке'], 'warnings': [], 'normalized_text': 'для задания №13 определите сетевой адрес узла 95.106.135.150; маска подсети 255.255.255.0. сложите октеты сети.', 'numbers': ['13', '95.106', '135.150', '255.255', '255.0'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['network.address', 'network.mask', 'network.octet']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'explicit_task_hint', 'excerpt': 'Задание №13: вычислите адрес подсети для IP 95.106.135.150 при маске сети 255.255.255.0 и найдите сумму октетов.'}, 'exam': {'kind': 'marker', 'value': 'unresolved'}, 'slots': {}}, 'task_number': None, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 0, 'missing': ['Текст содержит маркеры legacy2026, но выбрана карта 2027. Уточните редакцию экзамена.'], 'warnings': [], 'normalized_text': 'задание №13: вычислите адрес подсети для ip 95.106.135.150 при маске сети 255.255.255.0 и найдите сумму октетов.', 'numbers': ['13', '95.106', '135.150', '255.255', '255.0'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['network.mask', 'network.octet']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'explicit_task_hint', 'excerpt': 'В условии задания №13 указан IPv4 95.106.135.150 и маска 255.255.255.0. Определите адрес сети и сумму его октетов.'}, 'exam': {'kind': 'marker', 'value': 'unresolved'}, 'slots': {}}, 'task_number': None, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 0, 'missing': ['Текст содержит маркеры legacy2026, но выбрана карта 2027. Уточните редакцию экзамена.'], 'warnings': [], 'normalized_text': 'в условии задания №13 указан ipv4 95.106.135.150 и маска 255.255.255.0. определите адрес сети и сумму его октетов.', 'numbers': ['13', '95.106', '135.150', '255.255', '255.0'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['network.mask', 'network.subnet', 'network.octet']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'condition_text', 'excerpt': 'По адресу узла 95.106.135.150 и сетевой маске 255.255.255.0 в задании №13 найдите сумму октетов адреса подсети.'}, 'exam': {'kind': 'default_or_flag', 'value': '2027'}, 'slots': {}}, 'task_number': 13, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 100, 'missing': ['Однозначный подтип задания по формулировке'], 'warnings': [], 'normalized_text': 'по адресу узла 95.106.135.150 и сетевой маске 255.255.255.0 в задании №13 найдите сумму октетов адреса подсети.', 'numbers': ['95.106', '135.150', '255.255', '255.0', '13'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['network.mask', 'network.octet']}]
+
+======================================================================
+FAIL: test_five_paraphrases_have_one_ir_answer_and_executable_code (test_v4_parser_e2e.Task15DivisibilityEndToEndTests.test_five_paraphrases_have_one_ir_answer_and_executable_code)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_v4_parser_e2e.py", line 136, in test_five_paraphrases_have_one_ir_answer_and_executable_code
+    self.assertTrue(
+AssertionError: False is not true : [('В задаче №15 на отрезке B = [70; 90] выражение ДЕЛ(x, A) ИЛИ ((x принадлежит B) -> НЕ ДЕЛ(x, 22)) должно быть истинно для любого положительного x. Найдите наибольшее A.', <SolutionStatus.ERROR: 'error'>, [], ['Сгенерированный учебный код не воспроизвёл ответ. Ответ не следует использовать до исправления.']), ('Для задания №15 требуется наибольшее натуральное A: ДЕЛ(x, A) ИЛИ ((x принадлежит B) -> НЕ ДЕЛ(x, 22)), где B = [70; 90], условие выполняется для всех положительных x.', <SolutionStatus.SOLVED: 'solved'>, [], []), ('Задание №15. Пусть B = [70; 90]. Определите максимальное A, при котором ДЕЛ(x,A) ИЛИ ((x принадлежит B) -> НЕ ДЕЛ(x,22)) истинно для каждого положительного x.', <SolutionStatus.SOLVED: 'solved'>, [], []), ('В условии №15 задан интервал B = [70; 90]. Найдите наибольшее A для выражения ДЕЛ(x,A) ИЛИ ((x принадлежит B) -> НЕ ДЕЛ(x,22)) при любом положительном x.', <SolutionStatus.SOLVED: 'solved'>, [], []), ('Для всех положительных x на отрезке B = [70; 90] должно выполняться ДЕЛ(x,A) ИЛИ ((x принадлежит B) -> НЕ ДЕЛ(x,22)). В задании №15 определите максимальное натуральное A.', <SolutionStatus.SOLVED: 'solved'>, [], [])]
+
+======================================================================
+FAIL: test_five_paraphrases_have_one_ir_answer_and_executable_code (test_v4_parser_e2e.Task23ExecutorEndToEndTests.test_five_paraphrases_have_one_ir_answer_and_executable_code)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\tests\test_v4_parser_e2e.py", line 76, in test_five_paraphrases_have_one_ir_answer_and_executable_code
+    self.assertTrue(all(ir.task_number == 23 for ir in irs), [ir.to_dict() for ir in irs])
+AssertionError: False is not true : [{'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'explicit_task_hint', 'excerpt': 'В задании №23 сколько программ исполнителя переводят число из 100 в 141? Команды: «Прибавь 1» и «Поменяй местами десятки и единицы».'}, 'exam': {'kind': 'marker', 'value': 'unresolved'}, 'slots': {}}, 'task_number': None, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 0, 'missing': ['Текст содержит маркеры legacy2026, но выбрана карта 2027. Уточните редакцию экзамена.'], 'warnings': [], 'normalized_text': 'в задании №23 сколько программ исполнителя переводят число из 100 в 141? команды: «прибавь 1» и «поменяй местами десятки и единицы».', 'numbers': ['23', '100', '141', '1'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['quantity.count_total', 'quantity.how_many', 'algorithm.command']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'condition_text', 'excerpt': 'Для задания №23 подсчитайте программы перехода из 100 в 141 при командах «Прибавить 1» и «Переставить две последние цифры».'}, 'exam': {'kind': 'default_or_flag', 'value': '2027'}, 'slots': {}}, 'task_number': 23, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 100, 'missing': ['Однозначный подтип задания по формулировке'], 'warnings': [], 'normalized_text': 'для задания №23 подсчитайте программы перехода из 100 в 141 при командах «прибавить 1» и «переставить 2 последние цифры».', 'numbers': ['23', '100', '141', '1', '2'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['number.digit', 'algorithm.command']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'explicit_task_hint', 'excerpt': 'Задание №23: определите число программ, переводящих 100 до 141. Используются команды «Поменяй местами десятки и единицы» и «Прибавь 1».'}, 'exam': {'kind': 'marker', 'value': 'unresolved'}, 'slots': {}}, 'task_number': None, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 0, 'missing': ['Текст содержит маркеры legacy2026, но выбрана карта 2027. Уточните редакцию экзамена.'], 'warnings': [], 'normalized_text': 'задание №23: определите число программ, переводящих 100 до 141. используются команды «поменяй местами десятки и единицы» и «прибавь 1».', 'numbers': ['23', '100', '141', '1'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['quantity.count_total', 'algorithm.command']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'condition_text', 'excerpt': 'В формулировке задания №23 найдите количество программ из числа 100 в число 141. Исполнитель может добавить 1 и переставить цифры.'}, 'exam': {'kind': 'default_or_flag', 'value': '2027'}, 'slots': {}}, 'task_number': 23, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 100, 'missing': ['Однозначный подтип задания по формулировке'], 'warnings': [], 'normalized_text': 'в формулировке задания №23 найдите количество программ из числа 100 в число 141. исполнитель может добавить 1 и переставить цифры.', 'numbers': ['23', '100', '141', '1'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['quantity.count_total', 'number.digit', 'algorithm.executor']}, {'schema': 'ege2027.task-ir.v2', 'exam': '2027', 'provenance': {'task_number': {'kind': 'condition_text', 'excerpt': 'Сколько различных программ задания №23 переводят число из 100 в 141? Разрешены увеличение числа на 1 и перестановка десятков и единиц.'}, 'exam': {'kind': 'default_or_flag', 'value': '2027'}, 'slots': {}}, 'task_number': 23, 'subtype': None, 'slots': {}, 'features': [], 'confidence': 100, 'missing': ['Однозначный подтип задания по формулировке'], 'warnings': [], 'normalized_text': 'сколько различных программ задания №23 переводят число из 100 в 141? разрешены увеличение числа на 1 и перестановка десятков и единиц.', 'numbers': ['23', '100', '141', '1'], 'units': [], 'number_system_base': None, 'unit_system': 'unspecified', 'unit_power_base': None, 'ambiguous_slots': [], 'matched_lexicon_groups': ['quantity.count_total', 'quantity.how_many']}]
+
+----------------------------------------------------------------------
+Ran 279 tests in 371.219s
+
+FAILED (failures=14, errors=8)
+cc
+7 8
+25
+26
+1
+[FAIL] unittest discover (exit 1)
+
+[RUN] CLI selftest
+COMMAND: py -3.12 EGE2027.py --selftest
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\EGE2027.py", line 34
+    VERSION = "4.0.0-dev
+              ^
+SyntaxError: unterminated string literal (detected at line 34)
+[FAIL] CLI selftest (exit 1)
+
+[RUN] CLI smoke
+COMMAND: py -3.12 EGE2027.py --smoke
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\EGE2027.py", line 34
+    VERSION = "4.0.0-dev
+              ^
+SyntaxError: unterminated string literal (detected at line 34)
+[FAIL] CLI smoke (exit 1)
+
+[RUN] CLI catalog
+COMMAND: py -3.12 EGE2027.py catalog
+  File "D:\Рабочий стол\EGE2027--Academik-4\EGE2027_V4\EGE2027.py", line 34
+    VERSION = "4.0.0-dev
+              ^
+SyntaxError: unterminated string literal (detected at line 34)
+[FAIL] CLI catalog (exit 1)
+
+[RUN] test inventory (informational until >=400)
+COMMAND: py -3.12 tools/test_inventory.py tests --minimum 400
+          3  tests\test_catalog_and_routing.py
+         11  tests\test_codegen_sanitizer.py
+          1  tests\test_codegen_subtypes.py
+         10  tests\test_e2_common.py
+          3  tests\test_e2_order20_gate.py
+          8  tests\test_exam_map.py
+         14  tests\test_final_fipi_numbering.py
+          7  tests\test_golden_recurrence.py
+          9  tests\test_ioformats_v4.py
+          4  tests\test_numeric_recursion_audit.py
+          5  tests\test_phase4_spreadsheet_regressions.py
+          6  tests\test_recurrence_system.py
+          4  tests\test_regressions.py
+          4  tests\test_task12_string_editor.py
+          5  tests\test_task12_turing.py
+          4  tests\test_task17_sequence_windows.py
+          4  tests\test_task18_robot_grid.py
+          5  tests\test_task1_graph_e2e.py
+          4  tests\test_task1_graph_input.py
+          4  tests\test_task1_graph_mapping.py
+          8  tests\test_task1_weighted_graph.py
+          5  tests\test_task3_pipeline_e2e.py
+          4  tests\test_task3_relational.py
+          4  tests\test_task5_binary_transform.py
+          4  tests\test_task6_turtle_geometry.py
+         17  tests\test_task7_11_14_expanded.py
+         21  tests\test_tasks_7_11_14.py
+          4  tests\test_test_inventory.py
+          6  tests\test_ui_layer.py
+         32  tests\test_v3_new_tasks.py
+         15  tests\test_v4_core.py
+         25  tests\test_v4_parser.py
+          3  tests\test_v4_parser_corpus.py
+          4  tests\test_v4_parser_e2e.py
+          8  tests\test_v4_strategies.py
+          4  tests\test_verify_code_inputs.py
+TOTAL: 279; TARGET: 400; GAP: 121
+[PASS] test inventory (informational until >=400) (exit 0)
+
+============================================================
+SUMMARY
+Steps: 8
+Failed steps: 6
+Finished: 05.12.2026 16:34:54,67
