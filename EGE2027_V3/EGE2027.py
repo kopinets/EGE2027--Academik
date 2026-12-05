@@ -31,7 +31,7 @@ from ege2027.engine import (
     solve_text,
 )
 
-VERSION = "4.0.0-dev
+VERSION = "4.0.0-dev"
 FILE_TASKS = {9, 12, 22, 23, 24, 26, 27}
 
 BANNER = f"""==============================================================
