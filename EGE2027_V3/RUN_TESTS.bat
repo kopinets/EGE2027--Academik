@@ -8,11 +8,7 @@ set "LOG=%~dp0T3.log"
 set /a TOTAL=0
 set /a FAILURES=0
 
-> "%LOG%" echo EGE2027 V4 - owner T3 log
->> "%LOG%" echo Started: %DATE% %TIME%
->> "%LOG%" echo Working directory: %CD%
->> "%LOG%" echo Expected runtime: Python 3.12
->> "%LOG%" echo.
+powershell -NoProfile -Command "$enc = New-Object System.Text.UTF8Encoding($true); $header = @('EGE2027 V4 - owner T3 log', ('Started: ' + (Get-Date -Format 'dd.MM.yyyy HH:mm:ss')), ('Working directory: ' + (Get-Location).Path), 'Expected runtime: Python 3.12', ''); [System.IO.File]::WriteAllLines($env:LOG, $header, $enc)"
 
 echo ============================================================
 echo EGE2027 V4 - SELF CHECK
