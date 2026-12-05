@@ -11,7 +11,18 @@ LABELS = {
     "not_ready": "решатель отсутствует; номер не заявлен как поддерживаемый",
 }
 
-_STATUS_2027 = {
+_STATUS_APPROVED_2027 = {
+    1: "helper_only", 2: "partial", 3: "helper_only", 4: "partial",
+    5: "helper_only", 6: "helper_only", 7: "partial", 8: "partial",
+    9: "file_partial", 10: "file_partial", 11: "partial", 12: "helper_only",
+    13: "partial", 14: "partial", 15: "partial", 16: "helper_only",
+    17: "helper_only", 18: "helper_only", 19: "partial", 20: "partial",
+    21: "partial", 22: "file_partial", 23: "partial", 24: "file_partial",
+    25: "partial", 26: "not_ready", 27: "file_partial",
+}
+_STATUS_2027 = _STATUS_APPROVED_2027  # compatibility alias
+_STATUS_LEGACY_2026 = {**_STATUS_APPROVED_2027, 27: "not_ready"}
+_STATUS_PERSPECTIVE = {
     1: "helper_only", 2: "partial", 3: "helper_only", 4: "partial",
     5: "helper_only", 6: "helper_only", 7: "partial", 8: "partial",
     9: "file_partial", 10: "partial", 11: "partial", 12: "helper_only",
@@ -20,14 +31,6 @@ _STATUS_2027 = {
     21: "partial", 22: "file_partial", 23: "not_ready", 24: "file_partial",
     25: "partial", 26: "file_partial", 27: "file_partial",
 }
-_STATUS_LEGACY_2026 = {
-    **_STATUS_2027,
-    10: "file_partial",
-    12: "helper_only",
-    13: "partial",
-    23: "partial",
-    27: "not_ready",
-}
 
 
 def catalog_for_exam(exam: str = "2027") -> dict[int, tuple[str, str]]:
@@ -35,7 +38,11 @@ def catalog_for_exam(exam: str = "2027") -> dict[int, tuple[str, str]]:
     normalized = normalize_exam(exam)
     resolved = "2027" if normalized == "auto" else normalized
     specs = get_exam_map(resolved)
-    statuses = _STATUS_2027 if resolved == "2027" else _STATUS_LEGACY_2026
+    statuses = (
+        _STATUS_PERSPECTIVE if resolved == "perspective"
+        else _STATUS_LEGACY_2026 if resolved == "legacy2026"
+        else _STATUS_APPROVED_2027
+    )
     return {number: (spec.title, statuses[number]) for number, spec in specs.items()}
 
 

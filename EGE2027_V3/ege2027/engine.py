@@ -21,31 +21,46 @@ from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, pa
 
 
 def _detect_task_legacy(text: str, exam: str = "2027") -> int | None:
-    """Распознаёт семейство по маркерам выбранной карты экзамена."""
+    """Распознаёт номер с учётом выбранной карты экзамена."""
     t = text.lower().replace("ё", "е")
+    perspective = exam == "perspective"
+
     if "соедините таблицы" in t or "соединить таблицы" in t or "реляционн" in t:
         return 3
-    if (("граф 1" in t and "граф 2" in t) or ("схема a" in t and "схема b" in t)
+    if ((("граф 1" in t and "граф 2" in t) or ("схема a" in t and "схема b" in t))
             or ("сопостав" in t and ("граф" in t or "схем" in t))
             or ("матриц" in t and "смежност" in t and ("граф" in t or "вершин" in t))
             or ("матрица расстояний" in t and ("топология" in t or "рёбра" in t or "ребра" in t))):
         return 1
-    if ("поединок" in t and ("глава ii" in t or "главе ii" in t or "глава 2" in t)
+
+    ip_marker = ("ip-адрес" in t or "маск" in t and ("сеть" in t or "адрес" in t))
+    executor_marker = (
+        bool(re.search(r"\b(?:прибавь|прибавить|добавь|добавить)\s+(?:на\s+)?1\b", t))
+        and bool(re.search(r"\b(?:поменя\w*\s+местами|перестав\w*|перестанов\w*)\b", t))
+    )
+    if ip_marker:
+        return 10 if perspective else 13
+    if executor_marker:
+        return 13 if perspective else 23
+    if (("поединок" in t and ("глава ii" in t or "главе ii" in t or "глава 2" in t))
             and any(marker in t for marker in ("слово и", "слова и", "букву и", "отдельного слова", "подсчитайте количество слов"))):
-        return 10 if exam == "legacy2026" else None
-    if "исполнитель преобразует число" in t and "прибавь 1" in t and "поменяй местами" in t:
-        return 23 if exam == "legacy2026" else 13
-    if ("ip-адрес" in t and "маск" in t) or ("сеть задана" in t and "маской" in t):
-        return 13 if exam == "legacy2026" else 10
+        return None if perspective else 10
+    if (("редактор" in t or "заменить(" in t or "пока нашлось" in t)
+            and any(marker in t for marker in ("заменить", "пока нашлось"))):
+        return None if perspective else 12
     if ("машин" in t and "тьюринг" in t) or ("таблиц" in t and "переход" in t and "лент" in t):
-        return 12
-    if (("кратчайш" in t or "минимальн" in t) and ("граф" in t or "ребер" in t)
-            and ("ациклическ" in t or "ориентированн" in t)):
-        return 23
+        return 12 if perspective else None
+    if ((("кратчайш" in t or "минимальн" in t) and ("граф" in t or "ребер" in t)
+            and ("ациклическ" in t or "ориентированн" in t))
+            or ("взвешенн" in t and "dag" in t)):
+        return 23 if perspective else None
+    if "журнал" in t and ("сервер" in t or "резервн" in t):
+        return 26 if perspective else None
+    if ("сортиров" in t and any(x in t for x in ("целочис", "последовательност", "файл", "чисел"))):
+        return None if perspective else 26
+
     if "кинетическ" in t and ("кластер" in t or "частиц" in t): return 27
-    if "журнал" in t and ("сервер" in t or "резервн" in t): return 26
-    if (("параллельно выполняются" in t or "выполняться параллельно" in t)
-            and ("процесс" in t or "зависит от процесса" in t)): return 22
+    if ("параллельно выполняются" in t or "выполняться параллельно" in t) and ("процесс" in t or "зависит от процесса" in t): return 22
     if "два наименьших значения s" in t or ("петя не может выиграть за один ход" in t and "вторым ходом" in t): return 20
     if "первым или вторым своим ходом" in t or ("у вани нет стратегии" in t and "первым ходом" in t): return 21
     if "ваня выиграл своим первым ходом" in t: return 19
@@ -69,6 +84,9 @@ def _detect_task_legacy(text: str, exam: str = "2027") -> int | None:
     if "последовательност" in t and ("пара" in t or "файл" in t): return 17
     return None
 
+
+@dataclass(frozen=True)
+class TaskIR:
 
 @dataclass(frozen=True)
 class TaskIR:
@@ -248,11 +266,12 @@ def _classify_subtype(
             features.extend(("spreadsheet", "row_filter"))
             slots["required_columns"] = 5
     elif task_number == 10:
-        if exam == "2027":
+        family = get_task_spec(10, exam).solver_family
+        if family == "ipv4_network_address":
             if "маск" in value and ("ip" in value or "сеть" in value or "адрес" in value):
                 subtype, confidence = "ipv4_network_address", 92
                 features.extend(("ipv4", "subnet_mask"))
-        elif any(token in value for token in ("глав", "одт", "поединок")) and any(token in value for token in ("слов", "букв", "встреч")):
+        elif any(token in value for token in ("глав", "одт", "поединок", "текстов")) and any(token in value for token in ("слов", "букв", "встреч", "поиск")):
             subtype, confidence = "document_chapter_word_count", 88
             features.extend(("document", "whole_word_count"))
             slots["chapter"] = 2
@@ -264,20 +283,22 @@ def _classify_subtype(
             subtype, confidence = "alphabet_capacity_or_storage", 82
             features.extend(("alphabet", "information_volume"))
     elif task_number == 12:
-        if exam == "2027" and ("тьюринг" in value or ("таблиц" in value and "переход" in value)):
+        family = get_task_spec(12, exam).solver_family
+        if family == "turing_machine" and ("тьюринг" in value or ("таблиц" in value and "переход" in value)):
             subtype, confidence = "turing_machine", 90
             features.extend(("transition_table", "tape_interpreter"))
             missing.append("Структурированная таблица переходов: state,read,write,move,next_state; начальное состояние и исходная лента")
-        elif exam == "legacy2026" and ("редактор" in value or "заменить" in value or "пока нашлось" in value):
+        elif family == "string_editor" and ("редактор" in value or "заменить" in value or "пока нашлось" in value):
             subtype, confidence = "string_editor", 88
             features.extend(("string_rewriting", "ordered_rules"))
             missing.append("Начальная строка и последовательность правил ЗАМЕНИТЬ")
     elif task_number == 13:
-        if exam == "legacy2026":
+        family = get_task_spec(13, exam).solver_family
+        if family == "ipv4_network_address":
             if "маск" in value and ("ip" in value or "сеть" in value or "адрес" in value):
                 subtype, confidence = "ipv4_network_address", 92
                 features.extend(("ipv4", "subnet_mask"))
-        elif "исполнитель" in value or "программ" in value:
+        elif family == "number_executor_count" and ("исполнитель" in value or "программ" in value):
             subtype, confidence = "number_executor_count", 88
             features.extend(("state_dp", "executor_commands"))
     elif task_number == 14:
@@ -341,7 +362,8 @@ def _classify_subtype(
             else:
                 missing.append("Момент времени в миллисекундах")
     elif task_number == 23:
-        if exam == "2027":
+        family = get_task_spec(23, exam).solver_family
+        if family == "weighted_dag_shortest_path":
             if "граф" in value or "ребер" in value or "расстояни" in value:
                 subtype, confidence = "weighted_dag_shortest_path", 88
                 features.extend(("weighted_graph", "dag", "shortest_path"))
@@ -370,9 +392,14 @@ def _classify_subtype(
             subtype, confidence = "semiprime_search", 84
             features.extend(("prime_factorization", "bounded_search"))
     elif task_number == 26:
-        if "журнал" in value or "резервн" in value or "сервер" in value:
+        family = get_task_spec(26, exam).solver_family
+        if family == "server_backup_log" and ("журнал" in value or "резервн" in value or "сервер" in value):
             subtype, confidence = "server_backup_log", 86
             features.extend(("server_log", "backup_capacity"))
+        elif family == "integer_sorting" and any(token in value for token in ("сортиров", "целочис", "последовательност", "файл чисел")):
+            subtype, confidence = "integer_sorting", 80
+            features.extend(("integer_data", "sorting"))
+            missing.append("Файл с целочисленными данными и полное условие отбора/сортировки")
     elif task_number == 27:
         if "кластер" in value and ("частиц" in value or "энерг" in value):
             subtype, confidence = "particle_energy_clustering", 90
@@ -574,8 +601,13 @@ def solve_text(
         return solve_task25_semiprimes(int(re.sub(r"\s", "", startm.group(1)))) if startm else Solution(25, "number_masks", "semiprime_digit_pattern", "needs_input",
             missing=["Нижняя граница перебора"], confidence=40)
     if chosen == 26:
-        return solve_task26_file(data_file) if data_file else Solution(26, "server_log", "client_and_backup_sizes", "needs_input",
-            missing=["Путь к текстовому журналу сервера"], confidence=65)
+        spec = get_task_spec(26, selected_exam)
+        if spec.solver_family == "server_backup_log":
+            return solve_task26_file(data_file) if data_file else Solution(26, "server_log", "client_and_backup_sizes", "needs_input",
+                missing=["Путь к текстовому журналу сервера"], confidence=65)
+        return Solution(26, "integer_file_processing", "integer_sorting", "unsupported",
+            warnings=["Решатель утверждённого подтипа №26 (обработка целочисленной информации с сортировкой) ещё не реализован; перспективный серверный лог не используется вместо него."],
+            missing=["Реализация извлечения формата файла, сортировки/фильтрации и независимой проверки результата"], confidence=15)
     if chosen == 27:
         spec = get_task_spec(27, selected_exam)
         if spec.solver_family == "particle_clustering_legacy":

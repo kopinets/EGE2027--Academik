@@ -32,7 +32,7 @@ from ege2027.engine import (
 )
 
 VERSION = "4.0.0-dev"
-FILE_TASKS = {9, 12, 22, 23, 24, 26, 27}
+FILE_TASKS = {3, 9, 10, 12, 17, 18, 22, 23, 24, 26, 27}
 
 BANNER = f"""==============================================================
              EGE2027 ADVANCED V4 — УЧЕБНАЯ СИСТЕМА
@@ -67,12 +67,12 @@ def run_tests() -> int:
 def run_smoke() -> int:
     """Небольшой детерминированный smoke-тест реального маршрута CLI."""
     sample = (
-        "Задание №10. Сеть задана IP-адресом узла 95.106.135.150 и маской "
+        "Задание №13. Сеть задана IP-адресом узла 95.106.135.150 и маской "
         "255.255.255.0. Найдите IP-адрес сети и сумму октетов."
     )
-    result = solve_text(sample, 10)
+    result = solve_text(sample, 13, exam="approved2027")
     if result.status == "solved" and result.answer == 336:
-        print("CLI smoke: OK (2027 №10, ответ 336)")
+        print("CLI smoke: OK (approved2027 №13, ответ 336)")
         return 0
     print(f"CLI smoke: FAIL (status={result.status}, answer={result.answer!r})")
     return 1
@@ -212,7 +212,7 @@ def main() -> int:
 
     solve = sub.add_parser("solve", help="решить текстовое условие")
     solve.add_argument("--task", default="AUTO", help="номер 1–27 или AUTO")
-    solve.add_argument("--exam", choices=("2027", "legacy2026", "auto"), default="2027", help="карта экзамена: утверждённая 2027 (по умолчанию) или legacy 2026")
+    solve.add_argument("--exam", choices=("2027", "approved2027", "legacy2026", "perspective", "auto"), default="2027", help="карта: approved2027 (по умолчанию), legacy2026 или perspective")
     solve.add_argument("--text", help="условие одной строкой; без него текст читается из stdin")
     solve.add_argument("--data", help="файл входных данных для табличных/файловых задач")
     solve.add_argument("--sheet", help="имя листа ODS/XLSX")
@@ -224,6 +224,7 @@ def main() -> int:
     solve.add_argument("--width", type=int, default=argparse.SUPPRESS)
 
     catalog_parser = sub.add_parser("catalog", help="каталог заданий 1–27")
+    catalog_parser.add_argument("--exam", choices=("2027", "approved2027", "legacy2026", "perspective"), default="2027")
     test_parser = sub.add_parser("test", help="запустить автоматические тесты")
     for command_parser in (catalog_parser, test_parser):
         command_parser.add_argument("--color", choices=("auto", "always", "never"), default=argparse.SUPPRESS)
@@ -240,7 +241,7 @@ def main() -> int:
     if args.smoke:
         return run_smoke()
     if args.command == "catalog":
-        _print_catalog(args)
+        _print_catalog(args, exam=args.exam)
         return 0
     if args.command == "test":
         return run_tests()
