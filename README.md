@@ -26,6 +26,7 @@
 - [Нормативный этап 1](docs/evidence/stage1.md)
 - [Отчёт этапа 2](docs/evidence/stage2.md)
 - [Отчёт этапа 3](docs/evidence/stage3.md)
+- [Отчёт этапа 4](docs/evidence/stage4.md)
 - [Нормативная карта ЕГЭ-2027](docs/EXAM_MAP_2027.md) — три карты: approved2027 (по умолчанию), legacy2026 и perspective.
 - [Решения по тестам](docs/TEST_DECISIONS.md) — обоснование семантики тестовых сценариев.
 
