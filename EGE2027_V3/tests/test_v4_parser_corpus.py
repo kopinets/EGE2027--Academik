@@ -196,7 +196,8 @@ class TaskIRParaphraseCorpusTests(unittest.TestCase):
                 self.assertEqual(len(paraphrases), 5)
                 irs = [
                     classify_task_ir(
-                        f"В формулировке задания №{task_number}: {phrase}"
+                        f"В формулировке задания №{task_number}: {phrase}",
+                        exam="approved2027",
                     )
                     for phrase in paraphrases
                 ]
@@ -235,13 +236,14 @@ class TaskIRParaphraseCorpusTests(unittest.TestCase):
         )
         for text, expected_number in negative_cases:
             with self.subTest(text=text):
-                ir = classify_task_ir(text)
+                ir = classify_task_ir(text, exam="approved2027")
                 self.assertEqual(ir.task_number, expected_number, ir.to_dict())
                 self.assertIsNone(ir.subtype, ir.to_dict())
 
     def test_inflected_explicit_task_number_is_recognized(self) -> None:
         ir = classify_task_ir(
-            "В задаче №7 рассматривается частота дискретизации аудио."
+            "В задаче №7 рассматривается частота дискретизации аудио.",
+            exam="approved2027",
         )
         self.assertEqual(ir.task_number, 7)
         self.assertEqual(ir.subtype, "audio_information_volume")

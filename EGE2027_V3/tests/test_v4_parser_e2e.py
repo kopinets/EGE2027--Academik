@@ -25,7 +25,7 @@ class Task13NetworkEndToEndTests(unittest.TestCase):
     )
 
     def test_five_paraphrases_have_one_ir_answer_and_executable_code(self) -> None:
-        irs = [classify_task_ir(text) for text in self.CASES]
+        irs = [classify_task_ir(text, exam="approved2027") for text in self.CASES]
         self.assertTrue(all(ir.task_number == 13 for ir in irs), [ir.to_dict() for ir in irs])
         self.assertTrue(
             all(ir.subtype == "ipv4_network_address" for ir in irs),
@@ -33,7 +33,7 @@ class Task13NetworkEndToEndTests(unittest.TestCase):
         )
         self.assertEqual(len({ir.semantic_key() for ir in irs}), 1)
 
-        results = [solve_text(text) for text in self.CASES]
+        results = [solve_text(text, exam="approved2027") for text in self.CASES]
         self.assertTrue(all(result.status == "solved" for result in results))
         self.assertEqual({result.answer for result in results}, {336})
         self.assertEqual(
@@ -72,7 +72,7 @@ class Task23ExecutorEndToEndTests(unittest.TestCase):
     )
 
     def test_five_paraphrases_have_one_ir_answer_and_executable_code(self) -> None:
-        irs = [classify_task_ir(text) for text in self.CASES]
+        irs = [classify_task_ir(text, exam="approved2027") for text in self.CASES]
         self.assertTrue(all(ir.task_number == 23 for ir in irs), [ir.to_dict() for ir in irs])
         self.assertTrue(
             all(ir.subtype == "executor_program_count" for ir in irs),
@@ -80,7 +80,7 @@ class Task23ExecutorEndToEndTests(unittest.TestCase):
         )
         self.assertEqual(len({ir.semantic_key() for ir in irs}), 1)
 
-        results = [solve_text(text) for text in self.CASES]
+        results = [solve_text(text, exam="approved2027") for text in self.CASES]
         self.assertTrue(
             all(result.status == "solved" for result in results),
             [(text, result.status, result.missing, result.warnings) for text, result in zip(self.CASES, results)],
@@ -124,7 +124,7 @@ class Task15DivisibilityEndToEndTests(unittest.TestCase):
     )
 
     def test_five_paraphrases_have_one_ir_answer_and_executable_code(self) -> None:
-        irs = [classify_task_ir(text) for text in self.CASES]
+        irs = [classify_task_ir(text, exam="approved2027") for text in self.CASES]
         self.assertTrue(all(ir.task_number == 15 for ir in irs), [ir.to_dict() for ir in irs])
         self.assertTrue(
             all(ir.subtype == "divisibility_interval_predicate" for ir in irs),
@@ -132,7 +132,7 @@ class Task15DivisibilityEndToEndTests(unittest.TestCase):
         )
         self.assertEqual(len({ir.semantic_key() for ir in irs}), 1)
 
-        results = [solve_text(text) for text in self.CASES]
+        results = [solve_text(text, exam="approved2027") for text in self.CASES]
         self.assertTrue(
             all(result.status == "solved" for result in results),
             [(text, result.status, result.missing, result.warnings) for text, result in zip(self.CASES, results)],
@@ -168,7 +168,7 @@ class Task16RecurrenceEndToEndTests(unittest.TestCase):
 
     def test_five_paraphrases_have_one_ir_answer_and_executable_code(self) -> None:
         cases = tuple(prefix + self.RECURRENCE for prefix in self.PREFIXES)
-        irs = [classify_task_ir(text) for text in cases]
+        irs = [classify_task_ir(text, exam="approved2027") for text in cases]
         self.assertTrue(all(ir.task_number == 16 for ir in irs), [ir.to_dict() for ir in irs])
         self.assertTrue(
             all(ir.subtype == "recurrence_evaluation" for ir in irs),
@@ -176,7 +176,7 @@ class Task16RecurrenceEndToEndTests(unittest.TestCase):
         )
         self.assertEqual(len({ir.semantic_key() for ir in irs}), 1)
 
-        results = [solve_text(text) for text in cases]
+        results = [solve_text(text, exam="approved2027") for text in cases]
         self.assertTrue(
             all(result.status == "solved" for result in results),
             [(text, result.status, result.missing, result.warnings) for text, result in zip(cases, results)],
