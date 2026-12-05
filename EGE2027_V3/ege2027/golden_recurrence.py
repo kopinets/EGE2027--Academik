@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from functools import lru_cache
 from fractions import Fraction
 from math import floor
 from typing import Callable, Mapping
@@ -11,6 +10,7 @@ from .model import Solution
 from .recurrence_system import (
     BaseCase, RecurrenceFunction, RecurrenceResult, RecurrenceSystem, Scalar,
 )
+from .bounded_recurrence import compute_iterative_window
 
 
 @dataclass(frozen=True)
@@ -79,77 +79,14 @@ def _factorial(n: int) -> int:
     return value
 
 
-def _lru_warmed(
+def _iterative_warmed(
     system: RecurrenceSystem,
     targets: tuple[tuple[str, int], ...],
 ) -> RecurrenceResult:
-    """Прогревает bounded LRU по возрастанию аргумента, исключая глубокий стек."""
-    requested = set(targets)
-    if not requested:
-        raise ValueError("Нужно запросить хотя бы одно значение")
-    functions = system.functions
-    by_name = system.by_name
-    max_n = max(n for _, n in requested)
-    min_n = min(
-        [fn.start_n for fn in functions]
-        + [case.first for fn in functions for case in fn.bases],
-        default=0,
-    )
-    max_backstep = {
-        fn.name: max(
-            (offset for consumer in functions
-             for dep_name, offset in consumer.dependencies if dep_name == fn.name),
-            default=1,
-        )
-        for fn in functions
-    }
-    active_n: int | None = None
-    caches: dict[str, Callable[[int], Scalar]] = {}
-    requested_values: dict[tuple[str, int], Scalar] = {}
+    """Прогревает bounded deque-окна итеративно, без рекурсивных cache miss."""
+    values, retained = compute_iterative_window(system, targets)
+    return RecurrenceResult(values, "iterative_window", retained)
 
-    def resolve(name: str, n: int) -> Scalar:
-        if active_n is None or n >= active_n:
-            raise ValueError(
-                f"Немонотонная зависимость {name}({n}) при вычислении аргумента {active_n}"
-            )
-        return caches[name](n)
-
-    def make_evaluator(function: RecurrenceFunction) -> Callable[[int], Scalar]:
-        @lru_cache(maxsize=max_backstep[function.name] + 1)
-        def evaluate(n: int) -> Scalar:
-            nonlocal active_n
-            if n < function.start_n:
-                raise ValueError(f"{function.name}({n}) ниже start_n={function.start_n}")
-            base = system._base_value(function, n)
-            if base is not None:
-                return base
-            previous_n = active_n
-            active_n = n
-            try:
-                value = function.recurrence(n, resolve)
-            finally:
-                active_n = previous_n
-            if isinstance(value, bool) or not isinstance(value, (int, Fraction)):
-                raise TypeError(f"{function.name}({n}): ожидался int или Fraction")
-            return value
-        return evaluate
-
-    for function in functions:
-        caches[function.name] = make_evaluator(function)
-
-    for n in range(min_n, max_n + 1):
-        for function in functions:
-            if n < function.start_n:
-                continue
-            value = caches[function.name](n)
-            if (function.name, n) in requested:
-                requested_values[(function.name, n)] = value
-
-    for key in requested:
-        if key not in requested_values:
-            raise ValueError(f"Запрошенное значение {key[0]}({key[1]}) не вычислено")
-    retained = sum(cache.cache_info().currsize for cache in caches.values())
-    return RecurrenceResult(requested_values, "lru_warm", retained)
 
 
 def _specs() -> dict[str, _Spec]:
@@ -374,10 +311,10 @@ def run_golden_anchor(name: str) -> GoldenEvaluation:
         raise ValueError(f"Неизвестный golden-якорь: {name}")
     spec = specs[name]
     window = spec.system.compute(spec.targets, "window")
-    lru = _lru_warmed(spec.system, spec.targets)
+    iterative = _iterative_warmed(spec.system, spec.targets)
     answers = {
         "window": spec.query(window.values),
-        "lru_warm": spec.query(lru.values),
+        "iterative_window": spec.query(iterative.values),
         "analytic_reduction": spec.analytic_reduction(),
     }
     details = tuple(
@@ -402,7 +339,7 @@ def solve_golden_anchor(name: str) -> Solution:
         list(result.details),
         warnings=[] if status == "solved" else list(result.details),
         confidence=100 if status == "solved" else 0,
-        why_algorithm="Сверка rolling window, bounded LRU warm-up и независимого аналитического сокращения.",
+        why_algorithm="Сверка rolling window, независимого итеративного bounded deque-window и аналитического сокращения.",
         code_verified=None,
     )
 

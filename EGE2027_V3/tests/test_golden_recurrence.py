@@ -12,7 +12,7 @@ class GoldenRecurrenceTests(unittest.TestCase):
         result = run_golden_anchor(name)
         self.assertEqual(result.status, "pass", result.details)
         self.assertEqual(result.expected, expected)
-        for strategy in ("window", "lru_warm", "analytic_reduction"):
+        for strategy in ("window", "iterative_window", "analytic_reduction"):
             self.assertEqual(result.values[strategy], expected, result.details)
         for style_number, code in enumerate(result.code_styles, 1):
             ok, message = verify_code(code, expected)
