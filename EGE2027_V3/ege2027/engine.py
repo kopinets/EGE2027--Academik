@@ -11,6 +11,7 @@ from .model import Solution
 from .exam_map import resolve_exam, get_task_spec
 from .graph_input import solve_task1_from_input
 from .weighted_graph import solve_weighted_graph_from_text
+from .task1_classifier import classify_task1_subtype
 from .task3_pipeline import solve_task3_from_text
 from .solvers_714 import (parse_task7, parse_task11, parse_task14, solve_task7_audio,
                           solve_task7_image_saving, solve_task7_transfer, solve_task11_alphabet)
@@ -184,45 +185,7 @@ def _classify_subtype(
     subtype: str | None = None
 
     if task_number == 1:
-        weighted_markers = any(marker in value for marker in (
-            "матрица расстояний", "матриц расстояний", "таблица расстояний",
-            "таблиц расстояний", "запрошенные рёбра", "запрошенные ребра",
-            "искомые рёбра", "искомые ребра", "топология",
-        ))
-        image_only = any(marker in value for marker in (
-            "по рисунку", "на рисунке", "на изображении", "по изображению", "фотограф",
-        ))
-        if weighted_markers or image_only:
-            subtype = "weighted_graph_mapping"
-            confidence = 92 if weighted_markers else 55
-            features.extend(("graph_mapping", "weighted_distance_table", "structured_matrix"))
-            slots["input_mode"] = "structured_text"
-            if image_only and not weighted_markers:
-                missing.append(
-                    "Нужны текстовые рёбра, матрица расстояний и два запрошенных ребра; пример: "
-                    "Рёбра: A-B, B-C; Матрица расстояний: ; 1; 2; 3 / 1; -; 12; / "
-                    "Запрошенные рёбра: A-B; B-C"
-                )
-        else:
-            graph_sections = (
-            ("граф 1" in value and "граф 2" in value)
-            or ("схема a" in value and "схема b" in value)
-            or ("схема 1" in value and "схема 2" in value)
-        )
-        has_csv_columns = (
-            ("graph" in value or "граф" in value)
-            and ("from" in value or "source" in value or "откуда" in value)
-            and ("to" in value or "target" in value or "куда" in value)
-        )
-        has_edge_data = bool(re.search(r"(?m)^\s*[^\s,;|]+\s*(?:-|,|;|\t|\|)\s*[^\s,;|]+\s*$", value))
-        if graph_sections or has_csv_columns or has_edge_data:
-            subtype, confidence = "graph_edge_list_isomorphism", 78
-            features.extend(("graph_mapping", "edge_list_extraction"))
-            slots["input_mode"] = "csv" if has_csv_columns else "text"
-        elif "граф" in value or "схем" in value or "расстояни" in value:
-            subtype, confidence = "weighted_graph_mapping", 55
-            features.extend(("graph_mapping", "weighted_distance_table"))
-            missing.append("Текстовый список рёбер с весами и таблица расстояний; пример: A,B,12; B,C,7")
+        subtype, slots, features, confidence, missing = classify_task1_subtype(value)
     elif task_number == 2:
         if "таблиц" in value and any(token in value for token in ("истинност", "функци", "логичес")):
             subtype, confidence = "truth_table_column_order", 88
