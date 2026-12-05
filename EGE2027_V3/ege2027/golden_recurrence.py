@@ -258,7 +258,7 @@ print(F[4])"""
 
 
 def run_golden_anchor(name: str) -> GoldenEvaluation:
-    """Сверяет ограниченное окно, bounded LRU-прогрев и аналитическое сокращение."""
+    """Сверяет топологический прогрев и аналитические сокращения рекуррентных цепочек."""
     specs = _specs()
     if name not in specs:
         raise ValueError(f"Неизвестный golden-якорь: {name}")

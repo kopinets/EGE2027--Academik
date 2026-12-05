@@ -15,7 +15,7 @@ class GoldenRecurrenceTests(unittest.TestCase):
         self.assertTrue(result.values)
         for strategy, actual in result.values.items():
             self.assertEqual(actual, expected, f"{name}/{strategy}: {result.details}")
-        self.assertNotIn("lru_cache", "\\n".join(result.code_styles))
+        self.assertNotIn("lru_cache", "\n".join(result.code_styles))
         if name in ("T2", "T3"):
             self.assertEqual(set(result.values), {"chain_product", "analytic_reduction"})
         for style_number, code in enumerate(result.code_styles, 1):
