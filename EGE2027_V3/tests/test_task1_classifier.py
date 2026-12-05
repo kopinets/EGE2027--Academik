@@ -33,7 +33,7 @@ class Task1ClassifierTests(unittest.TestCase):
         self.assertTrue(result[4])
 
     def test_unrelated_text_is_not_claimed_as_task1(self):
-        self.assertIsNone(classify_task1_subtype("найдите значение выражения"))[0])
+        self.assertIsNone(classify_task1_subtype("найдите значение выражения")[0]))
 
 
 if __name__ == "__main__":
