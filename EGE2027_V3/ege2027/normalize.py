@@ -6,6 +6,11 @@ import re
 from typing import Final
 
 
+_MOJIBAKE_TRANSLATION: Final[tuple[tuple[str, str], ...]] = (
+    ("Г—", "×"), ("Ã—", "×"), ("в‰¤", "≤"), ("в‰Ґ", "≥"),
+    ("â‰¤", "≤"), ("â‰¥", "≥"), ("в€’", "−"), ("âˆ’", "−"),
+    ("â€“", "−"), ("вЂ“", "−"),
+)
 _OPERATOR_TRANSLATION: Final[dict[str, str]] = {
     "×": "*",
     "·": "*",
@@ -152,6 +157,9 @@ def normalize_text(text: str) -> NormalizedText:
     value = text.replace("\ufeff", "").replace("\u200b", "")
     value = value.replace("\u00a0", " ").replace("\u202f", " ").replace("\u2009", " ")
     value = value.replace("\r\n", "\n").replace("\r", "\n")
+    for marker, replacement in _MOJIBAKE_TRANSLATION:
+        value = value.replace(marker, replacement)
+    value = re.sub(r"(?<=\d)_(?=\d)", "-", value)
     for marker, replacement in _OPERATOR_TRANSLATION.items():
         value = value.replace(marker, replacement)
     value = re.sub(

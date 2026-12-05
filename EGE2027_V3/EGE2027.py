@@ -16,6 +16,7 @@ for stream in (sys.stdin, sys.stdout, sys.stderr):
             pass
 
 from ege2027.catalog import render_catalog
+from ege2027 import ui
 from ege2027.engine import (
     detect_task,
     classify_task_ir,
@@ -90,7 +91,36 @@ def _parse_task_number(raw: str) -> int | None:
     return task
 
 
-def _solve_interactively() -> None:
+def _rich_enabled(options: argparse.Namespace | None) -> bool:
+    if options is None:
+        return False
+    return ui.should_render_rich(
+        stream=sys.stdout, color_mode=options.color, plain=options.plain
+    )
+
+
+def _print_solution(result, options: argparse.Namespace | None, recognized_text: str | None = None) -> None:
+    if _rich_enabled(options):
+        print(ui.render_rich(
+            result, recognized_text=recognized_text, ascii_mode=options.ascii,
+            theme=options.theme, width=options.width, force_color=True, stream=sys.stdout
+        ))
+    else:
+        # Legacy renderer is deliberately kept byte-for-byte on the plain path.
+        print(render_solution(result))
+
+
+def _print_catalog(options: argparse.Namespace | None, exam: str = "2027") -> None:
+    if _rich_enabled(options):
+        print(ui.render_catalog_rich(
+            exam, ascii_mode=options.ascii, theme=options.theme,
+            width=options.width, force_color=True
+        ))
+    else:
+        print(render_catalog(exam))
+
+
+def _solve_interactively(options: argparse.Namespace | None = None) -> None:
     try:
         task = _parse_task_number(input("Номер задания 1–27 или AUTO: "))
     except ValueError as exc:
@@ -116,10 +146,10 @@ def _solve_interactively() -> None:
             sheet = input("Имя листа (Enter — выбрать автоматически, если лист один): ").strip() or None
 
     result = solve_text(text, task, data_file=data_file, sheet=sheet)
-    print(render_solution(result))
+    _print_solution(result, options, recognized_text=text)
 
 
-def interactive() -> int:
+def interactive(options: argparse.Namespace | None = None) -> int:
     demos = {
         "2": demo_task7,
         "3": demo_task7_image_saving,
@@ -131,27 +161,22 @@ def interactive() -> int:
     }
     while True:
         print(BANNER)
-        print("1. Ввести условие задачи вручную (номер или AUTO; файлы №9/10/22/24/26/27)")
-        print("2. Демонстрация №7: объём аудиозаписи")
-        print("3. Демонстрация №7: экономия трафика изображений")
-        print("4. Демонстрация №7: время передачи изображения")
-        print("5. Демонстрация №11: максимальная мощность алфавита")
-        print("6. Демонстрация №14: неизвестная цифра в системе счисления")
-        print("7. Демонстрация №14: подсчёт нулевых цифр")
-        print("8. Демонстрация №14: поиск максимального параметра x")
-        print("9. Выполнить все демонстрации №7, №11 и №14")
-        print("10. Каталог заданий 1–27 и статус поддержки")
-        print("11. Запустить автоматические тесты")
-        print("0. Выход")
+        if _rich_enabled(options):
+            print(ui.render_menu(
+                ascii_mode=options.ascii, theme=options.theme,
+                width=options.width, force_color=True
+            ))
+        else:
+            print(ui._legacy_menu())
         choice = input("\nВыберите пункт: ").strip().lower()
         if choice == "0":
             return 0
         if choice == "1":
-            _solve_interactively()
+            _solve_interactively(options)
             input("\nНажмите Enter для возврата в меню...")
             continue
         if choice == "10":
-            print(render_catalog())
+            _print_catalog(options)
             input("\nEnter — назад...")
             continue
         if choice == "11":
@@ -161,11 +186,11 @@ def interactive() -> int:
         if choice == "9":
             for fn in (demo_task7, demo_task7_image_saving, demo_task7_transfer,
                        demo_task11, demo_task14, demo_task14_zeros, demo_task14_search_x):
-                print(render_solution(fn()))
+                _print_solution(fn(), options)
             input("\nНажмите Enter для возврата в меню...")
             continue
         if choice in demos:
-            print(render_solution(demos[choice]()))
+            _print_solution(demos[choice](), options)
             input("\nНажмите Enter для возврата в меню...")
             continue
         print("Неизвестный пункт меню.")
@@ -178,6 +203,11 @@ def main() -> int:
     )
     parser.add_argument("--selftest", action="store_true", help="неинтерактивно запустить полный unittest-набор")
     parser.add_argument("--smoke", action="store_true", help="неинтерактивно проверить базовый CLI-сценарий")
+    parser.add_argument("--color", choices=("auto", "always", "never"), default="auto")
+    parser.add_argument("--plain", action="store_true", help="всегда использовать legacy/plain вывод")
+    parser.add_argument("--ascii", action="store_true", help="ASCII-рамки и confidence bar")
+    parser.add_argument("--theme", choices=("dark", "light", "mono"), default="dark")
+    parser.add_argument("--width", type=int, help="ширина терминала (минимум 40)")
     sub = parser.add_subparsers(dest="command")
 
     solve = sub.add_parser("solve", help="решить текстовое условие")
@@ -187,17 +217,30 @@ def main() -> int:
     solve.add_argument("--data", help="файл входных данных для табличных/файловых задач")
     solve.add_argument("--sheet", help="имя листа ODS/XLSX")
     solve.add_argument("--show-parse", action="store_true", help="показать диагностический разбор условия до решения")
+    solve.add_argument("--color", choices=("auto", "always", "never"), default=argparse.SUPPRESS)
+    solve.add_argument("--plain", action="store_true", default=argparse.SUPPRESS)
+    solve.add_argument("--ascii", action="store_true", default=argparse.SUPPRESS)
+    solve.add_argument("--theme", choices=("dark", "light", "mono"), default=argparse.SUPPRESS)
+    solve.add_argument("--width", type=int, default=argparse.SUPPRESS)
 
-    sub.add_parser("catalog", help="каталог заданий 1–27")
-    sub.add_parser("test", help="запустить автоматические тесты")
+    catalog_parser = sub.add_parser("catalog", help="каталог заданий 1–27")
+    test_parser = sub.add_parser("test", help="запустить автоматические тесты")
+    for command_parser in (catalog_parser, test_parser):
+        command_parser.add_argument("--color", choices=("auto", "always", "never"), default=argparse.SUPPRESS)
+        command_parser.add_argument("--plain", action="store_true", default=argparse.SUPPRESS)
+        command_parser.add_argument("--ascii", action="store_true", default=argparse.SUPPRESS)
+        command_parser.add_argument("--theme", choices=("dark", "light", "mono"), default=argparse.SUPPRESS)
+        command_parser.add_argument("--width", type=int, default=argparse.SUPPRESS)
 
     args = parser.parse_args()
+    if args.width is not None and args.width < 40:
+        parser.error("--width должен быть не меньше 40")
     if args.selftest:
         return run_tests()
     if args.smoke:
         return run_smoke()
     if args.command == "catalog":
-        print(render_catalog())
+        _print_catalog(args)
         return 0
     if args.command == "test":
         return run_tests()
@@ -214,9 +257,9 @@ def main() -> int:
             print("=== PARSE VIEW (канонический TaskIR) ===")
             print(json.dumps(parse_ir.to_dict(), ensure_ascii=False, indent=2))
         result = solve_text(text, task, data_file=args.data, sheet=args.sheet, exam=args.exam)
-        print(render_solution(result))
+        _print_solution(result, args, recognized_text=text)
         return 0 if result.status == "solved" else 2
-    return interactive()
+    return interactive(args)
 
 
 if __name__ == "__main__":

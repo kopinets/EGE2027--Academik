@@ -27,3 +27,11 @@
 - Release ZIP, SHA-256 and manifest have not been produced or verified.
 
 No release tag has been created. No merge to `main` has been performed.
+
+
+### Added — Order №20 UX layer
+- Added ege2027/ui.py: TTY-only rich cards, sectioned menu, catalog table, semantic ANSI palette, width wrapping, ASCII layout, compact menu, and regex Python highlighting.
+- Added CLI flags --color, --plain, --ascii, --theme, --width; redirected output and selftest/smoke retain the legacy plain renderer.
+- Added Win10 VT console-mode enablement with a plain fallback.
+- Added conservative mojibake normalization for comparison, multiplication and minus signs; numeric underscores are normalized only between digits.
+- Added UI regression tests; execution remains pending-T3.
