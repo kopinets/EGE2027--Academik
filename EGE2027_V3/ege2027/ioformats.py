@@ -13,6 +13,49 @@ from fractions import Fraction
 from pathlib import Path
 
 
+MAX_ARCHIVE_BYTES = 128 * 1024 * 1024
+MAX_ARCHIVE_MEMBERS = 4096
+MAX_ARCHIVE_MEMBER_BYTES = 64 * 1024 * 1024
+MAX_ARCHIVE_EXPANDED_BYTES = 256 * 1024 * 1024
+MAX_ARCHIVE_COMPRESSION_RATIO = 200
+
+
+def _open_limited_archive(path: str | Path) -> zipfile.ZipFile:
+    """Открывает ZIP только после проверки размера, состава и коэффициента распаковки."""
+    archive_path = Path(path)
+    if archive_path.stat().st_size > MAX_ARCHIVE_BYTES:
+        raise ValueError("ZIP превышает лимит сжатого размера")
+    archive = zipfile.ZipFile(archive_path)
+    try:
+        members = archive.infolist()
+        if len(members) > MAX_ARCHIVE_MEMBERS:
+            raise ValueError("ZIP содержит больше допустимого числа элементов")
+        names: set[str] = set()
+        expanded_total = 0
+        for member in members:
+            normalized = member.filename.replace("\\", "/")
+            parts = normalized.split("/")
+            if normalized.startswith("/") or any(part == ".." for part in parts):
+                raise ValueError(f"ZIP содержит небезопасный путь: {member.filename}")
+            if normalized in names:
+                raise ValueError(f"ZIP содержит повторяющийся путь: {member.filename}")
+            names.add(normalized)
+            if member.flag_bits & 0x1:
+                raise ValueError("Зашифрованные ZIP-элементы не поддерживаются")
+            if member.file_size > MAX_ARCHIVE_MEMBER_BYTES:
+                raise ValueError(f"ZIP-элемент превышает лимит размера: {member.filename}")
+            expanded_total += member.file_size
+            if expanded_total > MAX_ARCHIVE_EXPANDED_BYTES:
+                raise ValueError("Общий распакованный размер ZIP превышает лимит")
+            ratio = member.file_size / max(1, member.compress_size)
+            if ratio > MAX_ARCHIVE_COMPRESSION_RATIO:
+                raise ValueError(f"Подозрительный коэффициент сжатия ZIP: {member.filename}")
+        return archive
+    except Exception:
+        archive.close()
+        raise
+
+
 @dataclass
 class SpreadsheetRows(list[list[object]]):
     """Строки листа с сохранёнными адресами и метаданными структуры."""
@@ -118,7 +161,7 @@ def _xlsx_sheets(path: Path) -> dict[str, SpreadsheetRows]:
     """Читает sharedStrings, inlineStr, типы ячеек, формулы и слияния XLSX."""
     main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
     rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
-    with zipfile.ZipFile(path) as archive:
+    with _open_limited_archive(path) as archive:
         names = set(archive.namelist())
         if "xl/workbook.xml" not in names or "xl/_rels/workbook.xml.rels" not in names:
             raise ValueError("файл повреждён/структура XLSX не поддержана: отсутствует workbook или relationships")
@@ -250,7 +293,7 @@ def _ods_sheets(path: Path) -> dict[str, SpreadsheetRows]:
           "office": "urn:oasis:names:tc:opendocument:xmlns:office:1.0",
           "text": "urn:oasis:names:tc:opendocument:xmlns:text:1.0"}
     table_ns = "{" + ns["table"] + "}"
-    with zipfile.ZipFile(path) as archive:
+    with _open_limited_archive(path) as archive:
         if "content.xml" not in archive.namelist():
             raise ValueError("файл повреждён/структура ODS не поддержана: отсутствует content.xml")
         root = ET.fromstring(archive.read("content.xml"))
@@ -381,7 +424,7 @@ def read_odt_paragraphs(path: str | Path) -> list[str]:
                 pieces.append(extract(child))
             pieces.append(child.tail or "")
         return "".join(pieces)
-    with zipfile.ZipFile(Path(path)) as archive:
+    with _open_limited_archive(Path(path)) as archive:
         if "content.xml" not in archive.namelist():
             raise ValueError("В ODT-архиве отсутствует content.xml")
         root = ET.fromstring(archive.read("content.xml"))

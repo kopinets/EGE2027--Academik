@@ -40,6 +40,7 @@ class Solution:
     confidence: int = 0
     why_algorithm: str = ""
     code_verified: bool | None = None
+    provenance: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         """Приводит известные статусы к enum, сохраняя неизвестные для совместимости."""
