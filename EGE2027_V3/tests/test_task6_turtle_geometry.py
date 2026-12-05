@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import unittest
 
+from ege2027.core import verify_code
 from ege2027.turtle_geometry import (
     count_lattice_points_inside,
     execute_turtle,
@@ -32,9 +33,8 @@ class TurtleGeometryTests(unittest.TestCase):
                     ("F", 2), ("R", 90), ("F", 2), ("R", 90))
         result = solve_task6_turtle(commands)
         self.assertEqual(result.answer, 1)
-        namespace: dict[str, object] = {}
-        exec(result.code, namespace)
-        self.assertEqual(namespace["answer"], 1)
+        ok, detail = verify_code(result.code, "1")
+        self.assertTrue(ok, detail)
 
     def test_invalid_command_rejected(self) -> None:
         with self.assertRaises(ValueError):

@@ -1,8 +1,7 @@
 """Целевые тесты вычислительного ядра задачи №1."""
-import io
 import unittest
-from contextlib import redirect_stdout
 
+from ege2027.core import verify_code
 from ege2027.solvers_v4_tasks import (
     find_graph_isomorphism,
     solve_task1_graph_mapping,
@@ -28,10 +27,8 @@ class GraphMappingTests(unittest.TestCase):
         result = solve_task1_graph_mapping(graph, graph, ("A", "B"), ("X", "Y"))
         self.assertEqual(result.status, "solved")
         self.assertEqual(result.answer, "A→X; B→Y")
-        output = io.StringIO()
-        with redirect_stdout(output):
-            exec(result.code, {})
-        self.assertEqual(output.getvalue().strip(), "(0, 1)")
+        ok, detail = verify_code(result.code, "(0, 1)")
+        self.assertTrue(ok, detail)
 
     def test_invalid_asymmetric_matrix_is_rejected(self):
         with self.assertRaises(ValueError):

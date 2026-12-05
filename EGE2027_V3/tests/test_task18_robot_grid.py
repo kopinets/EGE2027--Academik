@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import unittest
 
+from ege2027.core import verify_code
 from ege2027.robot_grid import (
     RobotPathResult,
     robot_grid_dp,
@@ -34,9 +35,8 @@ class RobotGridTests(unittest.TestCase):
         weights = ((1, 2), (3, 4))
         result = solve_task18_robot_grid(weights)
         self.assertEqual(result.parameters["path_count"], 2)
-        namespace: dict[str, object] = {}
-        exec(result.code, namespace)
-        self.assertEqual(namespace["dp_min"][-1][-1], 7)
+        ok, detail = verify_code(result.code, "7 7")
+        self.assertTrue(ok, detail)
         with self.assertRaises(ValueError):
             robot_grid_dp(weights, blocked_edges={((0, 0), (1, 1))})
 

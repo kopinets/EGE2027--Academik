@@ -1,9 +1,8 @@
 """Тесты интерпретатора машины Тьюринга задачи №12."""
-import io
 import unittest
-from contextlib import redirect_stdout
 from dataclasses import replace
 
+from ege2027.core import verify_code
 from ege2027.solvers_v4_tasks import (
     run_turing_machine,
     solve_task12_turing,
@@ -20,10 +19,8 @@ class TuringMachineTests(unittest.TestCase):
         result = solve_task12_turing("111", transitions, "q0", ("halt",))
         self.assertEqual(result.status, "solved")
         self.assertEqual(result.answer, "1111")
-        output = io.StringIO()
-        with redirect_stdout(output):
-            exec(result.code, {})
-        self.assertEqual(output.getvalue().strip(), "1111")
+        ok, detail = verify_code(result.code, "1111")
+        self.assertTrue(ok, detail)
 
     def test_machine_can_extend_tape_to_the_left(self):
         transitions = {

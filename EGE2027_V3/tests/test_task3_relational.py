@@ -6,6 +6,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
+from ege2027.core import verify_code
 from ege2027.task3_relational import (
     JoinQuery, load_csv_relation, load_zip_csv_relation, load_xml_relation,
     relation_from_rows, solve_join_aggregate, verify_join_aggregate_bruteforce,
@@ -26,9 +27,8 @@ class Task3RelationalTests(unittest.TestCase):
         self.assertEqual(result.status, "solved")
         self.assertEqual(result.answer, "25")
         self.assertTrue(verify_join_aggregate_bruteforce(self.left, self.right, query, 25))
-        namespace: dict[str, object] = {}
-        exec(result.code, namespace)
-        self.assertEqual(namespace["answer"], 25)
+        ok, detail = verify_code(result.code, "25")
+        self.assertTrue(ok, detail)
 
     def test_grouped_max_and_duplicate_keys(self) -> None:
         query = JoinQuery("dept_id", "dept", "amount", "max", group_column="kind")

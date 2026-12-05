@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import unittest
 
+from ege2027.core import verify_code
 from ege2027.binary_transform import (
     BinaryRule,
     apply_binary_rules,
@@ -29,9 +30,8 @@ class BinaryTransformTests(unittest.TestCase):
         result = solve_task5_binary_transform(6, self.rules, 2)
         self.assertEqual(result.status, "solved")
         self.assertEqual(result.answer, 26)
-        namespace: dict[str, object] = {}
-        exec(result.code, namespace)
-        self.assertEqual(namespace["current"], 26)
+        ok, detail = verify_code(result.code, "26")
+        self.assertTrue(ok, detail)
 
     def test_invalid_rules_and_negative_input_rejected(self) -> None:
         with self.assertRaises(ValueError):
