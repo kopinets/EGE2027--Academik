@@ -5,11 +5,10 @@ import math
 import tempfile
 import zipfile
 import unittest
-import io
-from contextlib import redirect_stdout
 from pathlib import Path
 
 from ege2027.engine import detect_task, solve_text
+from ege2027.core import verify_code
 from ege2027.solvers_v3 import (
     parse_task8,
     solve_task9_five_numbers,
@@ -189,10 +188,8 @@ class Task16Tests(unittest.TestCase):
         self.assertEqual(result.answer, 20000)
         self.assertEqual(result.parameters["memory_window"], 2)
         self.assertIn("del F[old_n]", result.code)
-        output = io.StringIO()
-        with redirect_stdout(output):
-            exec(result.code, {})
-        self.assertEqual(output.getvalue().strip(), "20000")
+        ok, detail = verify_code(result.code, "20000")
+        self.assertTrue(ok, detail)
 
 
 class GameTests(unittest.TestCase):
