@@ -10,6 +10,7 @@ from .lexicon import find_groups, has_group
 from .model import Solution
 from .exam_map import resolve_exam, get_task_spec
 from .graph_input import solve_task1_from_input
+from .weighted_graph import solve_weighted_graph_from_text
 from .task3_pipeline import solve_task3_from_text
 from .solvers_714 import (parse_task7, parse_task11, parse_task14, solve_task7_audio,
                           solve_task7_image_saving, solve_task7_transfer, solve_task11_alphabet)
@@ -26,7 +27,8 @@ def _detect_task_legacy(text: str, exam: str = "2027") -> int | None:
         return 3
     if (("граф 1" in t and "граф 2" in t) or ("схема a" in t and "схема b" in t)
             or ("сопостав" in t and ("граф" in t or "схем" in t))
-            or ("матриц" in t and "смежност" in t and ("граф" in t or "вершин" in t))):
+            or ("матриц" in t and "смежност" in t and ("граф" in t or "вершин" in t))
+            or ("матрица расстояний" in t and ("топология" in t or "рёбра" in t or "ребра" in t))):
         return 1
     if ("поединок" in t and ("глава ii" in t or "главе ii" in t or "глава 2" in t)
             and any(marker in t for marker in ("слово и", "слова и", "букву и", "отдельного слова", "подсчитайте количество слов"))):
@@ -164,7 +166,27 @@ def _classify_subtype(
     subtype: str | None = None
 
     if task_number == 1:
-        graph_sections = (
+        weighted_markers = any(marker in value for marker in (
+            "матрица расстояний", "матриц расстояний", "таблица расстояний",
+            "таблиц расстояний", "запрошенные рёбра", "запрошенные ребра",
+            "искомые рёбра", "искомые ребра", "топология",
+        ))
+        image_only = any(marker in value for marker in (
+            "по рисунку", "на рисунке", "на изображении", "по изображению", "фотограф",
+        ))
+        if weighted_markers or image_only:
+            subtype = "weighted_graph_mapping"
+            confidence = 92 if weighted_markers else 55
+            features.extend(("graph_mapping", "weighted_distance_table", "structured_matrix"))
+            slots["input_mode"] = "structured_text"
+            if image_only and not weighted_markers:
+                missing.append(
+                    "Нужны текстовые рёбра, матрица расстояний и два запрошенных ребра; пример: "
+                    "Рёбра: A-B, B-C; Матрица расстояний: ; 1; 2; 3 / 1; -; 12; / "
+                    "Запрошенные рёбра: A-B; B-C"
+                )
+        else:
+            graph_sections = (
             ("граф 1" in value and "граф 2" in value)
             or ("схема a" in value and "схема b" in value)
             or ("схема 1" in value and "схема 2" in value)
@@ -449,6 +471,9 @@ def solve_text(
             warnings=[f"Вручную указан номер {task}, но текст больше похож на задание {detected} в карте {selected_exam}."],
             missing=["Подтвердите правильный номер задания"], confidence=95)
     if chosen == 1:
+        task1_ir = classify_task_ir(text, task_hint=1, exam=selected_exam)
+        if task1_ir.subtype == "weighted_graph_mapping":
+            return solve_weighted_graph_from_text(text, data_file)
         return solve_task1_from_input(text, data_file)
     if chosen == 3:
         return solve_task3_from_text(text, data_file)

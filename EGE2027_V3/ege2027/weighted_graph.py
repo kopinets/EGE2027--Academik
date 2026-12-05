@@ -76,7 +76,11 @@ def _extract_section(text: str, header: re.Pattern[str], end: re.Pattern[str] | 
     tail = text[start:]
     stop = end.search(tail) if end else None
     finish = start + stop.start() if stop else len(text)
-    return text[start:finish].strip(), start, finish
+    raw = text[start:finish]
+    leading = len(raw) - len(raw.lstrip())
+    value = raw.strip()
+    aligned_start = start + leading
+    return value, aligned_start, aligned_start + len(value)
 
 
 def _parse_edge_pairs(raw: str) -> tuple[tuple[str, str], ...]:
@@ -84,6 +88,7 @@ def _parse_edge_pairs(raw: str) -> tuple[tuple[str, str], ...]:
     if not matches:
         raise ValueError("Список рёбер пуст или не соответствует формату A-B")
     residue = _EDGE_RE.sub("", raw)
+    residue = re.sub(r"(?i)\b(?:и|and)\b", "", residue)
     if re.sub(r"[\s,;|()]+", "", residue):
         raise ValueError("В списке рёбер есть лишний текст; используйте пары A-B, B-C")
     result: list[tuple[str, str]] = []
@@ -181,19 +186,24 @@ def _parse_distance_matrix(raw: str) -> tuple[tuple[str, ...], tuple[tuple[Decim
 
 
 def _requested_edges(text: str, matrix_finish: int, request_section) -> tuple[tuple[str, str], tuple[str, str]]:
+    raw = request_section[0] if request_section is not None else text[matrix_finish:]
     if request_section is not None:
-        raw = request_section[0]
+        pairs = _parse_edge_pairs(raw)
     else:
-        raw = text[matrix_finish:]
-        if not raw.strip():
-            raw = text
-    pairs = _parse_edge_pairs(raw)
-    if len(pairs) != 2:
-        natural = re.findall(
-            rf"(?i)\bмежду\s+({_LABEL})\s+(?:и|с)\s+({_LABEL})",
-            text[matrix_finish:],
-        )
-        pairs = tuple((left, right) for left, right in natural)
+        try:
+            pairs = _parse_edge_pairs(raw)
+        except ValueError:
+            pairs = ()
+        if len(pairs) != 2:
+            natural = re.findall(
+                rf"(?i)\bмежду\s+({_LABEL})\s+(?:и|с)\s+({_LABEL})",
+                raw,
+            )
+            pairs = tuple((left, right) for left, right in natural)
+        if len(pairs) != 2:
+            matches = list(_EDGE_RE.finditer(raw))
+            if len(matches) == 2 and re.search(r"(?i)(найдите|определите|вычислите|сумм|расстояни)", raw):
+                pairs = tuple((match.group(1), match.group(2)) for match in matches)
     if len(pairs) != 2:
         raise ValueError("Нужно явно указать ровно два ребра, например: A-B; C-D")
     return pairs[0], pairs[1]

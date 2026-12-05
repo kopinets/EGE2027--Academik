@@ -1,6 +1,7 @@
 """Task 1 weighted graph tests; execute in T3 under Python 3.12."""
 import unittest
 
+from ege2027.engine import classify_task_ir, solve_text
 from ege2027.weighted_graph import (
     solve_weighted_graph_from_text,
     verify_weighted_mapping,
@@ -101,6 +102,14 @@ C; ; 1.75; -
             source, topology, labels, distances, (("A", "B"), ("A", "B")),
             (0, 0), 10
         ))
+
+    def test_engine_routes_weighted_task1_and_retains_task_ir(self):
+        ir = classify_task_ir(BASE, task_hint=1)
+        self.assertEqual(ir.subtype, "weighted_graph_mapping")
+        result = solve_text(BASE, task=1)
+        self.assertEqual(str(result.status), "solved")
+        self.assertEqual(result.answer, "17")
+        self.assertTrue(result.code_verified)
 
 
 if __name__ == "__main__":
