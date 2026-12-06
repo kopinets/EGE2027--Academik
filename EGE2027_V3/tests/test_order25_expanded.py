@@ -111,6 +111,7 @@ class ExpandedBinaryTests(unittest.TestCase):
     def test_first_matching_rule_has_priority(self):
         rules = (BinaryRule(2, 0, "1"), BinaryRule(2, 0, "0"))
         self.assertEqual(apply_binary_rules(2, rules), 5)
+        self.assertTrue(verify_binary_transform(2, rules, 1, 5))
 
     def test_zero_rounds_preserve_source_and_preimage_is_empty(self):
         rules = (BinaryRule(2, 0, "1"), BinaryRule(2, 1, "0"))
@@ -128,6 +129,23 @@ class ExpandedTurtleTests(unittest.TestCase):
         result = execute_turtle((("B", 4),))
         self.assertEqual(result.position, (-4, 0))
         self.assertEqual(result.steps, 4)
+
+    def test_point_in_polygon_excludes_boundary(self):
+        polygon = (
+            (Fraction(0), Fraction(0)),
+            (Fraction(4), Fraction(0)),
+            (Fraction(4), Fraction(3)),
+            (Fraction(0), Fraction(3)),
+        )
+        self.assertTrue(point_in_polygon((Fraction(2), Fraction(1)), polygon))
+        self.assertFalse(point_in_polygon((Fraction(0), Fraction(1)), polygon))
+
+    def test_independent_turtle_counter_verifies_rectangle(self):
+        commands = (
+            ("F", 4), ("R", 90), ("F", 3), ("R", 90),
+            ("F", 4), ("R", 90), ("F", 3), ("R", 90),
+        )
+        self.assertTrue(verify_turtle_count(commands, 6))
 
     def test_non_right_angle_turn_is_rejected(self):
         with self.assertRaises(ValueError):
@@ -184,7 +202,7 @@ class ExpandedRecurrenceTests(unittest.TestCase):
         self.assertEqual(result.values[("Q", 4)], Fraction(5, 7))
 
     def test_unknown_dependency_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, "неизвестную функцию"):
+        with self.assertRaisesRegex(ValueError, "неизвестная функция"):
             RecurrenceSystem((
                 RecurrenceFunction("F", (), lambda n, get: 1, (("MISSING", 1),)),
             ))
