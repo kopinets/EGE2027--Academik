@@ -15,13 +15,6 @@ from typing import Any, Sequence
 from .catalog import LABELS, catalog_for_exam
 
 _ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
-_TOKEN_RE = re.compile(
-    r"(?P<comment>#.*$)|(?P<string>'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")|"
-    r"(?P<number>\b\d+(?:\.\d+)?\b)|"
-    r"(?P<keyword>\b(?:def|return|if|else|elif|for|while|in|import|from|as|class|"
-    r"try|except|raise|with|lambda|and|or|not|True|False|None|break|continue)\b)",
-    re.MULTILINE,
-)
 _STATUS_LABELS = {
     "solved": "SOLVED", "ok": "OK", "supported": "SUPPORTED",
     "needs_input": "NEEDS INPUT", "partial": "PARTIAL",
@@ -357,14 +350,20 @@ def _answer_spotlight(
         raw_lines.append(vertical + display.center(border_width - 2) + vertical)
     if color:
         emphasis = "[1;32;7m"
-        raw_lines = [
-            (vertical + " " * ((border_width - 2 - len(line[1:-1])) // 2)
-             + emphasis + line[1:-1].strip() + "[0m"
-             + " " * ((border_width - 2 - len(line[1:-1])) - (border_width - 2 - len(line[1:-1])) // 2)
-             + vertical)
-            if ">>>" in line else line
-            for line in raw_lines
-        ]
+        highlighted: list[str] = []
+        for line in raw_lines:
+            if ">>>" not in line:
+                highlighted.append(line)
+                continue
+            text = line[1:-1].strip()
+            padding = max(0, border_width - 2 - len(text))
+            left_padding = padding // 2
+            right_padding = padding - left_padding
+            highlighted.append(
+                vertical + " " * left_padding + emphasis + text + "[0m"
+                + " " * right_padding + vertical
+            )
+        raw_lines = highlighted
     return [top, *raw_lines, bottom]
 
 
@@ -554,7 +553,9 @@ def render_menu(
             right, right_role = right_items[index] if index < len(right_items) else ("", None)
             left_text = _menu_line(_fit_line(left, column_width), left_role, color, theme)
             right_text = _menu_line(_fit_line(right, column_width), right_role, color, theme)
-            lines.append(left_text.ljust(column_width) + " │ " + right_text.ljust(column_width))
+            left_text += " " * max(0, column_width - _visible_len(left_text))
+            right_text += " " * max(0, column_width - _visible_len(right_text))
+            lines.append(left_text + " │ " + right_text)
     else:
         compact = width < 76
         lines = [_fit_line(heading, content_width)]
