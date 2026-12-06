@@ -76,7 +76,7 @@ The tests are committed but were not executed in this environment. Their existen
 | G9 --plain no ANSI | Source path preserved; runtime snapshot pending | No current engine-backed plain snapshot run |
 | G10 all ten UI ideas | Implemented in source; runtime verification pending | See Stage 2 |
 
-GitHub Actions run 47706769648 for the latest verified runner commit concluded failure. Its 11 jobs returned no step records and no downloadable artifacts; this is not a test result. The CI workflow file itself contains compile, lint, test, inventory and smoke steps, but GitHub did not provide evidence that those steps ran.
+The GitHub Actions attempts associated with the latest code commits concluded failure. The 11 jobs returned no step records and no downloadable artifacts; this is not a test result. The CI workflow file itself contains compile, lint, test, inventory and smoke steps, but GitHub did not provide evidence that those steps ran.
 
 ### Process constraint disclosure
 
@@ -90,6 +90,7 @@ The order required compile() before every Python commit. That gate was not satis
 - df08fe8 opt-in runner progress events.
 - 53a746d rich-TTY live progress and sparkline integration.
 - 2c32873 UI regression tests.
+- 6bd00b6 spotlight/layout assertion alignment.
 - 7bd7e94 runner initial progress event.
 - 58da9aa runner callback regression test.
 - be4b447 selftest header/footer.
