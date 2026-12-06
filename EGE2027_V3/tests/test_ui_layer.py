@@ -1,5 +1,6 @@
 """UI layer regression tests; execution remains pending-T3."""
 import io
+import os
 import re
 import unittest
 from unittest.mock import patch
@@ -9,7 +10,7 @@ from ege2027.model import Solution
 from ege2027.normalize import normalize_text
 from ege2027.ui import (
     highlight_code, menu_width_changed, render_catalog_rich, render_menu,
-    render_plain, render_rich, should_render_rich, wrap_text,
+    render_plain, render_rich, should_render_rich, wrap_text, _STATUS_ROLE,
 )
 
 
@@ -145,6 +146,43 @@ class ResponsiveLayoutTests(unittest.TestCase):
             self.assertNotIn("├", screen)
             self.assertNotIn("┌", screen)
             self.assertIn("+", screen)
+
+    def test_elapsed_runtime_confidence_and_semantic_color_roles(self):
+        result = Solution(16, "recurrence", "iterate", "solved", 37861, confidence=96)
+        rendered = render_rich(
+            result, width=64, force_color=True,
+            elapsed_seconds=0.123, interactive=True,
+        )
+        self.assertIn("Время выполнения:", rendered)
+        self.assertIn("0.123 с", rendered)
+        self.assertIn("Enter — вернуться в меню", rendered)
+        self.assertIn("[█████████░] 96%", rendered)
+        self.assertEqual(_STATUS_ROLE["solved"], "success")
+        self.assertEqual(_STATUS_ROLE["ok"], "success")
+        self.assertEqual(_STATUS_ROLE["needs_input"], "warning")
+        self.assertEqual(_STATUS_ROLE["partial"], "warning")
+        self.assertEqual(_STATUS_ROLE["error"], "error")
+        self.assertEqual(_STATUS_ROLE["unsupported"], "error")
+        self.assertEqual(_STATUS_ROLE["not_ready"], "error")
+        self.assertEqual(_STATUS_ROLE["file_partial"], "warning")
+
+    def test_no_color_and_mono_suppress_ansi_even_when_forced(self):
+        result = Solution(1, "graph", "map", "solved", 3, confidence=100)
+        with patch.dict(os.environ, {"NO_COLOR": ""}, clear=False):
+            no_color = render_rich(result, width=64, force_color=True)
+            no_color_menu = render_menu(width=64, force_color=True)
+            no_color_catalog = render_catalog_rich(width=64, force_color=True)
+        mono = render_rich(result, width=64, force_color=True, theme="mono")
+        self.assertNotIn("\x1b[", no_color)
+        self.assertNotIn("\x1b[", no_color_menu)
+        self.assertNotIn("\x1b[", no_color_catalog)
+        self.assertNotIn("\x1b[", mono)
+
+    def test_catalog_footer_distinguishes_interactive_and_cli(self):
+        interactive_catalog = render_catalog_rich(width=80, interactive=True)
+        cli_catalog = render_catalog_rich(width=80, interactive=False)
+        self.assertIn("Enter — назад", interactive_catalog)
+        self.assertIn("справка: EGE2027.py --help", cli_catalog)
 
     def test_width_change_between_menu_renders_is_detected(self):
         with patch("ege2027.ui.current_width", side_effect=(80, 140)):
