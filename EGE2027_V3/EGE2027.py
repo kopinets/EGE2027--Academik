@@ -168,12 +168,23 @@ def interactive(options: argparse.Namespace | None = None) -> int:
         "7": demo_task14_zeros,
         "8": demo_task14_search_x,
     }
+    # Width state is intentionally local to this interactive session.
+    # No module-level terminal-size cache is kept in the UI layer.
+    last_menu_width: int | None = None
     while True:
+        rich = _rich_enabled(options)
+        menu_width: int | None = None
+        if rich:
+            menu_width = ui.terminal_width(options.width)
+            if ui.menu_width_changed(last_menu_width, menu_width):
+                print("\x1b[2J\x1b[H", end="", flush=True)
+            last_menu_width = menu_width
+
         print(BANNER)
-        if _rich_enabled(options):
+        if rich:
             print(ui.render_menu(
                 ascii_mode=options.ascii, theme=options.theme,
-                width=options.width, force_color=True
+                width=menu_width, force_color=True
             ))
         else:
             print(ui._legacy_menu())
