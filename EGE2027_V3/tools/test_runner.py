@@ -31,7 +31,8 @@ def _notify_progress(callback, event):
 
 
 def run_one(test_id, root, timeout, progress_callback=None):
-    _notify_progress(progress_callback, {"event": "start", "name": test_id})
+    if progress_callback is not None:
+        _notify_progress(progress_callback, {"event": "start", "name": test_id})
     start = time.monotonic()
     try:
         p = subprocess.run(
@@ -79,15 +80,19 @@ def run_all(root=None, timeout=25.0, workers=4, progress_callback=None):
         return 2
     started = time.monotonic()
     results = [None] * len(ids)
-    progress_started = time.monotonic()
-    progress_counts = {key: 0 for key in ("FAIL", "ERROR", "TIMEOUT")}
+    progress_started = time.monotonic() if progress_callback is not None else started
+    progress_counts = (
+        {key: 0 for key in ("FAIL", "ERROR", "TIMEOUT")}
+        if progress_callback is not None else None
+    )
     completed = 0
-    _notify_progress(progress_callback, {
-        "event": "init",
-        "completed": 0,
-        "total": len(ids),
-        "counts": progress_counts.copy(),
-    })
+    if progress_callback is not None:
+        _notify_progress(progress_callback, {
+            "event": "init",
+            "completed": 0,
+            "total": len(ids),
+            "counts": progress_counts.copy(),
+        })
     with ThreadPoolExecutor(max_workers=workers) as pool:
         jobs = {
             pool.submit(run_one, name, root, timeout, progress_callback): i
@@ -97,10 +102,10 @@ def run_all(root=None, timeout=25.0, workers=4, progress_callback=None):
             result_index = jobs[job]
             results[result_index] = job.result()
             status, elapsed, _ = results[result_index]
-            if status in progress_counts:
-                progress_counts[status] += 1
-            completed += 1
             if progress_callback is not None:
+                if status in progress_counts:
+                    progress_counts[status] += 1
+                completed += 1
                 duration_records = [
                     (ids[index], result[1])
                     for index, result in enumerate(results)
