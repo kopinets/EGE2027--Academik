@@ -176,10 +176,11 @@ def _print_solution(
     elapsed_seconds: float | None = None, interactive: bool = False,
 ) -> None:
     if _rich_enabled(options):
-        print(ui.render_rich(
-            result, recognized_text=recognized_text, ascii_mode=options.ascii,
-            theme=options.theme, width=options.width, force_color=True, stream=sys.stdout,
-            elapsed_seconds=elapsed_seconds, interactive=interactive,
+        print(ui.render_solution_card(
+            result, plain=False, recognized_text=recognized_text,
+            ascii_mode=options.ascii, theme=options.theme, width=options.width,
+            force_color=True, stream=sys.stdout, elapsed_seconds=elapsed_seconds,
+            interactive=interactive,
         ))
     else:
         # Legacy renderer is deliberately kept byte-for-byte on the plain path.
@@ -191,8 +192,8 @@ def _print_catalog(
     interactive: bool = False,
 ) -> None:
     if _rich_enabled(options):
-        print(ui.render_catalog_rich(
-            exam, ascii_mode=options.ascii, theme=options.theme,
+        print(ui.render_catalog(
+            exam, plain=False, ascii_mode=options.ascii, theme=options.theme,
             width=options.width, force_color=True, interactive=interactive,
         ))
     else:
