@@ -99,5 +99,40 @@ class GuardedRunnerTests(unittest.TestCase):
         self.assertEqual(exit_code, 0, report)
         self.assertIn("test_project_import.Demo.test_project_import ... pass", report)
 
+    def test_run_all_progress_callback_reports_real_events_and_durations(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        tests = root / "tests"
+        tests.mkdir()
+        (tests / "__init__.py").write_text("", encoding="utf-8")
+        (tests / "test_progress.py").write_text(
+            "import unittest\n"
+            "class Demo(unittest.TestCase):\n"
+            " def test_fast(self): self.assertEqual(2 + 2, 4)\n"
+            " def test_second(self): self.assertTrue(True)\n",
+            encoding="utf-8",
+        )
+        events = []
+        output = StringIO()
+        with redirect_stdout(output):
+            exit_code = run_all(
+                root=root, timeout=5, workers=1,
+                progress_callback=events.append,
+            )
+        report = output.getvalue()
+        self.assertEqual(exit_code, 0, report)
+        self.assertEqual(events[0]["event"], "init")
+        starts = [event for event in events if event["event"] == "start"]
+        completed = [event for event in events if event["event"] == "complete"]
+        summary = events[-1]
+        self.assertEqual(len(starts), 2)
+        self.assertEqual(len(completed), 2)
+        self.assertEqual(summary["event"], "summary")
+        self.assertEqual(summary["completed"], 2)
+        self.assertEqual(summary["total"], 2)
+        self.assertEqual(len(summary["durations"]), 2)
+        self.assertTrue(all(duration >= 0 for _, duration in summary["durations"]))
+
 if __name__ == "__main__":
     unittest.main()
