@@ -97,12 +97,12 @@ class ResponsiveLayoutTests(unittest.TestCase):
             for screen in screens:
                 lines = _visible_lines(screen)
                 self.assertTrue(lines)
-                self.assertEqual(len(set(map(len, lines))), 1)
-                self.assertEqual(len(lines[0]), expected_width)
-                self.assertTrue(all(len(line) <= expected_width for line in lines))
-                self.assertTrue(all(line.startswith("│") and line.endswith("│") for line in lines[1:-1]))
-                self.assertTrue(lines[0].startswith("┌") and lines[0].endswith("┐"))
-                self.assertTrue(lines[-1].startswith("└") and lines[-1].endswith("┘"))
+                self.assertLessEqual(len(lines[0]), expected_width)
+                frame_lines = lines[1:]
+                self.assertTrue(all(len(line) == expected_width for line in frame_lines))
+                self.assertTrue(all(line.startswith("│") and line.endswith("│") for line in frame_lines[1:-1]))
+                self.assertTrue(frame_lines[0].startswith("┌") and frame_lines[0].endswith("┐"))
+                self.assertTrue(frame_lines[-1].startswith("└") and frame_lines[-1].endswith("┘"))
 
     def test_terminal_width_is_clamped_to_64_140(self):
         from ege2027.ui import terminal_width
@@ -110,6 +110,41 @@ class ResponsiveLayoutTests(unittest.TestCase):
         self.assertEqual(terminal_width(64), 64)
         self.assertEqual(terminal_width(140), 140)
         self.assertEqual(terminal_width(200), 140)
+
+    def test_status_bar_and_panel_table_structure(self):
+        result = Solution(
+            16, "рекуррентные функции", "iterate", "solved", 37861,
+            steps=["Первый шаг", "Второй шаг"], confidence=96,
+        )
+        menu = _visible_lines(render_menu(width=80))
+        card = _visible_lines(render_rich(result, width=80))
+        catalog = _visible_lines(render_catalog_rich("approved2027", width=80))
+
+        for status_line in (menu[0], card[0], catalog[0]):
+            self.assertIn("EGE2027 V4", status_line)
+            self.assertIn("4.0.0-dev", status_line)
+            self.assertIn("карта: ЕГЭ-2027", status_line)
+            self.assertIn("offline", status_line)
+            self.assertIn("Python ", status_line)
+        self.assertIn("├─ Ответ", "\n".join(card))
+        self.assertIn("├─ Ход решения", "\n".join(card))
+        header_index = next(i for i, line in enumerate(catalog) if "Семейство" in line)
+        self.assertIn("Статус", catalog[header_index])
+        self.assertIn("Тесты", catalog[header_index])
+        self.assertEqual(catalog[header_index + 2][2:4], " 1")
+
+    def test_ascii_status_bar_and_dividers_use_ascii_separators(self):
+        result = Solution(1, "graph", "map", "solved", 3, confidence=100)
+        screens = (
+            render_menu(width=64, ascii_mode=True),
+            render_rich(result, width=64, ascii_mode=True),
+            render_catalog_rich(width=64, ascii_mode=True),
+        )
+        for screen in screens:
+            self.assertNotIn("·", screen.splitlines()[0])
+            self.assertNotIn("├", screen)
+            self.assertNotIn("┌", screen)
+            self.assertIn("+", screen)
 
     def test_width_change_between_menu_renders_is_detected(self):
         with patch("ege2027.ui.current_width", side_effect=(80, 140)):
