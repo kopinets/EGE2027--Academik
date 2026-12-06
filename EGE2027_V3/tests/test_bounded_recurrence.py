@@ -22,11 +22,13 @@ class BoundedWindowTests(unittest.TestCase):
         bases = tuple(NS(first=n, last=n, value=n + 2) for n in range(21))
         g = NS(name="G", bases=bases, start_n=0, dependencies=(("G", 3),),
                recurrence=lambda n, get: get("G", n - 3) + 1)
+        f_calls = []
         f = NS(name="F", bases=(), start_n=3, dependencies=(("G", 3),),
-               recurrence=lambda n, get: 3 * get("G", n - 3) + 7)
+               recurrence=lambda n, get: (f_calls.append(n) or 3 * get("G", n - 3) + 7))
         values, kept = compute_iterative_window(System(g, f), (("F", 37811), ("G", 37808)))
         self.assertEqual(values[("F", 37811)], 37861)
         self.assertEqual(values[("G", 37808)], 12618)
+        self.assertEqual(f_calls, [37811])
         self.assertLess(kept, 20)
 
     def test_fraction_base_value_is_preserved(self):

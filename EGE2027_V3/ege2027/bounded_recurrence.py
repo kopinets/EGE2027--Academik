@@ -11,9 +11,28 @@ def compute_iterative_window(system, targets):
     if any(name not in system.by_name or n < 0 for name, n in requested):
         raise ValueError("Invalid target")
     funcs = topological_order(system.functions)
-    hi = max(n for _, n in requested)
-    lo = min([f.start_n for f in funcs] +
-             [b.first for f in funcs for b in f.bases])
+
+    # Build the transitive dependency closure backwards from requested values.
+    # A consumer that is requested only at a single large n does not need every
+    # intermediate value of that consumer when it has no self-dependency.
+    needed = set(requested)
+    pending = list(requested)
+    while pending:
+        name, n = pending.pop()
+        function = system.by_name[name]
+        if n < function.start_n or system._base_value(function, n) is not None:
+            continue
+        for dependency, offset in function.dependencies:
+            key = (dependency, n - offset)
+            if key not in needed:
+                needed.add(key)
+                pending.append(key)
+
+    needed_by_function = {function.name: set() for function in funcs}
+    for name, n in needed:
+        needed_by_function[name].add(n)
+    hi = max(n for _, n in needed)
+    lo = min(n for _, n in needed)
     back = {
         f.name: max((d for c in funcs for name, d in c.dependencies
                      if name == f.name), default=1)
@@ -32,7 +51,7 @@ def compute_iterative_window(system, targets):
 
     for n in range(lo, hi + 1):
         for f in funcs:
-            if n < f.start_n:
+            if n not in needed_by_function[f.name] or n < f.start_n:
                 continue
             value = system._base_value(f, n)
             if value is None:

@@ -268,6 +268,16 @@ def run_golden_anchor(name: str) -> GoldenEvaluation:
             "chain_product": spec.chain_product_reduction(),
             "analytic_reduction": spec.analytic_reduction(),
         }
+    elif name == "T1":
+        # T1's F is requested only at the target and is not a dependency of any
+        # other function. The full window evaluator would needlessly materialize
+        # F(n) for every n; the bounded evaluator computes the required G-chain
+        # bottom-up and evaluates F once at the target.
+        iterative = _iterative_warmed(spec.system, spec.targets)
+        answers = {
+            "iterative_window": spec.query(iterative.values),
+            "analytic_reduction": spec.analytic_reduction(),
+        }
     else:
         window = spec.system.compute(spec.targets, "window")
         iterative = _iterative_warmed(spec.system, spec.targets)
