@@ -688,22 +688,15 @@ class Sparkline:
         return output
 
 
-class TerminalWidth:
-    """Facade kept separate from renderers for focused width testing."""
-
-    @staticmethod
-    def read(stream: Any = None) -> int:
-        return current_width(stream)
-
-
 def render_header(
     version: str = "4.0.0-dev", exam_map: str = "2027",
     python_version: str | None = None, *, plain: bool = False,
     ascii_mode: bool = False, theme: str = "dark",
 ) -> str:
     exam = _exam_label(exam_map)
+    py_version = python_version or f"{sys.version_info.major}.{sys.version_info.minor}"
     if plain:
-        return f"EGE2027 V4 | {version} | карта: {exam} | offline | Python {python_version or sys.version_info.major.__str__() + '.' + sys.version_info.minor.__str__()}"
+        return f"EGE2027 V4 | {version} | карта: {exam} | offline | Python {py_version}"
     return _status_bar(exam, _color_enabled(True, theme), theme, ascii_mode, version, python_version)
 
 
