@@ -15,7 +15,7 @@ class GuardedRunnerDiscoveryErrorTests(unittest.TestCase):
             tests.mkdir()
             (tests / "__init__.py").write_text("", encoding="utf-8")
             (tests / "test_broken_import.py").write_text(
-                "import definitely_missing_ege2027_test_dependency\\n",
+                "import definitely_missing_ege2027_test_dependency\n",
                 encoding="utf-8",
             )
             output = StringIO()
