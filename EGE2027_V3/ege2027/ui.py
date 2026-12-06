@@ -497,6 +497,20 @@ def _legacy_menu() -> str:
     ])
 
 
+def _menu_line(
+    item: str, role: str | None, color: bool, theme: str,
+) -> str:
+    match = re.match(r"^(\s*\[[^]]+\])(\s*)(.*)$", item)
+    if not match:
+        return _paint(item, role or "dim", color, theme)
+    command, spacing, description = match.groups()
+    return (
+        _paint(command, "header", color, theme)
+        + spacing
+        + _paint(description, role or "dim", color, theme)
+    )
+
+
 def render_menu(
     *, ascii_mode: bool = False, theme: str = "dark",
     width: int | None = None, force_color: bool = False,
@@ -538,8 +552,8 @@ def render_menu(
         for index in range(max(len(left_items), len(right_items))):
             left, left_role = left_items[index] if index < len(left_items) else ("", None)
             right, right_role = right_items[index] if index < len(right_items) else ("", None)
-            left_text = _paint(_fit_line(left, column_width), left_role or "dim", color, theme)
-            right_text = _paint(_fit_line(right, column_width), right_role or "dim", color, theme)
+            left_text = _menu_line(_fit_line(left, column_width), left_role, color, theme)
+            right_text = _menu_line(_fit_line(right, column_width), right_role, color, theme)
             lines.append(left_text.ljust(column_width) + " │ " + right_text.ljust(column_width))
     else:
         compact = width < 76
@@ -562,9 +576,12 @@ def render_menu(
             ("SOLVED / OK — готов ответ", "success"),
             ("NEEDS INPUT / PARTIAL — требуются данные", "warning"),
             ("ERROR / UNSUPPORTED — ошибка или нет решения", "error"),
-            ("Пример: solve --task 13 --text \\"IP и маска...\\"", None),
+            ("Пример: solve --task 13 --text \"IP и маска...\"", None),
         ):
-            _append_wrapped(lines, item, content_width, role=role, color=color, theme=theme)
+            if item.lstrip().startswith("["):
+                lines.append(_menu_line(item, role, color, theme))
+            else:
+                _append_wrapped(lines, item, content_width, role=role, color=color, theme=theme)
 
     footer = render_footer(
         "Enter — обновить экран · номер — выбрать · 0 — выход",
