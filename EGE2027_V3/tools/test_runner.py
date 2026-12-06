@@ -115,6 +115,10 @@ def run_all(root=None, timeout=25.0, workers=4, progress_callback=None):
                     "elapsed": time.monotonic() - progress_started,
                     "durations": duration_records,
                 })
+    if progress_callback is not None:
+        # Remove the live line before the runner prints its detailed per-test log.
+        print("\r\x1b[2K", end="", flush=True)
+        print()
     counts = {key: 0 for key in ("FAIL", "ERROR", "TIMEOUT")}
     for name, result in zip(ids, results):
         status, elapsed, output = result
