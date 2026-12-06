@@ -20,7 +20,18 @@ sys.exit(2 if r.errors else 1 if r.failures else 0)
 """
 
 
-def run_one(test_id, root, timeout):
+def _notify_progress(callback, event):
+    if callback is None:
+        return
+    try:
+        callback(event)
+    except Exception:
+        # UI callbacks must never change the test result or runner exit code.
+        return
+
+
+def run_one(test_id, root, timeout, progress_callback=None):
+    _notify_progress(progress_callback, {"event": "start", "name": test_id})
     start = time.monotonic()
     try:
         p = subprocess.run(
@@ -44,7 +55,7 @@ def _ids(suite):
             yield item.id()
 
 
-def run_all(root=None, timeout=25.0, workers=4):
+def run_all(root=None, timeout=25.0, workers=4, progress_callback=None):
     root = Path(root or Path(__file__).resolve().parents[1]).resolve()
     loader = unittest.TestLoader()
     original_sys_path = list(sys.path)
@@ -68,11 +79,36 @@ def run_all(root=None, timeout=25.0, workers=4):
         return 2
     started = time.monotonic()
     results = [None] * len(ids)
+    progress_started = time.monotonic()
+    progress_counts = {key: 0 for key in ("FAIL", "ERROR", "TIMEOUT")}
+    completed = 0
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        jobs = {pool.submit(run_one, name, root, timeout): i
-                for i, name in enumerate(ids)}
+        jobs = {
+            pool.submit(run_one, name, root, timeout, progress_callback): i
+            for i, name in enumerate(ids)
+        }
         for job in as_completed(jobs):
-            results[jobs[job]] = job.result()
+            result_index = jobs[job]
+            results[result_index] = job.result()
+            status, elapsed, _ = results[result_index]
+            if status in progress_counts:
+                progress_counts[status] += 1
+            completed += 1
+            if progress_callback is not None:
+                duration_records = [
+                    (ids[index], result[1])
+                    for index, result in enumerate(results)
+                    if result is not None
+                ]
+                _notify_progress(progress_callback, {
+                    "event": "complete",
+                    "name": ids[result_index],
+                    "completed": completed,
+                    "total": len(ids),
+                    "counts": progress_counts.copy(),
+                    "elapsed": time.monotonic() - progress_started,
+                    "durations": duration_records,
+                })
     counts = {key: 0 for key in ("FAIL", "ERROR", "TIMEOUT")}
     for name, result in zip(ids, results):
         status, elapsed, output = result
@@ -81,6 +117,18 @@ def run_all(root=None, timeout=25.0, workers=4):
             counts[status] += 1
             print(output[-4000:])
     wall = time.monotonic() - started
+    if progress_callback is not None:
+        _notify_progress(progress_callback, {
+            "event": "summary",
+            "completed": len(ids),
+            "total": len(ids),
+            "counts": counts.copy(),
+            "elapsed": wall,
+            "durations": [
+                (name, result[1]) for name, result in zip(ids, results)
+                if result is not None
+            ],
+        })
     print(f"Ran {len(ids)} tests; failures={counts['FAIL']}; errors={counts['ERROR']}; "
           f"timeouts={counts['TIMEOUT']}; wall={wall:.2f}s; workers={workers}")
     return int(any(counts.values()))
