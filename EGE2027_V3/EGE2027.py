@@ -194,16 +194,17 @@ def interactive(options: argparse.Namespace | None = None) -> int:
                 print("\x1b[2J\x1b[H", end="", flush=True)
             last_menu_width = menu_width
 
-        print(BANNER)
         if rich:
             print(ui.render_menu(
                 ascii_mode=options.ascii, theme=options.theme,
                 width=menu_width, force_color=True
             ))
         else:
+            # Keep the legacy banner/menu byte stream unchanged in plain mode.
+            print(BANNER)
             print(ui._legacy_menu())
         choice = input("\nВыберите пункт: ").strip().lower()
-        if not choice:
+        if not choice and rich:
             continue
         if choice == "0":
             return 0
