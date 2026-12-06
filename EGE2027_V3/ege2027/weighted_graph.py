@@ -18,13 +18,16 @@ _EDGE_RE = re.compile(
     re.IGNORECASE,
 )
 _EDGE_HEADER = re.compile(
-    r"(?im)^\s*(?:список\s+р[её]бер|р[её]бра(?:\s+графа)?|топология)\s*[:=]\s*"
+    r"(?im)^\s*(?:(?:задани[ея]|задач[аеи])\s*(?:№|номер)?\s*\d{1,2}\s*[.)]?\s*)?"
+    r"(?:список\s+р[её]бер|р[её]бра(?:\s+графа)?|топология)\s*[:=]\s*"
 )
 _MATRIX_HEADER = re.compile(
-    r"(?im)^\s*(?:матрица\s+расстояний|таблица\s+расстояний|distance\s+matrix)\s*[:=]\s*"
+    r"(?im)^\s*(?:(?:задани[ея]|задач[аеи])\s*(?:№|номер)?\s*\d{1,2}\s*[.)]?\s*)?"
+    r"(?:матрица\s+расстояний|таблица\s+расстояний|distance\s+matrix)\s*[:=]\s*"
 )
 _REQUEST_HEADER = re.compile(
-    r"(?im)^\s*(?:запрошенные\s+р[её]бра|искомые\s+р[её]бра|requested\s+edges)\s*[:=]\s*"
+    r"(?im)^\s*(?:(?:задани[ея]|задач[аеи])\s*(?:№|номер)?\s*\d{1,2}\s*[.)]?\s*)?"
+    r"(?:запрошенные\s+р[её]бра|искомые\s+р[её]бра|requested\s+edges)\s*[:=]\s*"
 )
 _MATRIX_END = re.compile(
     r"(?im)^\s*(?:запрошенные\s+р[её]бра|искомые\s+р[её]бра|requested\s+edges|"
@@ -53,7 +56,7 @@ def _needs_input(message: str, *, recognized: str | None = None) -> Solution:
         1, "weighted_graph_mapping", "map_topology_to_distance_matrix", "needs_input",
         warnings=warnings,
         missing=[
-            "Структурированный текст: рёбра графа, симметричная матрица расстояний и два запрошенных ребра.",
+            "Структурированный список рёбер графа, симметричная матрица расстояний и два запрошенных ребра.",
             "Пример:\n"
             "Рёбра: A-B, B-C, C-D\n"
             "Матрица расстояний:\n"
@@ -123,7 +126,11 @@ def _decimal_cell(raw: str, row: str, column: str) -> Decimal | None:
 def _split_table_row(line: str) -> list[str]:
     value = line.strip()
     if "|" in value:
-        cells = [part.strip() for part in value.strip("|").split("|")]
+        # A lone trailing pipe denotes an empty final cell; remove outer pipes
+        # only for Markdown rows that have both delimiters.
+        if value.startswith("|") and value.endswith("|"):
+            value = value[1:-1]
+        cells = [part.strip() for part in value.split("|")]
     elif ";" in value:
         cells = [part.strip() for part in value.split(";")]
     elif "\t" in value:
