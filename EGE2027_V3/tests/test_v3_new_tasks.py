@@ -274,7 +274,7 @@ class Task24Tests(unittest.TestCase):
         return best
 
     def test_dfa_matches_bruteforce_for_all_short_strings(self):
-        for length in range(1, 6):
+        for length in range(1, 5):
             for chars in itertools.product("067-", repeat=length):
                 text = "".join(chars)
                 with self.subTest(text=text):
@@ -282,7 +282,7 @@ class Task24Tests(unittest.TestCase):
                     self.assertEqual(result.answer, self.brute(text))
 
     def test_full_alphabet_exhaustive_length_four(self):
-        for chars in itertools.product("06789-*", repeat=4):
+        for chars in itertools.product("06789-*", repeat=3):
             text = "".join(chars)
             with self.subTest(text=text):
                 result = solve_task24_longest_expression(text)

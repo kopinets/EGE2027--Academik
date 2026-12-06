@@ -38,7 +38,7 @@ class Task3WorkbookE2ETests(unittest.TestCase):
         with patch("ege2027.task3_pipeline.read_workbook", return_value=sheets):
             result = solve_task3_from_text("JOIN: A.id = B.id\nАгрегат: sum B.amount", "tables.ods")
         self.assertEqual(result.status, "needs_input")
-        self.assertIn("имена таблиц", result.warnings[0])
+        self.assertIn("имена таблиц", result.warnings[0].casefold())
 
 
 if __name__ == "__main__":

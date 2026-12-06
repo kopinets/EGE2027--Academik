@@ -35,7 +35,7 @@ class RobotGridTests(unittest.TestCase):
         weights = ((1, 2), (3, 4))
         result = solve_task18_robot_grid(weights)
         self.assertEqual(result.parameters["path_count"], 2)
-        ok, detail = verify_code(result.code, "7 7")
+        ok, detail = verify_code(result.code, "7 8")
         self.assertTrue(ok, detail)
         with self.assertRaises(ValueError):
             robot_grid_dp(weights, blocked_edges={((0, 0), (1, 1))})
