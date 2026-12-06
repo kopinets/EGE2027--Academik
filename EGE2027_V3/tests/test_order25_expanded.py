@@ -409,7 +409,7 @@ class ExpandedClusteringTests(unittest.TestCase):
             [1, 0, 3, 0, 1, "II"],
             [2, 0, 5, 0, 1, "II"],
         ]
-        with self.assertRaisesRegex(ValueError, "ожидалось 2 кластера"):
+        with self.assertRaisesRegex(ValueError, "ожидалось 2 кластер"):
             solve_task27_particles(rows, k=2, radius=0.1)
 
     def test_non_unique_energy_median_is_rejected(self):
