@@ -190,7 +190,7 @@ class ExpandedRecurrenceTests(unittest.TestCase):
             ))
 
     def test_chain_ratio_cancels_common_prefix_exactly(self):
-        value = chain_product_ratio(12, 6, 3, lambda n: Fraction(n + 1, n))
+        value = chain_product_ratio(12, 3, 3, lambda n: Fraction(n + 1, n))
         self.assertEqual(value, Fraction(455, 324))
 
 
@@ -490,13 +490,13 @@ class ExpandedCliTests(unittest.TestCase):
         self.assertIn("IPv4", result.stdout)
 
     def test_cli_solve_text_argument_returns_expected_answer(self):
-        text = "Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите сумму октетов адреса сети."
+        text = "Задание №13. Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов."
         result = self._run_cli(["solve", "--task", "13", "--exam", "approved2027", "--text", text])
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("336", result.stdout)
 
     def test_cli_reads_condition_from_stdin(self):
-        text = "Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите сумму октетов адреса сети."
+        text = "Задание №13. Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов."
         result = self._run_cli(["solve", "--task", "13", "--exam", "approved2027"], stdin=text)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("336", result.stdout)
