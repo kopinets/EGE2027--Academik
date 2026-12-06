@@ -82,6 +82,12 @@ def run_all(root=None, timeout=25.0, workers=4, progress_callback=None):
     progress_started = time.monotonic()
     progress_counts = {key: 0 for key in ("FAIL", "ERROR", "TIMEOUT")}
     completed = 0
+    _notify_progress(progress_callback, {
+        "event": "init",
+        "completed": 0,
+        "total": len(ids),
+        "counts": progress_counts.copy(),
+    })
     with ThreadPoolExecutor(max_workers=workers) as pool:
         jobs = {
             pool.submit(run_one, name, root, timeout, progress_callback): i
