@@ -9,8 +9,11 @@ from ege2027.engine import render_solution
 from ege2027.model import Solution
 from ege2027.normalize import normalize_text
 from ege2027.ui import (
-    highlight_code, menu_width_changed, render_catalog_rich, render_menu,
-    render_plain, render_rich, should_render_rich, wrap_text, _STATUS_ROLE,
+    ColorTheme, CodeHighlighter, PanelBuilder, ProgressBar, Sparkline,
+    TableRenderer, TerminalWidth, build_frame, highlight_code, menu_width_changed,
+    render_catalog_rich, render_menu, render_plain, render_rich,
+    render_runtime_sparkline, render_selftest_progress, should_render_rich, wrap_text,
+    _STATUS_ROLE,
 )
 
 
@@ -58,8 +61,8 @@ class PlainContractTests(unittest.TestCase):
     def test_catalog_rich_has_status_and_t3_column(self):
         rendered = render_catalog_rich(exam="approved2027", width=100, force_color=True)
         self.assertIn("Тесты", rendered)
-        self.assertIn("T3 pending", rendered)
-        self.assertIn("T3 CASE OK", rendered)
+        self.assertIn("PENDING", rendered)
+        self.assertIn("T3 OK", rendered)
         self.assertIn("SUPPORTED", rendered)
 
 
@@ -132,7 +135,7 @@ class ResponsiveLayoutTests(unittest.TestCase):
         header_index = next(i for i, line in enumerate(catalog) if "Семейство" in line)
         self.assertIn("Статус", catalog[header_index])
         self.assertIn("Тесты", catalog[header_index])
-        self.assertEqual(catalog[header_index + 2][2:4], " 1")
+        self.assertEqual(catalog[header_index + 2][0:3], "  1")
 
     def test_ascii_status_bar_and_dividers_use_ascii_separators(self):
         result = Solution(1, "graph", "map", "solved", 3, confidence=100)
@@ -183,6 +186,74 @@ class ResponsiveLayoutTests(unittest.TestCase):
         cli_catalog = render_catalog_rich(width=80, interactive=False)
         self.assertIn("Enter — назад", interactive_catalog)
         self.assertIn("справка: EGE2027.py --help", cli_catalog)
+
+    def test_command_navigator_switches_to_two_columns_at_100(self):
+        compact = "\n".join(_visible_lines(render_menu(width=80)))
+        expanded = "\n".join(_visible_lines(render_menu(width=100)))
+        self.assertNotIn("│ АНАЛИЗ", compact)
+        self.assertIn("АНАЛИЗ", expanded)
+        self.assertIn("[10] Каталог заданий", expanded)
+        self.assertIn("[1] Решить задачу", expanded)
+
+    def test_answer_spotlight_is_centered_and_separate(self):
+        result = Solution(13, "ipv4", "network", "solved", 37861, confidence=100)
+        with patch.dict(os.environ, {}, clear=True):
+            rendered = render_rich(result, width=80, force_color=True)
+        visible = "\n".join(_visible_lines(rendered))
+        self.assertIn("╔", visible)
+        self.assertIn("ОТВЕТ", visible)
+        self.assertIn(">>> 37861 <<<", visible)
+        self.assertIn("\x1b[1;32;7m", rendered)
+
+    def test_tokenize_highlighter_preserves_plain_and_colors_tokens(self):
+        source = "def solve():\n    value = 'x'  # note\n    return value"
+        self.assertEqual(CodeHighlighter.highlight(source, force_color=False), source)
+        with patch.dict(os.environ, {}, clear=True):
+            highlighted = CodeHighlighter.highlight(source, force_color=True)
+        self.assertIn("\x1b[", highlighted)
+        self.assertIn("solve", highlighted)
+        self.assertIn("'x'", highlighted)
+        self.assertIn("# note", highlighted)
+
+    def test_truecolor_theme_and_mono_fallback(self):
+        with patch.dict(os.environ, {"COLORTERM": "truecolor"}, clear=True):
+            accent = ColorTheme(enabled=True, theme="dark").paint("brand", "header", bold=True)
+            plain = ColorTheme(enabled=True, theme="mono").paint("brand", "header", bold=True)
+        self.assertIn("\x1b[1;38;2;80;190;255m", accent)
+        self.assertEqual(plain, "brand")
+
+    def test_progress_bar_and_runtime_sparkline_use_real_values(self):
+        bar = ProgressBar.render(6, 10, width=10)
+        self.assertIn("60%", bar)
+        sparkline = Sparkline.render(
+            [("fast", 0.1), ("slow", 1.2), ("middle", 0.5)]
+        )
+        self.assertEqual(sparkline[1].split()[0], "slow")
+        self.assertIn("1.200s", sparkline[1])
+        self.assertEqual(Sparkline.render([], ascii_mode=True), [])
+        rendered = render_runtime_sparkline([("task", 0.25)])
+        self.assertIn("task", rendered)
+
+    def test_live_selftest_progress_displays_aggregated_counters(self):
+        progress = {
+            "event": "complete", "completed": 6, "total": 10,
+            "counts": {"PASS": 5, "FAIL": 1, "ERROR": 0, "TIMEOUT": 0},
+            "name": "test_task13_ipv4",
+        }
+        rendered = render_selftest_progress(progress, width=100, plain=True)
+        self.assertIn("60%", rendered)
+        self.assertIn("P:5", rendered)
+        self.assertIn("F:1", rendered)
+        self.assertIn("LAST: test_task13_ipv4", rendered)
+
+    def test_panel_builder_and_plain_api_are_available(self):
+        panel = build_frame(["Answer", "37861"], "TEST", 64)
+        self.assertIn("┌", panel)
+        self.assertIn("TEST", panel)
+        self.assertEqual(PanelBuilder.build_frame(["x"], "T", 64), build_frame(["x"], "T", 64))
+        self.assertGreaterEqual(TerminalWidth.get(), 64)
+        self.assertIn("1. Ввести условие", render_menu(plain=True))
+        self.assertNotIn("\x1b[", render_menu(plain=True))
 
     def test_width_change_between_menu_renders_is_detected(self):
         with patch("ege2027.ui.current_width", side_effect=(80, 140)):
