@@ -1,13 +1,15 @@
 """UI layer regression tests; execution remains pending-T3."""
 import io
+import re
 import unittest
+from unittest.mock import patch
 
 from ege2027.engine import render_solution
 from ege2027.model import Solution
 from ege2027.normalize import normalize_text
 from ege2027.ui import (
-    highlight_code, render_catalog_rich, render_plain, render_rich,
-    should_render_rich, wrap_text,
+    highlight_code, menu_width_changed, render_catalog_rich, render_menu,
+    render_plain, render_rich, should_render_rich, wrap_text,
 )
 
 
@@ -58,6 +60,66 @@ class PlainContractTests(unittest.TestCase):
         self.assertIn("T3 pending", rendered)
         self.assertIn("T3 CASE OK", rendered)
         self.assertIn("SUPPORTED", rendered)
+
+
+
+
+def _visible_lines(rendered):
+    return [
+        re.sub(r"\x1b\[[0-9;]*m", "", line)
+        for line in rendered.splitlines()
+    ]
+
+
+class ResponsiveLayoutTests(unittest.TestCase):
+    def test_menu_card_and_catalog_fit_supported_widths(self):
+        result = Solution(
+            16, "рекуррентные функции", "iterate", "solved", 37861,
+            parameters={"exam": "ЕГЭ-2027"},
+            steps=[
+                "G(37808) = G(20) + 12596 = 12618",
+                "F(37811) = 3 × 12618 + 7 = 37861",
+            ],
+            formulas=["F(n) = 3 × G(n - 3) + 7"],
+            code="def f(n):\n    return 3 * n + 7",
+            checks=["Результат проверен на контрольных значениях"],
+            warnings=["Проверьте исходные данные перед применением"],
+            confidence=96,
+            code_verified=True,
+        )
+        for requested_width in (64, 80, 100, 120, 140, 200):
+            expected_width = min(requested_width, 140)
+            screens = (
+                render_menu(width=requested_width, force_color=True),
+                render_rich(result, width=requested_width, force_color=True),
+                render_catalog_rich("approved2027", width=requested_width, force_color=True),
+            )
+            for screen in screens:
+                lines = _visible_lines(screen)
+                self.assertTrue(lines)
+                self.assertEqual(len(set(map(len, lines))), 1)
+                self.assertEqual(len(lines[0]), expected_width)
+                self.assertTrue(all(len(line) <= expected_width for line in lines))
+                self.assertTrue(all(line.startswith("│") and line.endswith("│") for line in lines[1:-1]))
+                self.assertTrue(lines[0].startswith("┌") and lines[0].endswith("┐"))
+                self.assertTrue(lines[-1].startswith("└") and lines[-1].endswith("┘"))
+
+    def test_terminal_width_is_clamped_to_64_140(self):
+        from ege2027.ui import terminal_width
+        self.assertEqual(terminal_width(40), 64)
+        self.assertEqual(terminal_width(64), 64)
+        self.assertEqual(terminal_width(140), 140)
+        self.assertEqual(terminal_width(200), 140)
+
+    def test_width_change_between_menu_renders_is_detected(self):
+        with patch("ege2027.ui.current_width", side_effect=(80, 140)):
+            first = render_menu()
+            second = render_menu()
+        self.assertEqual(len(_visible_lines(first)[0]), 80)
+        self.assertEqual(len(_visible_lines(second)[0]), 140)
+        self.assertFalse(menu_width_changed(80, 80))
+        self.assertTrue(menu_width_changed(80, 140))
+        self.assertFalse(menu_width_changed(None, 140))
 
 
 class NormalizationMojibakeTests(unittest.TestCase):
