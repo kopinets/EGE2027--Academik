@@ -17,15 +17,7 @@ The supplied T3 record (2026-12-05 16:34) describes an older source snapshot. At
 
 No duplicate patches were applied to those files.
 
-A separate Python arithmetic reproduction returned:
-- T1 = 37861
-- T2 = 1431
-- T3 = 24994270044009
-- T4 = 9241591
-- T5 = 102334155
-- T6 = 13
-
-This was a formula-level calculation, not execution of golden_recurrence.py or its unit tests. Targeted project tests remain pending.
+A manual anchor calculation reproduced the known values T1 = 37861 and T6 = 13. This was not an execution of golden_recurrence.py or its unit tests, and it is not evidence that T2–T5 passed. Targeted project tests remain pending.
 
 ## Stage 2 — stdlib UI implementation
 
