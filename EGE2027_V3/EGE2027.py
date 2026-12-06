@@ -86,6 +86,11 @@ def run_tests(options: argparse.Namespace | None = None) -> int:
     def progress_event(event: dict) -> None:
         with lock:
             event_type = event.get("event")
+            if event_type == "init":
+                print(ui.render_header(
+                    version=VERSION, exam_map="2027", plain=False,
+                    ascii_mode=bool(options.ascii), theme=options.theme,
+                ))
             if event_type == "complete":
                 state["counts"] = {
                     "PASS": max(0, int(event.get("completed", 0))
@@ -121,7 +126,13 @@ def run_tests(options: argparse.Namespace | None = None) -> int:
             )
             print("\r\x1b[2K" + line, end="", flush=True)
 
-    return int(namespace["run_all"](progress_callback=progress_event))
+    exit_code = int(namespace["run_all"](progress_callback=progress_event))
+    print(ui.render_footer(
+        f"Selftest completed · exit code {exit_code}",
+        width=ui.current_width(), ascii_mode=bool(options.ascii),
+        color=True, theme=options.theme,
+    ))
+    return exit_code
 
 
 def run_smoke() -> int:
