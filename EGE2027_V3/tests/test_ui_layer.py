@@ -56,6 +56,8 @@ class PlainContractTests(unittest.TestCase):
         rendered = render_catalog_rich(exam="approved2027", width=100, force_color=True)
         self.assertIn("Тесты", rendered)
         self.assertIn("T3 pending", rendered)
+        self.assertIn("T3 CASE OK", rendered)
+        self.assertIn("SUPPORTED", rendered)
 
 
 class NormalizationMojibakeTests(unittest.TestCase):

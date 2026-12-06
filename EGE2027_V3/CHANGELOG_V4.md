@@ -37,3 +37,10 @@ No release tag has been created. No merge to `main` has been performed.
 - Added Win10 VT console-mode enablement with a plain fallback.
 - Added conservative mojibake normalization for comparison, multiplication and minus signs; numeric underscores are normalized only between digits.
 - Added UI regression tests; execution remains pending-T3.
+
+
+### Added — Order №25 (working branch, not a release)
+- Added narrow \`supported\` catalog status for ten explicitly tested approved2027 subtypes: №3, 7, 9, 10, 11, 13, 14, 15, 23 and 27. The status is not a claim of full coverage for those task numbers.
+- Added 88 substantive regression tests for graphs, Boolean expressions, relational joins, binary transformation, turtle geometry, editor rules, recurrence systems, sequence windows, robot paths, process dependencies, DAG paths, Task 24 parsing, masks, semiprimes, server logs, clustering, classification and CLI stdin.
+- Fixed ODT marker detection, approved2027 IPv4 catalog naming, weighted-graph input headers/trailing blank cells, bounded recurrence evaluation, test expectations and Task 24 exhaustive-test budgets.
+- The latest owner T3 still needs to be rerun on the current HEAD. The calculated inventory is 406 methods; strict inventory and full zero-failure unittest are not yet evidenced.

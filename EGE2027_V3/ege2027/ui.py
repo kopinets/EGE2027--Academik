@@ -25,9 +25,9 @@ _STATUS_LABELS = {
     "unsupported": "UNSUPPORTED",
 }
 _STATUS_ROLE = {
-    "solved": "success", "ok": "success", "needs_input": "warning",
-    "partial": "warning", "error": "error", "internal_error": "error",
-    "unsupported": "error",
+    "solved": "success", "ok": "success", "supported": "success",
+    "needs_input": "warning", "partial": "warning",
+    "error": "error", "internal_error": "error", "unsupported": "error",
 }
 _PALETTES = {
     "dark": {
@@ -290,7 +290,8 @@ def render_catalog_rich(
     for number, (family, status) in mapping.items():
         parts = wrap_text(family, family_w)
         first = f"{number:02d}   {parts[0]:<{family_w}} "
-        status_text = f"{status.upper():<{status_w}} {'T3 pending':<{test_w}}"
+        test_label = "T3 CASE OK" if status == "supported" else "T3 pending"
+        status_text = f"{status.upper():<{status_w}} {test_label:<{test_w}}"
         lines.append(first + _paint(status_text, _STATUS_ROLE.get(status, "dim"), color, theme))
         lines.extend("     " + part for part in parts[1:])
     lines.append("Легенда: " + "; ".join(f"{key} — {value}" for key, value in LABELS.items()))

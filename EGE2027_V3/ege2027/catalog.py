@@ -5,20 +5,21 @@ from .exam_map import get_exam_map, normalize_exam
 
 
 LABELS = {
-    "partial": "реализован проверенный подтип; полное покрытие номера не заявляется",
+    "supported": "проверенный подтип: extraction, E2E, codegen и verifier; не весь номер",
+    "partial": "реализован отдельный подтип; полный E2E-контракт не подтверждён",
     "file_partial": "решатель/загрузчик работает для описанного формата; требуется файл",
     "helper_only": "есть вычислительное ядро, но нет полного извлечения условия и E2E-конвейера",
     "not_ready": "решатель отсутствует; номер не заявлен как поддерживаемый",
 }
 
 _STATUS_APPROVED_2027 = {
-    1: "helper_only", 2: "partial", 3: "helper_only", 4: "partial",
-    5: "helper_only", 6: "helper_only", 7: "partial", 8: "partial",
-    9: "file_partial", 10: "file_partial", 11: "partial", 12: "helper_only",
-    13: "partial", 14: "partial", 15: "partial", 16: "helper_only",
+    1: "helper_only", 2: "partial", 3: "supported", 4: "partial",
+    5: "helper_only", 6: "helper_only", 7: "supported", 8: "partial",
+    9: "supported", 10: "supported", 11: "supported", 12: "helper_only",
+    13: "supported", 14: "supported", 15: "supported", 16: "helper_only",
     17: "helper_only", 18: "helper_only", 19: "partial", 20: "partial",
-    21: "partial", 22: "file_partial", 23: "partial", 24: "file_partial",
-    25: "partial", 26: "not_ready", 27: "file_partial",
+    21: "partial", 22: "file_partial", 23: "supported", 24: "file_partial",
+    25: "partial", 26: "not_ready", 27: "supported",
 }
 _STATUS_2027 = _STATUS_APPROVED_2027  # compatibility alias
 _STATUS_LEGACY_2026 = {**_STATUS_APPROVED_2027, 27: "not_ready"}
