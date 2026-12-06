@@ -5,6 +5,7 @@ import json
 import sys
 import runpy
 import time
+from threading import Lock
 from pathlib import Path
 
 # На Windows стандартная кодировка консоли может быть cp1252/cp1251.
@@ -65,13 +66,62 @@ def read_multiline(prompt: str = "Вставьте полное условие. 
     return "\n".join(lines).strip()
 
 
-def run_tests() -> int:
+def run_tests(options: argparse.Namespace | None = None) -> int:
     runner = Path(__file__).parent / "tools" / "test_runner.py"
     if not runner.is_file():
         print(f"Test runner not found: {runner}", file=sys.stderr)
         return 2
     namespace = runpy.run_path(str(runner))
-    return int(namespace["run_all"]())
+    if not _rich_enabled(options):
+        # Redirected, CI, --plain and NO_COLOR keep the legacy byte stream.
+        return int(namespace["run_all"]())
+
+    lock = Lock()
+    state = {
+        "counts": {"FAIL": 0, "ERROR": 0, "TIMEOUT": 0, "PASS": 0},
+        "completed": 0,
+        "total": 0,
+    }
+
+    def progress_event(event: dict) -> None:
+        with lock:
+            event_type = event.get("event")
+            if event_type == "complete":
+                state["counts"] = {
+                    "PASS": max(0, int(event.get("completed", 0))
+                                - sum(int(event.get("counts", {}).get(key, 0))
+                                      for key in ("FAIL", "ERROR", "TIMEOUT"))),
+                    **{key: int(event.get("counts", {}).get(key, 0))
+                       for key in ("FAIL", "ERROR", "TIMEOUT")},
+                }
+                state["completed"] = int(event.get("completed", 0))
+                state["total"] = int(event.get("total", 0))
+            elif event_type == "summary":
+                print("\r\x1b[2K", end="", flush=True)
+                print()
+                sparkline = ui.render_runtime_sparkline(
+                    event.get("durations", []), ascii_mode=bool(options.ascii)
+                )
+                if sparkline:
+                    print(sparkline)
+                return
+            else:
+                state["total"] = int(event.get("total", state["total"] or 0))
+
+            view = {
+                "event": event_type,
+                "name": event.get("name", ""),
+                "completed": state["completed"],
+                "total": state["total"],
+                "counts": state["counts"],
+            }
+            line = ui.render_selftest_progress(
+                view, width=ui.current_width(), ascii_mode=bool(options.ascii),
+                theme=options.theme, force_color=True,
+            )
+            print("\r\x1b[2K" + line, end="", flush=True)
+
+    return int(namespace["run_all"](progress_callback=progress_event))
 
 
 def run_smoke() -> int:
@@ -217,7 +267,7 @@ def interactive(options: argparse.Namespace | None = None) -> int:
             input("\nEnter — назад...")
             continue
         if choice == "11":
-            run_tests()
+            run_tests(options)
             input("\nEnter — назад...")
             continue
         if choice == "9":
@@ -280,14 +330,14 @@ def main() -> int:
     if args.width is not None and args.width < 40:
         parser.error("--width должен быть не меньше 40")
     if args.selftest:
-        return run_tests()
+        return run_tests(args)
     if args.smoke:
         return run_smoke()
     if args.command == "catalog":
         _print_catalog(args, exam=args.exam)
         return 0
     if args.command == "test":
-        return run_tests()
+        return run_tests(args)
     if args.command == "solve":
         text = args.text if args.text is not None else sys.stdin.read()
         try:
