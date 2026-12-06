@@ -170,6 +170,40 @@ def _paint(value: str, role: str, enabled: bool, theme: str) -> str:
     return f"\x1b[{code}m{value}\x1b[0m" if enabled and code else value
 
 
+def _exam_label(exam: Any) -> str:
+    value = str(exam or "2027")
+    if value in {"2027", "approved2027", "ЕГЭ-2027"}:
+        return "ЕГЭ-2027"
+    if value in {"legacy2026", "2026", "ЕГЭ-2026"}:
+        return "ЕГЭ-2026"
+    if value == "perspective":
+        return "perspective"
+    return value
+
+
+def _status_bar(exam: Any, color: bool, theme: str, ascii_mode: bool = False) -> str:
+    label = _exam_label(exam)
+    python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+    separator = " | " if ascii_mode else " · "
+    return (
+        _paint("EGE2027 V4", "header", color, theme)
+        + _paint(f"{separator}4.0.0-dev{separator}карта: ", "dim", color, theme)
+        + _paint(label, "header", color, theme)
+        + _paint(f"{separator}offline{separator}Python {python_version}", "dim", color, theme)
+    )
+
+
+def _section_header(title: str, width: int, ascii_mode: bool) -> str:
+    if ascii_mode:
+        prefix, suffix, horizontal = "+- ", " -", "-"
+    else:
+        prefix, suffix, horizontal = "├─ ", " ─", "─"
+    label = prefix + title + suffix
+    if len(label) >= width:
+        return _fit_line(label, width)
+    return label + horizontal * (width - len(label))
+
+
 def _fit_line(value: str, width: int) -> str:
     """Keep structural headings on one line; truncate text, not the frame."""
     visible = _ANSI_RE.sub("", value)
@@ -241,66 +275,76 @@ def render_rich(
     filled = max(0, min(10, round(confidence / 10)))
     cell_on, cell_off = ("#", ".") if ascii_mode else ("█", "░")
     bar = cell_on * filled + cell_off * (10 - filled)
-    exam = getattr(result, "parameters", {}).get("exam", "ЕГЭ-2027")
-    title = f"EGE2027 V4 · №{result.task if result.task is not None else '?'} · {result.family} · {exam}"
+    exam = getattr(result, "parameters", {}).get("exam", "2027")
     content_width = width - 8
-    lines: list[str] = [
-        _paint(_fit_line(title, content_width), "header", color, theme)
-    ]
-    _append_wrapped(
-        lines, f"Статус: {status_label}   Разбор: [{bar}] {confidence}%",
-        content_width, role=role, color=color, theme=theme,
+    inner_width = width - 4
+    title = f"№{result.task if result.task is not None else '?'} · {result.family} · {_exam_label(exam)}"
+
+    lines: list[str] = [_fit_line(title, content_width)]
+    status_line = (
+        _paint("Статус:", "dim", color, theme) + " "
+        + _paint(status_label, role, color, theme)
+        + "   "
+        + _paint("Уверенность:", "dim", color, theme) + " "
+        + _paint(f"[{bar}] {confidence}%", role, color, theme)
     )
+    lines.append(status_line)
 
     answer = getattr(result, "answer", None)
     answer_text = "Ожидаются недостающие данные." if answer is None else str(answer)
-    lines.append(_paint("─ Ответ ─", "header", color, theme))
-    _append_wrapped(lines, answer_text, content_width, role="answer", color=color, theme=theme)
+    lines.append(_section_header("Ответ", inner_width, ascii_mode))
+    _append_wrapped(
+        lines, answer_text, content_width,
+        role="answer", color=color, theme=theme, prefix="  ",
+    )
 
     if recognized_text:
-        lines.append(_paint("Распознано:", "header", color, theme))
-        _append_wrapped(lines, recognized_text, content_width)
+        lines.append(_section_header("Распознано", inner_width, ascii_mode))
+        _append_wrapped(lines, recognized_text, content_width, prefix="  ")
     if getattr(result, "steps", None):
-        lines.append(_paint("─ Ход решения ─", "header", color, theme))
+        lines.append(_section_header("Ход решения", inner_width, ascii_mode))
         for index, step in enumerate(result.steps, 1):
-            _append_wrapped(lines, f"{index}. {step}", content_width)
+            _append_wrapped(lines, f"{index}. {step}", content_width, prefix="  ")
     if getattr(result, "formulas", None):
-        lines.append(_paint("─ Формулы ─", "header", color, theme))
+        lines.append(_section_header("Формулы", inner_width, ascii_mode))
         for formula in result.formulas:
-            _append_wrapped(lines, f"• {formula}", content_width)
-    lines.append(_paint("─ Проверка ─", "header", color, theme))
+            _append_wrapped(lines, f"• {formula}", content_width, prefix="  ")
+
+    lines.append(_section_header("Проверка", inner_width, ascii_mode))
     verified = getattr(result, "code_verified", None)
     if verified is True:
         _append_wrapped(
             lines, "Код исполнен; внутренняя проверка отмечена как пройденная.",
-            content_width, role="success", color=color, theme=theme,
+            content_width, role="success", color=color, theme=theme, prefix="  ",
         )
     elif verified is False:
         _append_wrapped(
             lines, "Код не прошёл проверку.", content_width,
-            role="error", color=color, theme=theme,
+            role="error", color=color, theme=theme, prefix="  ",
         )
     else:
         _append_wrapped(
             lines, "Исполнение generated code в этой сессии не подтверждено.",
-            content_width,
+            content_width, prefix="  ",
         )
     for item in getattr(result, "checks", []) or []:
-        _append_wrapped(lines, f"• {item}", content_width)
+        _append_wrapped(lines, f"• {item}", content_width, prefix="  ")
+
     if getattr(result, "code", ""):
-        lines.append(_paint("─ Python-код ─", "header", color, theme))
+        lines.append(_section_header("Python-код", inner_width, ascii_mode))
         for code_line in result.code.rstrip().splitlines():
             for part in wrap_text(code_line, max(1, content_width - 2)):
                 lines.append("  " + highlight_code(part, force_color=color, theme=theme))
+
     for title_key, attr in (("Предупреждения", "warnings"), ("Нужны данные", "missing")):
         values = getattr(result, attr, []) or []
         if values:
-            lines.append(_paint(f"─ {title_key} ─", "header", color, theme))
+            lines.append(_section_header(title_key, inner_width, ascii_mode))
             for value in values:
-                _append_wrapped(lines, f"• {value}", content_width)
-    lines.append(_paint("Enter — меню", "dim", color, theme))
-    return _frame(lines, width, ascii_mode)
+                _append_wrapped(lines, f"• {value}", content_width, prefix="  ")
 
+    lines.append(_paint("Enter — вернуться в меню", "dim", color, theme))
+    return _status_bar(exam, color, theme, ascii_mode) + "\n" + _frame(lines, width, ascii_mode)
 
 def _legacy_menu() -> str:
     return "\n".join([
@@ -326,11 +370,10 @@ def render_menu(
     width = terminal_width(width)
     color = force_color and theme != "mono"
     content_width = width - 8
+    exam = "2027"
     compact = width < 76
-    heading = "EGE2027 V4 · главное меню"
-    lines: list[str] = [
-        _paint(_fit_line(heading, content_width), "header", color, theme)
-    ]
+    heading = "Главное меню"
+    lines: list[str] = [_fit_line(heading, content_width)]
 
     for item, role in (
         ("СТАРТ", "header"),
@@ -351,11 +394,11 @@ def render_menu(
         ("  needs_input / partial — требуются данные", "warning"),
         ("  error / unsupported — ошибка или нет решения", "error"),
         ("Пример: solve --task 13 --text \"Сеть задана IP и маской...\"", None),
-        ("Введите номер пункта. Для решения можно вставить условие целиком.", "dim"),
     ):
         _append_wrapped(lines, item, content_width, role=role, color=color, theme=theme)
-    return _frame(lines, width, ascii_mode)
 
+    lines.append(_paint("Enter — обновить экран · номер — выбрать пункт", "dim", color, theme))
+    return _status_bar(exam, color, theme, ascii_mode) + "\n" + _frame(lines, width, ascii_mode)
 
 def render_catalog_rich(
     exam: str = "2027", *, ascii_mode: bool = False,
@@ -368,12 +411,13 @@ def render_catalog_rich(
     number_w, status_w, test_w = 2, (16 if width < 86 else 18), 10
     family_w = max(8, min(56, inner_width - number_w - status_w - test_w - 6))
     separator = "-" if ascii_mode else "─"
+    display_exam = _exam_label(exam)
     header = (
         f"{'№':>{number_w}} {'Семейство':<{family_w}} "
         f"{'Статус':<{status_w}} {'Тесты':<{test_w}}"
     )
     lines = [
-        _paint(_fit_line(f"КАТАЛОГ ЕГЭ · {exam}", inner_width), "header", color, theme),
+        _section_header(f"Каталог {display_exam}", inner_width, ascii_mode),
         header,
         separator * inner_width,
     ]
@@ -395,8 +439,11 @@ def render_catalog_rich(
         lines, "T3 pending: полный текущий прогон тестов для строки не подтверждён.",
         inner_width,
     )
-    return _frame(lines, width, ascii_mode)
-
+    _append_wrapped(
+        lines, "Enter — вернуться в меню · номер задания указан в первой колонке",
+        inner_width, role="dim", color=color, theme=theme,
+    )
+    return _status_bar(exam, color, theme, ascii_mode) + "\n" + _frame(lines, width, ascii_mode)
 
 def render_catalog_plain(exam: str = "2027") -> str:
     from .catalog import render_catalog
