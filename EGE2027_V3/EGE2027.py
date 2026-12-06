@@ -4,6 +4,7 @@ import argparse
 import json
 import sys
 import runpy
+import time
 from pathlib import Path
 
 # На Windows стандартная кодировка консоли может быть cp1252/cp1251.
@@ -108,22 +109,30 @@ def _rich_enabled(options: argparse.Namespace | None) -> bool:
     )
 
 
-def _print_solution(result, options: argparse.Namespace | None, recognized_text: str | None = None) -> None:
+def _print_solution(
+    result, options: argparse.Namespace | None,
+    recognized_text: str | None = None, *,
+    elapsed_seconds: float | None = None, interactive: bool = False,
+) -> None:
     if _rich_enabled(options):
         print(ui.render_rich(
             result, recognized_text=recognized_text, ascii_mode=options.ascii,
-            theme=options.theme, width=options.width, force_color=True, stream=sys.stdout
+            theme=options.theme, width=options.width, force_color=True, stream=sys.stdout,
+            elapsed_seconds=elapsed_seconds, interactive=interactive,
         ))
     else:
         # Legacy renderer is deliberately kept byte-for-byte on the plain path.
         print(render_solution(result))
 
 
-def _print_catalog(options: argparse.Namespace | None, exam: str = "2027") -> None:
+def _print_catalog(
+    options: argparse.Namespace | None, exam: str = "2027", *,
+    interactive: bool = False,
+) -> None:
     if _rich_enabled(options):
         print(ui.render_catalog_rich(
             exam, ascii_mode=options.ascii, theme=options.theme,
-            width=options.width, force_color=True
+            width=options.width, force_color=True, interactive=interactive,
         ))
     else:
         print(render_catalog(exam))
@@ -154,8 +163,13 @@ def _solve_interactively(options: argparse.Namespace | None = None) -> None:
         if data_file and Path(data_file).suffix.lower() in {".ods", ".xlsx"}:
             sheet = input("Имя листа (Enter — выбрать автоматически, если лист один): ").strip() or None
 
+    started = time.perf_counter()
     result = solve_text(text, task, data_file=data_file, sheet=sheet)
-    _print_solution(result, options, recognized_text=text)
+    elapsed = time.perf_counter() - started
+    _print_solution(
+        result, options, recognized_text=text,
+        elapsed_seconds=elapsed, interactive=True,
+    )
 
 
 def interactive(options: argparse.Namespace | None = None) -> int:
@@ -189,6 +203,8 @@ def interactive(options: argparse.Namespace | None = None) -> int:
         else:
             print(ui._legacy_menu())
         choice = input("\nВыберите пункт: ").strip().lower()
+        if not choice:
+            continue
         if choice == "0":
             return 0
         if choice == "1":
@@ -196,7 +212,7 @@ def interactive(options: argparse.Namespace | None = None) -> int:
             input("\nНажмите Enter для возврата в меню...")
             continue
         if choice == "10":
-            _print_catalog(options)
+            _print_catalog(options, interactive=True)
             input("\nEnter — назад...")
             continue
         if choice == "11":
@@ -206,11 +222,17 @@ def interactive(options: argparse.Namespace | None = None) -> int:
         if choice == "9":
             for fn in (demo_task7, demo_task7_image_saving, demo_task7_transfer,
                        demo_task11, demo_task14, demo_task14_zeros, demo_task14_search_x):
-                _print_solution(fn(), options)
+                started = time.perf_counter()
+                result = fn()
+                elapsed = time.perf_counter() - started
+                _print_solution(result, options, elapsed_seconds=elapsed, interactive=True)
             input("\nНажмите Enter для возврата в меню...")
             continue
         if choice in demos:
-            _print_solution(demos[choice](), options)
+            started = time.perf_counter()
+            result = demos[choice]()
+            elapsed = time.perf_counter() - started
+            _print_solution(result, options, elapsed_seconds=elapsed, interactive=True)
             input("\nНажмите Enter для возврата в меню...")
             continue
         print("Неизвестный пункт меню.")
@@ -277,8 +299,10 @@ def main() -> int:
             parse_ir = classify_task_ir(text, task_hint=task, exam=args.exam)
             print("=== PARSE VIEW (канонический TaskIR) ===")
             print(json.dumps(parse_ir.to_dict(), ensure_ascii=False, indent=2))
+        started = time.perf_counter()
         result = solve_text(text, task, data_file=args.data, sheet=args.sheet, exam=args.exam)
-        _print_solution(result, args, recognized_text=text)
+        elapsed = time.perf_counter() - started
+        _print_solution(result, args, recognized_text=text, elapsed_seconds=elapsed)
         return 0 if result.status == "solved" else 2
     return interactive(args)
 
