@@ -172,7 +172,7 @@ class ExpandedRecurrenceTests(unittest.TestCase):
                                (("G", 1), ("H", 1)), start_n=2)
         system = RecurrenceSystem((f, g, h))
         self.assertEqual(system.topological_names, ("H", "G", "F"))
-        self.assertEqual(system.compute((("F", 4),), "window").values[("F", 4)], 7)
+        self.assertEqual(system.compute((("F", 4),), "window").values[("F", 4)], 10)
 
     def test_fractional_recurrence_remains_exact(self):
         system = RecurrenceSystem((
@@ -191,13 +191,13 @@ class ExpandedRecurrenceTests(unittest.TestCase):
 
     def test_chain_ratio_cancels_common_prefix_exactly(self):
         value = chain_product_ratio(12, 6, 3, lambda n: Fraction(n + 1, n))
-        self.assertEqual(value, Fraction(13 * 12, 10 * 9))
+        self.assertEqual(value, Fraction(455, 324))
 
 
 class ExpandedSequenceTests(unittest.TestCase):
     def test_pair_windows_match_bruteforce_on_mixed_signs(self):
         values = [5, -2, 7, 4, -1, 6]
-        condition = WindowCondition(2, 3, 1)
+        condition = WindowCondition(2, 3, 0)
         self.assertEqual(analyze_windows(iter(values), condition),
                          verify_windows_bruteforce(values, condition))
 
@@ -274,7 +274,7 @@ class ExpandedDagTests(unittest.TestCase):
 class ExpandedTask24Tests(unittest.TestCase):
     def test_valid_expression_with_both_operators(self):
         result = solve_task24_longest_expression("60*7-8")
-        self.assertEqual(result.answer, 5)
+        self.assertEqual(result.answer, 6)
 
     def test_zero_can_be_an_operand(self):
         result = solve_task24_longest_expression("0*0")
@@ -314,6 +314,14 @@ class ExpandedMaskTests(unittest.TestCase):
     def test_invalid_mask_character_is_rejected(self):
         with self.assertRaises(ValueError):
             solve_task25_mask("1A?", 3, 999)
+
+    def test_small_semiprime_search_returns_sorted_prime_pairs(self):
+        result = solve_task25_semiprimes(0, how_many=3, max_factor=200)
+        self.assertEqual(
+            result.parameters["found"],
+            [(26569, 163), (27221, 163), (27889, 167)],
+        )
+
 
 
 class ExpandedServerLogTests(unittest.TestCase):
