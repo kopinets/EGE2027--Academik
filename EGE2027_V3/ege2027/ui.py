@@ -20,14 +20,18 @@ _TOKEN_RE = re.compile(
     re.MULTILINE,
 )
 _STATUS_LABELS = {
-    "solved": "SOLVED", "ok": "OK", "needs_input": "NEEDS INPUT",
-    "partial": "PARTIAL", "error": "ERROR", "internal_error": "ERROR",
+    "solved": "SOLVED", "ok": "OK", "supported": "SUPPORTED",
+    "needs_input": "NEEDS INPUT", "partial": "PARTIAL",
+    "file_partial": "FILE PARTIAL", "helper_only": "HELPER ONLY",
+    "not_ready": "NOT READY", "error": "ERROR", "internal_error": "ERROR",
     "unsupported": "UNSUPPORTED",
 }
 _STATUS_ROLE = {
     "solved": "success", "ok": "success", "supported": "success",
     "needs_input": "warning", "partial": "warning",
-    "error": "error", "internal_error": "error", "unsupported": "error",
+    "file_partial": "warning", "helper_only": "warning",
+    "not_ready": "error", "error": "error", "internal_error": "error",
+    "unsupported": "error",
 }
 _PALETTES = {
     "dark": {
@@ -165,6 +169,10 @@ def _visible_len(value: str) -> int:
     return len(_ANSI_RE.sub("", value))
 
 
+def _color_enabled(force_color: bool, theme: str) -> bool:
+    return bool(force_color and theme != "mono" and "NO_COLOR" not in os.environ)
+
+
 def _paint(value: str, role: str, enabled: bool, theme: str) -> str:
     code = _PALETTES.get(theme, _PALETTES["dark"]).get(role)
     return f"\x1b[{code}m{value}\x1b[0m" if enabled and code else value
@@ -259,10 +267,12 @@ def render_rich(
     width: int | None = None,
     force_color: bool = False,
     stream: Any = None,
+    elapsed_seconds: float | None = None,
+    interactive: bool = False,
 ) -> str:
     """Render a result card without changing the solver's data model."""
     width = terminal_width(width, stream)
-    color = force_color and theme != "mono"
+    color = _color_enabled(force_color, theme)
     if not force_color and stream is not None:
         try:
             color = bool(stream.isatty()) and "NO_COLOR" not in os.environ and theme != "mono"
@@ -272,7 +282,7 @@ def render_rich(
     status_label = _STATUS_LABELS.get(status, status.upper())
     role = _STATUS_ROLE.get(status, "dim")
     confidence = max(0, min(100, int(getattr(result, "confidence", 0) or 0)))
-    filled = max(0, min(10, round(confidence / 10)))
+    filled = max(0, min(10, confidence // 10))
     cell_on, cell_off = ("#", ".") if ascii_mode else ("█", "░")
     bar = cell_on * filled + cell_off * (10 - filled)
     exam = getattr(result, "parameters", {}).get("exam", "2027")
@@ -327,6 +337,12 @@ def render_rich(
             lines, "Исполнение generated code в этой сессии не подтверждено.",
             content_width, prefix="  ",
         )
+    if elapsed_seconds is not None:
+        elapsed = max(0.0, float(elapsed_seconds))
+        lines.append(
+            _paint("Время выполнения:", "dim", color, theme) + " "
+            + _paint(f"{elapsed:.3f} с", "success", color, theme)
+        )
     for item in getattr(result, "checks", []) or []:
         _append_wrapped(lines, f"• {item}", content_width, prefix="  ")
 
@@ -343,7 +359,9 @@ def render_rich(
             for value in values:
                 _append_wrapped(lines, f"• {value}", content_width, prefix="  ")
 
-    lines.append(_paint("Enter — вернуться в меню", "dim", color, theme))
+    footer = ("Enter — вернуться в меню" if interactive
+              else "Команда завершена · справка: EGE2027.py --help")
+    lines.append(_paint(footer, "dim", color, theme))
     return _status_bar(exam, color, theme, ascii_mode) + "\n" + _frame(lines, width, ascii_mode)
 
 def _legacy_menu() -> str:
@@ -368,7 +386,7 @@ def render_menu(
     width: int | None = None, force_color: bool = False,
 ) -> str:
     width = terminal_width(width)
-    color = force_color and theme != "mono"
+    color = _color_enabled(force_color, theme)
     content_width = width - 8
     exam = "2027"
     compact = width < 76
@@ -403,9 +421,10 @@ def render_menu(
 def render_catalog_rich(
     exam: str = "2027", *, ascii_mode: bool = False,
     theme: str = "dark", width: int | None = None, force_color: bool = False,
+    interactive: bool = False,
 ) -> str:
     width = terminal_width(width)
-    color = force_color and theme != "mono"
+    color = _color_enabled(force_color, theme)
     mapping = catalog_for_exam(exam)
     inner_width = width - 4
     number_w, status_w, test_w = 2, (16 if width < 86 else 18), 10
@@ -439,10 +458,9 @@ def render_catalog_rich(
         lines, "T3 pending: полный текущий прогон тестов для строки не подтверждён.",
         inner_width,
     )
-    _append_wrapped(
-        lines, "Enter — вернуться в меню · номер задания указан в первой колонке",
-        inner_width, role="dim", color=color, theme=theme,
-    )
+    footer = ("Enter — назад · номер задания указан в первой колонке" if interactive
+              else "Каталог выведен · справка: EGE2027.py --help")
+    _append_wrapped(lines, footer, inner_width, role="dim", color=color, theme=theme)
     return _status_bar(exam, color, theme, ascii_mode) + "\n" + _frame(lines, width, ascii_mode)
 
 def render_catalog_plain(exam: str = "2027") -> str:
