@@ -49,7 +49,7 @@ _BASE: dict[int, TaskSpec] = {
 _APPROVED_OVERRIDES: dict[int, TaskSpec] = {
     10: TaskSpec(10, "Информационный поиск в текстовом документе", ("condition_text", "odt"), "количество отдельных слов/вхождений", "odt_word_count"),
     12: TaskSpec(12, "Исполнение алгоритма фиксированного исполнителя (строковый редактор — поддерживаемый подтип)", ("condition_text",), "итоговая строка или её характеристика", "string_editor"),
-    13: TaskSpec(13, "Определение адреса сети по IP-адресу и маске подсети", ("condition_text",), "сумма октетов адреса сети", "ipv4_network_address"),
+    13: TaskSpec(13, "IPv4: определение адреса сети по IP-адресу и маске подсети", ("condition_text",), "сумма октетов адреса сети", "ipv4_network_address"),
     23: TaskSpec(23, "Анализ выполнения алгоритма / числовой исполнитель", ("condition_text",), "количество программ или результат выполнения", "number_executor_count"),
     26: TaskSpec(26, "Обработка целочисленной информации с использованием сортировки", ("condition_text", "txt_or_csv"), "результат обработки файла целых чисел", "integer_sorting"),
 }
@@ -143,7 +143,7 @@ def detect_exam_from_markers(text: str, task_hint: int | None = None) -> str | N
         return "ambiguous"
 
     approved_document = (
-        bool(re.search(r"\.odt\b|\bодт\b|глава\s+ii", value))
+        bool(re.search(r"\.odt\b|\bodt\b|\bодт\b|глава\s+ii", value))
         or ("поединок" in value and any(x in value for x in ("отдельное слово", "подсчитать слово", "подсчитайте количество слов")))
         or ("редактор" in value and any(x in value for x in ("заменить", "пока нашлось")))
         or ("заменить(" in value and "пока" in value)
