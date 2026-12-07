@@ -10,7 +10,7 @@ from ege2027.model import Solution
 from ege2027.normalize import normalize_text
 from ege2027.ui import (
     ColorTheme, CodeHighlighter, PanelBuilder, ProgressBar, Sparkline,
-    TableRenderer, TerminalWidth, build_frame, highlight_code, menu_width_changed,
+    TableRenderer, TerminalWidth, build_frame, get_terminal_width, highlight_code, menu_width_changed,
     render_catalog_rich, render_menu, render_plain, render_rich,
     render_runtime_sparkline, render_selftest_progress, should_render_rich, wrap_text,
     _STATUS_ROLE,
@@ -260,7 +260,7 @@ class ResponsiveLayoutTests(unittest.TestCase):
         self.assertNotIn("\x1b[", render_menu(plain=True))
 
     def test_width_change_between_menu_renders_is_detected(self):
-        with patch("ege2027.ui.current_width", side_effect=(80, 140)):
+        with patch("ege2027.ui.get_terminal_width", side_effect=(80, 140)):
             first = render_menu()
             second = render_menu()
         self.assertEqual(len(_visible_lines(first)[0]), 80)
