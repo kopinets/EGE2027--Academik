@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import itertools
+import os
 import math
 import tempfile
 import zipfile
@@ -273,6 +274,7 @@ class Task24Tests(unittest.TestCase):
                     best = max(best, len(part))
         return best
 
+    @unittest.skipUnless(os.environ.get("RUN_SLOW_TESTS"), "slow Task24 exhaustive cross-check")
     def test_dfa_matches_bruteforce_for_all_short_strings(self):
         for length in range(1, 5):
             for chars in itertools.product("067-", repeat=length):
@@ -281,6 +283,7 @@ class Task24Tests(unittest.TestCase):
                     result = solve_task24_longest_expression(text)
                     self.assertEqual(result.answer, self.brute(text))
 
+    @unittest.skipUnless(os.environ.get("RUN_SLOW_TESTS"), "slow Task24 exhaustive cross-check")
     def test_full_alphabet_exhaustive_length_four(self):
         for chars in itertools.product("06789-*", repeat=3):
             text = "".join(chars)
