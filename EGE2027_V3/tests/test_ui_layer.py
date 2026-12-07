@@ -196,10 +196,19 @@ class ResponsiveLayoutTests(unittest.TestCase):
         self.assertIn("справка: EGE2027.py --help", cli_catalog)
 
     def test_command_navigator_switches_to_two_columns_at_100(self):
-        compact = "\n".join(_visible_lines(render_menu(width=80)))
-        expanded = "\n".join(_visible_lines(render_menu(width=100)))
-        self.assertNotIn("│ АНАЛИЗ", compact)
-        self.assertIn("АНАЛИЗ", expanded)
+        compact_lines = _visible_lines(render_menu(width=80))
+        compact = "\n".join(compact_lines)
+        expanded_lines = _visible_lines(render_menu(width=100))
+        expanded = "\n".join(expanded_lines)
+        self.assertIn("АНАЛИЗ", compact)
+        self.assertFalse(any(
+            "СТАРТ" in line and "АНАЛИЗ" in line and " │ " in line
+            for line in compact_lines
+        ))
+        self.assertTrue(any(
+            "СТАРТ" in line and "АНАЛИЗ" in line and " │ " in line
+            for line in expanded_lines
+        ))
         self.assertIn("[10] Каталог заданий", expanded)
         self.assertIn("[1] Решить задачу", expanded)
 
