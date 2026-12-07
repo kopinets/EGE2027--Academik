@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import runpy
 import time
@@ -234,6 +235,61 @@ def _solve_interactively(options: argparse.Namespace | None = None) -> None:
     )
 
 
+def _read_menu_choice(
+    options: argparse.Namespace | None,
+    rich: bool,
+    initial_width: int | None,
+) -> tuple[str, int | None]:
+    """Wait for a menu choice while redrawing immediately after console resize."""
+    prompt = "\nВыберите пункт: "
+    if not (rich and os.name == "nt" and sys.stdin.isatty()):
+        return input(prompt).strip().lower(), initial_width
+
+    import msvcrt
+
+    buffer = ""
+    active_width = initial_width
+    sys.stdout.write(prompt)
+    sys.stdout.flush()
+
+    while True:
+        current_width = ui.terminal_width(options.width, stream=sys.stdout)
+        if ui.menu_width_changed(active_width, current_width):
+            sys.stdout.write("\x1b[2J\x1b[H")
+            sys.stdout.write(ui.render_menu(
+                ascii_mode=options.ascii, theme=options.theme,
+                width=current_width, force_color=True,
+            ))
+            sys.stdout.write(prompt + buffer)
+            sys.stdout.flush()
+            active_width = current_width
+
+        if not msvcrt.kbhit():
+            time.sleep(0.05)
+            continue
+
+        character = msvcrt.getwch()
+        if character in ("\x00", "\xe0"):
+            msvcrt.getwch()
+            continue
+        if character in ("\r", "\n"):
+            sys.stdout.write("\n")
+            sys.stdout.flush()
+            return buffer.strip().lower(), active_width
+        if character == "\x03":
+            raise KeyboardInterrupt
+        if character == "\b":
+            if buffer:
+                buffer = buffer[:-1]
+                sys.stdout.write("\b \b")
+                sys.stdout.flush()
+            continue
+        if character.isprintable():
+            buffer += character
+            sys.stdout.write(character)
+            sys.stdout.flush()
+
+
 def interactive(options: argparse.Namespace | None = None) -> int:
     demos = {
         "2": demo_task7,
@@ -251,7 +307,7 @@ def interactive(options: argparse.Namespace | None = None) -> int:
         rich = _rich_enabled(options)
         menu_width: int | None = None
         if rich:
-            menu_width = ui.terminal_width(options.width)
+            menu_width = ui.terminal_width(options.width, stream=sys.stdout)
             if ui.menu_width_changed(last_menu_width, menu_width):
                 print("\x1b[2J\x1b[H", end="", flush=True)
             last_menu_width = menu_width
@@ -265,7 +321,9 @@ def interactive(options: argparse.Namespace | None = None) -> int:
             # Keep the legacy banner/menu byte stream unchanged in plain mode.
             print(BANNER)
             print(ui._legacy_menu())
-        choice = input("\nВыберите пункт: ").strip().lower()
+        choice, last_menu_width = _read_menu_choice(
+            options, rich, menu_width if rich else last_menu_width,
+        )
         if not choice and rich:
             continue
         if choice == "0":

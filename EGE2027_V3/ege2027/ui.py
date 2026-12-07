@@ -87,8 +87,10 @@ def should_render_rich(
 
 
 def current_width(stream: Any = None) -> int:
-    """Read the visible terminal width on every call; never cache it."""
+    """Measure the visible terminal window (not the backing screen buffer)."""
     columns: int | None = None
+    target = sys.stdout if stream is None else stream
+
     if os.name == "nt":
         try:
             class _COORD(ctypes.Structure):
@@ -116,38 +118,51 @@ def current_width(stream: Any = None) -> int:
             kernel32.GetConsoleScreenBufferInfo.argtypes = [
                 ctypes.c_void_p, ctypes.POINTER(_CONSOLE_SCREEN_BUFFER_INFO)
             ]
-            handle = kernel32.GetStdHandle(ctypes.c_ulong(-11).value)
+
+            try:
+                import msvcrt
+                handle = ctypes.c_void_p(msvcrt.get_osfhandle(target.fileno()))
+            except (AttributeError, OSError, TypeError, ValueError):
+                handle = kernel32.GetStdHandle(ctypes.c_ulong(-11).value)
+
             info = _CONSOLE_SCREEN_BUFFER_INFO()
-            if kernel32.GetConsoleScreenBufferInfo(handle, ctypes.byref(info)):
+            if handle and kernel32.GetConsoleScreenBufferInfo(handle, ctypes.byref(info)):
                 visible = int(info.srWindow.Right - info.srWindow.Left + 1)
-                columns = visible if visible > 0 else int(info.dwSize.X)
-        except (AttributeError, OSError, TypeError, ValueError):
+                columns = visible if visible > 0 else None
+        except (AttributeError, OSError, TypeError, ValueError, OverflowError):
             columns = None
+
     if columns is None:
         try:
-            columns = int(shutil.get_terminal_size((100, 24)).columns)
-        except (OSError, ValueError, TypeError):
-            columns = 100
-    return max(64, min(140, columns))
+            columns = int(os.get_terminal_size(target.fileno()).columns)
+        except (AttributeError, OSError, TypeError, ValueError):
+            try:
+                columns = int(shutil.get_terminal_size((80, 24)).columns)
+            except (OSError, ValueError, TypeError):
+                columns = 80
+
+    return max(64, min(200, columns))
 
 
 def get_terminal_width(
     override: int | None = None, stream: Any = None,
 ) -> int:
-    """Return an explicit width override or measure the visible console now."""
+    """Return the current visible console width, clamped to 64–200 columns."""
     if override is not None:
-        if override < 40:
+        requested = int(override)
+        if requested < 40:
             raise ValueError("--width должен быть не меньше 40")
-        return max(64, min(140, int(override)))
+        return max(64, min(200, requested))
     return current_width(stream)
 
 
 def terminal_width(width: int | None = None, stream: Any = None) -> int:
-    """Resolve an explicit test/CLI width or measure the current console anew."""
+    """Resolve a test/CLI override or measure the visible terminal window."""
     if width is not None:
-        if width < 40:
+        requested = int(width)
+        if requested < 40:
             raise ValueError("--width должен быть не меньше 40")
-        return max(64, min(140, int(width)))
+        return max(64, min(200, requested))
     return get_terminal_width(stream=stream)
 
 
@@ -157,7 +172,7 @@ def menu_width_changed(previous_width: int | None, current: int) -> bool:
 
 
 def wrap_text(value: str, width: int) -> list[str]:
-    """Wrap visible content text, never an already assembled frame."""
+    """Wrap text at a fixed width; retained for code fragments and compatibility."""
     if width < 1:
         raise ValueError("Ширина переноса должна быть положительной")
     if not value:
@@ -170,6 +185,30 @@ def wrap_text(value: str, width: int) -> list[str]:
         )
         result.extend(wrapped or [""])
     return result
+
+
+def wrap_words(value: str, width: int) -> list[str]:
+    """Wrap prose at whitespace boundaries without truncating or splitting words."""
+    if width < 1:
+        raise ValueError("Ширина переноса должна быть положительной")
+    if not value:
+        return [""]
+    output: list[str] = []
+    for source_line in value.splitlines() or [""]:
+        words = source_line.split()
+        if not words:
+            output.append("")
+            continue
+        current = ""
+        for word in words:
+            candidate = word if not current else current + " " + word
+            if current and len(candidate) > width:
+                output.append(current)
+                current = word
+            else:
+                current = candidate
+        output.append(current)
+    return output
 
 
 def _visible_len(value: str) -> int:
@@ -247,33 +286,60 @@ def _exam_label(exam: Any) -> str:
     return value
 
 
+def prepare_status_bar(
+    width: int, exam: Any = "2027", version: str = "4.0.0-dev",
+    python_version: str | None = None, ascii_mode: bool = False,
+) -> str:
+    """Choose the status-bar detail level from the outer terminal width."""
+    label = _exam_label(exam)
+    separator = " | " if ascii_mode else " · "
+    py_version = python_version or f"{sys.version_info.major}.{sys.version_info.minor}"
+    if width >= 120:
+        return (
+            f"EGE2027 V4{separator}{version}{separator}карта: {label}"
+            f"{separator}offline{separator}Python {py_version}"
+        )
+    if width >= 80:
+        return f"EGE2027 V4{separator}{version}{separator}{label}{separator}offline"
+    return f"EGE2027 V4{separator}offline"
+
+
 def _status_bar(
     exam: Any, color: bool, theme: str, ascii_mode: bool = False,
     version: str = "4.0.0-dev", python_version: str | None = None,
     width: int | None = None,
 ) -> str:
+    resolved = get_terminal_width() if width is None else width
     label = _exam_label(exam)
     py_version = python_version or f"{sys.version_info.major}.{sys.version_info.minor}"
     separator = " | " if ascii_mode else " · "
-    map_prefix = f"{separator}карта: "
-    raw_full_length = len(
-        "EGE2027 V4" + separator + version + map_prefix + label
-        + separator + "offline" + separator + "Python " + py_version
-    )
-    if width is not None and raw_full_length > width:
-        map_prefix = separator
     accent = ColorTheme(color, theme)
-    bar = (
-        accent.paint("EGE2027 V4", "header", bold=True)
-        + _paint(f"{separator}{version}" + map_prefix, "dim", color, theme)
-        + accent.paint(label, "header", bold=True)
-        + _paint(f"{separator}offline{separator}Python {py_version}", "dim", color, theme)
-    )
-    visible_length = len(
-        "EGE2027 V4" + separator + version + map_prefix + label
-        + separator + "offline" + separator + "Python " + py_version
-    )
-    return bar + (" " * max(0, width - visible_length) if width is not None else "")
+
+    if resolved >= 120:
+        bar = (
+            accent.paint("EGE2027 V4", "header", bold=True)
+            + _paint(f"{separator}{version}{separator}карта: ", "dim", color, theme)
+            + accent.paint(label, "header", bold=True)
+            + _paint(f"{separator}offline{separator}Python {py_version}", "dim", color, theme)
+        )
+    elif resolved >= 80:
+        bar = (
+            accent.paint("EGE2027 V4", "header", bold=True)
+            + _paint(f"{separator}{version}{separator}", "dim", color, theme)
+            + accent.paint(label, "header", bold=True)
+            + _paint(f"{separator}offline", "dim", color, theme)
+        )
+    else:
+        bar = (
+            accent.paint("EGE2027 V4", "header", bold=True)
+            + _paint(f"{separator}offline", "dim", color, theme)
+        )
+
+    visible_length = len(prepare_status_bar(
+        resolved, exam, version, py_version, ascii_mode,
+    ))
+    inner_width = max(0, resolved - 4)
+    return bar + (" " * max(0, inner_width - visible_length))
 
 
 def _section_header(title: str, width: int, ascii_mode: bool) -> str:
@@ -301,7 +367,7 @@ def _append_wrapped(
     prefix: str = "",
 ) -> None:
     available = max(1, width - len(prefix))
-    for part in wrap_text(value, available):
+    for part in wrap_words(value, available):
         rendered = prefix + part
         lines.append(_paint(rendered, role, color, theme) if role else rendered)
 
@@ -368,7 +434,7 @@ def _answer_spotlight(
     header = "ОТВЕТ"
     raw_lines.append(vertical + header.center(border_width - 2) + vertical)
     available = max(1, border_width - 10)
-    answer_parts = wrap_text(value, available)
+    answer_parts = wrap_words(value, available)
     for part in answer_parts:
         display = f">>> {part} <<<"
         raw_lines.append(vertical + display.center(border_width - 2) + vertical)
@@ -429,7 +495,8 @@ def render_rich(
     inner_width = width - 4
     title = f"№{result.task if result.task is not None else '?'} · {result.family} · {_exam_label(exam)}"
 
-    lines: list[str] = [_fit_line(title, content_width)]
+    lines: list[str] = []
+    _append_wrapped(lines, title, content_width)
     status_line = (
         _paint("Статус:", "dim", color, theme) + " "
         + _paint(status_label, role, color, theme)
@@ -502,7 +569,7 @@ def render_rich(
               else "Команда завершена · справка: EGE2027.py --help")
     lines.append(_paint(footer, "dim", color, theme))
     lines.insert(
-        0, _status_bar(exam, color, theme, ascii_mode, width=inner_width)
+        0, _status_bar(exam, color, theme, ascii_mode, width=width)
     )
     return _frame(lines, width, ascii_mode)
 
@@ -537,6 +604,47 @@ def _menu_line(
     )
 
 
+def _menu_item_lines(item: str, width: int) -> list[str]:
+    """Wrap one menu entry before applying its semantic colour."""
+    match = re.match(r"^(\s*\[[^]]+\]\s*)(.*)$", item)
+    if match is None:
+        return wrap_words(item, width)
+    prefix, body = match.groups()
+    return [
+        prefix + part if index == 0 else " " * len(prefix) + part
+        for index, part in enumerate(wrap_words(body, max(1, width - len(prefix))))
+    ]
+
+
+def _merge_menu_columns(
+    left_items: Sequence[tuple[str, str | None]],
+    right_items: Sequence[tuple[str, str | None]],
+    column_width: int, color: bool, theme: str, separator: str,
+) -> list[str]:
+    """Wrap each column independently, then merge matching physical rows."""
+    prepared = []
+    for items in (left_items, right_items):
+        column = []
+        for value, role in items:
+            parts = wrap_words(value, column_width) if role == "header" else _menu_item_lines(value, column_width)
+            column.append((parts, role))
+        prepared.append(column)
+
+    lines: list[str] = []
+    for index in range(max(len(prepared[0]), len(prepared[1]))):
+        left_parts, left_role = prepared[0][index] if index < len(prepared[0]) else ([], None)
+        right_parts, right_role = prepared[1][index] if index < len(prepared[1]) else ([], None)
+        for row_index in range(max(len(left_parts), len(right_parts), 1)):
+            left = left_parts[row_index] if row_index < len(left_parts) else ""
+            right = right_parts[row_index] if row_index < len(right_parts) else ""
+            left_rendered = _menu_line(left, left_role, color, theme) if left else ""
+            right_rendered = _menu_line(right, right_role, color, theme) if right else ""
+            left_rendered += " " * max(0, column_width - _visible_len(left_rendered))
+            right_rendered += " " * max(0, column_width - _visible_len(right_rendered))
+            lines.append(left_rendered + separator + right_rendered)
+    return lines
+
+
 def render_menu(
     *, ascii_mode: bool = False, theme: str = "dark",
     width: int | None = None, force_color: bool = False,
@@ -544,83 +652,87 @@ def render_menu(
 ) -> str:
     if plain:
         return _legacy_menu()
+
     width = terminal_width(width)
     color = _color_enabled(force_color, theme)
-    content_width = width - 8
     inner_width = width - 4
-    exam = "2027"
-    heading = "Главное меню"
+    lines = wrap_words("Главное меню", inner_width)
+
+    left_items = (
+        ("СТАРТ", "header"),
+        ("[1] Решить задачу", None),
+        ("ДЕМОНСТРАЦИИ", "header"),
+        ("[2–8] Аудио, изображение, алфавит", None),
+        ("[9] Все демонстрации", None),
+        ("ЛЕГЕНДА", "header"),
+        ("SOLVED / OK — готов ответ", "success"),
+        ("NEEDS INPUT — нужны данные", "warning"),
+        ("ERROR — ошибка / нет решения", "error"),
+    )
+    right_items = (
+        ("АНАЛИЗ", "header"),
+        ("[10] Каталог заданий", None),
+        ("[11] Автоматические тесты", None),
+        ("УПРАВЛЕНИЕ", "header"),
+        ("[0] Выход", None),
+        ("РЕЖИМ", "header"),
+        ("Локальная обработка", "dim"),
+        ("Без сетевых запросов", "dim"),
+        ("Карта: ЕГЭ-2027", "dim"),
+    )
 
     if width >= 100:
-        column_width = (content_width - 3) // 2
-        left_items = (
+        column_width = (inner_width - 3) // 2
+        lines.extend(_merge_menu_columns(
+            left_items, right_items, column_width, color, theme,
+            " | " if ascii_mode else " │ ",
+        ))
+    else:
+        single_items = (
             ("СТАРТ", "header"),
             ("[1] Решить задачу", None),
             ("ДЕМОНСТРАЦИИ", "header"),
             ("[2–8] Аудио, изображение, алфавит", None),
             ("[9] Все демонстрации", None),
-            ("ЛЕГЕНДА", "header"),
-            ("SOLVED / OK — готов ответ", "success"),
-            ("NEEDS INPUT — нужны данные", "warning"),
-            ("ERROR — ошибка / нет решения", "error"),
-        )
-        right_items = (
             ("АНАЛИЗ", "header"),
             ("[10] Каталог заданий", None),
             ("[11] Автоматические тесты", None),
             ("УПРАВЛЕНИЕ", "header"),
             ("[0] Выход", None),
+            ("ЛЕГЕНДА", "header"),
+            ("SOLVED / OK — готов ответ", "success"),
+            ("NEEDS INPUT — нужны данные", "warning"),
+            ("ERROR — ошибка / нет решения", "error"),
             ("РЕЖИМ", "header"),
             ("Локальная обработка", "dim"),
             ("Без сетевых запросов", "dim"),
             ("Карта: ЕГЭ-2027", "dim"),
         )
-        lines = [_fit_line(heading, content_width)]
-        for index in range(max(len(left_items), len(right_items))):
-            left, left_role = left_items[index] if index < len(left_items) else ("", None)
-            right, right_role = right_items[index] if index < len(right_items) else ("", None)
-            left_text = _menu_line(_fit_line(left, column_width), left_role, color, theme)
-            right_text = _menu_line(_fit_line(right, column_width), right_role, color, theme)
-            left_text += " " * max(0, column_width - _visible_len(left_text))
-            right_text += " " * max(0, column_width - _visible_len(right_text))
-            lines.append(left_text + " │ " + right_text)
-    else:
-        compact = width < 76
-        lines = [_fit_line(heading, content_width)]
-        for item, role in (
-            ("СТАРТ", "header"),
-            ("[1] Решить задачу · номер 1–27 или AUTO", None),
-            ("ДЕМОНСТРАЦИИ", "header"),
-            (
-                "[2–8] Примеры №7, №11 и №14" if compact
-                else "[2–8] Аудио, изображение, передача данных, алфавит и системы счисления",
-                None,
-            ),
-            ("[9] Все демонстрации", None),
-            ("ИНСТРУМЕНТЫ", "header"),
-            ("[10] Каталог заданий", None),
-            ("[11] Автоматические тесты", None),
-            ("[0] Выход", None),
-            ("ЛЕГЕНДА", "header"),
-            ("SOLVED / OK — готов ответ", "success"),
-            ("NEEDS INPUT / PARTIAL — требуются данные", "warning"),
-            ("ERROR / UNSUPPORTED — ошибка или нет решения", "error"),
-            ("Пример: solve --task 13 --text \"IP и маска...\"", None),
-        ):
-            if item.lstrip().startswith("["):
-                lines.append(_menu_line(item, role, color, theme))
-            else:
-                _append_wrapped(lines, item, content_width, role=role, color=color, theme=theme)
+        for item, role in single_items:
+            for part in _menu_item_lines(item, inner_width):
+                if part.lstrip().startswith("["):
+                    lines.append(_menu_line(part, role, color, theme))
+                else:
+                    lines.append(_paint(part, role or "dim", color, theme))
 
-    footer = render_footer(
+    lines.extend(render_footer(
         "Enter — обновить экран · номер — выбрать · 0 — выход",
-        width=content_width, ascii_mode=ascii_mode, color=color, theme=theme,
-    )
-    lines.extend(footer.splitlines())
-    lines.insert(
-        0, _status_bar(exam, color, theme, ascii_mode, width=inner_width)
-    )
+        width=width, ascii_mode=ascii_mode, color=color, theme=theme,
+    ).splitlines())
+    lines.insert(0, _status_bar("2027", color, theme, ascii_mode, width=width))
     return _frame(lines, width, ascii_mode)
+
+
+def render_menu_rich(
+    width: int | None = None, *, ascii_mode: bool = False,
+    theme: str = "dark", force_color: bool = False, plain: bool = False,
+) -> str:
+    """Explicit rich-menu API retained alongside the render_menu facade."""
+    return render_menu(
+        ascii_mode=ascii_mode, theme=theme, width=width,
+        force_color=force_color, plain=plain,
+    )
+
 
 def render_catalog_rich(
     exam: str = "2027", *, ascii_mode: bool = False,
@@ -632,7 +744,7 @@ def render_catalog_rich(
     mapping = catalog_for_exam(exam)
     inner_width = width - 4
     number_w, status_w, test_w = 3, 12, 8
-    family_w = max(12, min(40, inner_width - number_w - status_w - test_w - 6))
+    family_w = max(1, inner_width - number_w - status_w - test_w - 3)
     separator = "-" if ascii_mode else "─"
     display_exam = _exam_label(exam)
     header = (
@@ -645,7 +757,7 @@ def render_catalog_rich(
         separator * inner_width,
     ]
     for number, (family, status) in mapping.items():
-        parts = wrap_text(family, family_w)
+        parts = wrap_words(family, family_w)
         test_label = "T3 OK" if status == "supported" else "PENDING"
         for index, part in enumerate(parts):
             first_cell = f"{number:>{number_w}}" if index == 0 else " " * number_w
@@ -666,7 +778,7 @@ def render_catalog_rich(
               else "Каталог выведен · справка: EGE2027.py --help")
     _append_wrapped(lines, footer, inner_width, role="dim", color=color, theme=theme)
     lines.insert(
-        0, _status_bar(exam, color, theme, ascii_mode, width=inner_width)
+        0, _status_bar(exam, color, theme, ascii_mode, width=width)
     )
     return _frame(lines, width, ascii_mode)
 
@@ -802,12 +914,12 @@ def render_selftest_progress(
     state = "RUNNING" if event == "start" else "LAST"
     suffix = f"{state}: {name}" if name else "RUNNING: test suite"
     base = f"SELFTEST {bar} {counters}  {suffix}"
-    plain_text = base[:resolved]
+    wrapped = wrap_words(base, resolved)
     if plain:
-        return plain_text
+        return "\n".join(wrapped)
     color = _color_enabled(force_color, theme)
     status_role = "error" if any(int(counts.get(k, 0)) for k in ("FAIL", "ERROR", "TIMEOUT")) else "success"
-    return _paint(plain_text, status_role, color, theme)
+    return "\n".join(_paint(line, status_role, color, theme) for line in wrapped)
 
 
 def render_runtime_sparkline(

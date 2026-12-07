@@ -11,8 +11,9 @@ from ege2027.normalize import normalize_text
 from ege2027.ui import (
     ColorTheme, CodeHighlighter, PanelBuilder, ProgressBar, Sparkline,
     TableRenderer, TerminalWidth, build_frame, highlight_code, menu_width_changed,
-    render_catalog_rich, render_menu, render_plain, render_rich,
-    render_runtime_sparkline, render_selftest_progress, should_render_rich, wrap_text,
+    prepare_status_bar, render_catalog_rich, render_menu, render_menu_rich,
+    render_plain, render_rich, render_runtime_sparkline, render_selftest_progress,
+    should_render_rich, wrap_text, wrap_words,
     _STATUS_ROLE,
 )
 
@@ -92,7 +93,7 @@ class ResponsiveLayoutTests(unittest.TestCase):
             code_verified=True,
         )
         for requested_width in (64, 80, 100, 120, 140, 200):
-            expected_width = min(requested_width, 140)
+            expected_width = min(requested_width, 200)
             screens = (
                 render_menu(width=requested_width, force_color=True),
                 render_rich(result, width=requested_width, force_color=True),
@@ -110,21 +111,22 @@ class ResponsiveLayoutTests(unittest.TestCase):
                 ))
                 self.assertEqual(len(lines[1][2:-2]), expected_width - 4)
 
-    def test_terminal_width_is_clamped_to_64_140(self):
+    def test_terminal_width_is_clamped_to_64_200(self):
         from ege2027.ui import terminal_width
         self.assertEqual(terminal_width(40), 64)
         self.assertEqual(terminal_width(64), 64)
         self.assertEqual(terminal_width(140), 140)
-        self.assertEqual(terminal_width(200), 140)
+        self.assertEqual(terminal_width(200), 200)
+        self.assertEqual(terminal_width(240), 200)
 
     def test_status_bar_and_panel_table_structure(self):
         result = Solution(
             16, "рекуррентные функции", "iterate", "solved", 37861,
             steps=["Первый шаг", "Второй шаг"], confidence=96,
         )
-        menu = _visible_lines(render_menu(width=80))
-        card = _visible_lines(render_rich(result, width=80))
-        catalog = _visible_lines(render_catalog_rich("approved2027", width=80))
+        menu = _visible_lines(render_menu(width=120))
+        card = _visible_lines(render_rich(result, width=120))
+        catalog = _visible_lines(render_catalog_rich("approved2027", width=120))
 
         status_lines = (menu[1][2:-2], card[1][2:-2], catalog[1][2:-2])
         for status_line in status_lines:
@@ -265,18 +267,124 @@ class ResponsiveLayoutTests(unittest.TestCase):
         self.assertNotIn("\x1b[", render_menu(plain=True))
 
     def test_width_change_between_menu_renders_is_detected(self):
-        with patch("ege2027.ui.get_terminal_width", side_effect=(80, 140)):
+        with patch("ege2027.ui.get_terminal_width", side_effect=(80, 200)):
             first = render_menu()
             second = render_menu()
         first_lines = _visible_lines(first)
         second_lines = _visible_lines(second)
         self.assertEqual(len(first_lines[0]), 80)
-        self.assertEqual(len(second_lines[0]), 140)
+        self.assertEqual(len(second_lines[0]), 200)
         self.assertEqual(len(first_lines[1][2:-2]), 76)
-        self.assertEqual(len(second_lines[1][2:-2]), 136)
+        self.assertEqual(len(second_lines[1][2:-2]), 196)
         self.assertFalse(menu_width_changed(80, 80))
-        self.assertTrue(menu_width_changed(80, 140))
-        self.assertFalse(menu_width_changed(None, 140))
+        self.assertTrue(menu_width_changed(80, 200))
+        self.assertFalse(menu_width_changed(None, 200))
+
+
+class AdaptiveLayoutTests(unittest.TestCase):
+    def _assert_frame_fits(self, output, width):
+        lines = _visible_lines(output)
+        self.assertTrue(lines)
+        self.assertTrue(all(len(line) == width for line in lines))
+        self.assertTrue(lines[0].startswith("┌") and lines[0].endswith("┐"))
+        self.assertTrue(lines[-1].startswith("└") and lines[-1].endswith("┘"))
+
+    def test_menu_at_width_64(self):
+        output = render_menu_rich(64)
+        self._assert_frame_fits(output, 64)
+        self.assertIn("EGE2027 V4 · offline", output)
+        self.assertNotIn("4.0.0-dev", output)
+
+    def test_menu_at_width_80(self):
+        output = render_menu_rich(80)
+        self._assert_frame_fits(output, 80)
+        self.assertIn("4.0.0-dev", output)
+        self.assertIn("АНАЛИЗ", output)
+        self.assertNotIn("карта: ЕГЭ-2027", output)
+
+    def test_menu_at_width_100_uses_two_columns(self):
+        output = render_menu_rich(100)
+        self._assert_frame_fits(output, 100)
+        lines = _visible_lines(output)
+        self.assertTrue(any("СТАРТ" in line and "АНАЛИЗ" in line and " │ " in line
+                            for line in lines))
+
+    def test_menu_at_width_120(self):
+        output = render_menu_rich(120)
+        self._assert_frame_fits(output, 120)
+        self.assertIn("карта: ЕГЭ-2027", output)
+        self.assertIn("Python ", output)
+
+    def test_menu_at_width_200(self):
+        output = render_menu_rich(200)
+        self._assert_frame_fits(output, 200)
+        self.assertIn("СТАРТ", output)
+        self.assertIn("АНАЛИЗ", output)
+
+
+    def test_ascii_two_column_menu_uses_ascii_separators(self):
+        output = render_menu_rich(100, ascii_mode=True)
+        self._assert_frame_fits(output, 100)
+        self.assertIn(" | ", output)
+        self.assertNotIn(" │ ", output)
+
+    def test_catalog_wraps_long_titles_without_overflow(self):
+        output = render_catalog_rich("approved2027", width=80)
+        self._assert_frame_fits(output, 80)
+        lines = _visible_lines(output)
+        long_row = next(
+            index for index, line in enumerate(lines)
+            if line.startswith("│  12 ") and "Исполнение алгоритма" in line
+        )
+        self.assertIn("Исполнение алгоритма", lines[long_row])
+        self.assertTrue(any("подтип" in line for line in lines[long_row + 1:long_row + 4]))
+
+    def test_status_bar_adapts_to_outer_width(self):
+        bar_120 = prepare_status_bar(120)
+        bar_80 = prepare_status_bar(80)
+        bar_60 = prepare_status_bar(60)
+        self.assertGreater(len(bar_120), len(bar_80))
+        self.assertGreater(len(bar_80), len(bar_60))
+        self.assertIn("карта: ЕГЭ-2027", bar_120)
+        self.assertIn("Python ", bar_120)
+        self.assertNotIn("Python ", bar_80)
+        self.assertNotIn("4.0.0-dev", bar_60)
+
+    def test_solution_card_wraps_long_sections(self):
+        result = Solution(
+            13, "IPv4", "network", "solved", 336,
+            steps=["Определяем адрес сети по IP-адресу и маске подсети " * 3],
+            formulas=["network = address AND subnet_mask"],
+            code="def solve_network(address, subnet_mask):\n    return address & subnet_mask\n"
+                 + "    # " + "explanatory_code_token_" * 8,
+            checks=["Проверяем каждый октет и подтверждаем сумму результата"],
+            confidence=100,
+            code_verified=True,
+        )
+        output = render_rich(result, width=64, interactive=True)
+        self._assert_frame_fits(output, 64)
+        self.assertIn("Ход решения", output)
+        self.assertIn("Формулы", output)
+        self.assertIn("Проверка", output)
+        self.assertIn("PYTHON-КОД", output)
+
+    def test_selftest_progress_wraps_instead_of_truncating(self):
+        progress = {
+            "event": "complete", "completed": 100, "total": 100,
+            "counts": {"PASS": 100, "FAIL": 0, "ERROR": 0, "TIMEOUT": 0},
+            "name": "test_with_a_long_descriptive_identifier_that_must_remain_visible",
+        }
+        output = render_selftest_progress(progress, width=64, plain=True)
+        lines = output.splitlines()
+        self.assertTrue(lines)
+        self.assertTrue(all(len(line) <= 64 for line in lines))
+        self.assertIn("must_remain_visible", output)
+
+    def test_prose_wrap_preserves_word_boundaries(self):
+        self.assertEqual(
+            wrap_words("Длинное название заданий", 10),
+            ["Длинное", "название", "заданий"],
+        )
 
 
 class NormalizationMojibakeTests(unittest.TestCase):
