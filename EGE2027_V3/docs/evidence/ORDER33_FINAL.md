@@ -48,59 +48,29 @@ File: `EGE2027_V3/tests/test_ui_layer.py`
 - Resize checks assert the outer widths (80, 140) and the corresponding inner status widths (76, 136).
 - The earlier number-cell assertion remains `catalog[header_index + 2][2:5] == "  1"`; it skips the two-character frame prefix without weakening the expected cell text.
 
-## Python sandbox verification actually performed
+## Python check actually performed
 
-Runtime: Python 3.13.5 on Linux. This environment did not contain a checkout of the private repository; the checks below are explicit harnesses built from the fetched UI code and are not represented as a full project test run.
+Runtime: Python 3.13.5 on Linux. No complete checkout of the private repository
+was available in the Python runtime, so the exact repository modules and test
+suite were not imported or executed.
 
-### Layout harness
-
-```
-test_catalog_number_cell_offset ... ok
-test_status_row_inside_frame_and_compact ... ok
-test_widths_menu_and_catalog ... ok
-
-Ran 3 tests in 0.008s
-
-OK
-UI_LAYOUT_HARNESS: tests=3 failures=0 errors=0
-```
-
-Widths covered: 64, 80, 100, 120, 140 and the 200-request clamp to 140. Menu/catalog rows all had one uniform outer width; the status row was inside the border. Catalog number-cell offset passed.
-
-### Resize provider harness
+A standalone geometry check of the status-row/frame invariant was run using a
+minimal implementation of the same widths and padding rules. This checks the
+arithmetic of the proposed layout; it is not a test of the repository module.
 
 ```
-test_width_change_between_menu_renders_is_detected: PASS
-width_sequence=80->140; frame_widths=80,140; status_inner_widths=76,136
+width=64: frame=[64, 64, 64], status_inner=60
+width=80: frame=[80, 80, 80], status_inner=76
+width=100: frame=[100, 100, 100], status_inner=96
+width=120: frame=[120, 120, 120], status_inner=116
+width=140: frame=[140, 140, 140], status_inner=136
+PYTHON_STATUS_FRAME_GEOMETRY: PASS
 ```
 
-### Text geometry sample
-
-```
-MENU WIDTH=64
-┌──────────────────────────────────────────────────────────────┐
-│ EGE2027 V4 · 4.0.0-dev · ЕГЭ-2027 · offline · Python 3.13    │
-│ Главное меню                                                 │
-...
-line_lengths: [64] status_row_inside_frame: True
-
-MENU WIDTH=140
-┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ EGE2027 V4 · 4.0.0-dev · карта: ЕГЭ-2027 · offline · Python 3.13                                                                         │
-...
-line_lengths: [140] status_row_inside_frame: True
-```
-
-### Syntax snippets and numeric boundary
-
-```
-COMPILE_CHANGED_UI_SNIPPETS: PASS
-COMPILE_CHANGED_TEST_METHODS: PASS
-COMPILE_FRAME_INSERTION_SNIPPET: PASS
-FRACTION_TO_FLOAT_BOUNDARY: PASS (Fraction(3, 2) -> 1.5)
-```
-
-These are snippet-level checks, not `py_compile` of the complete repository files.
+This verification does not establish that the committed full `ui.py` or
+`test_ui_layer.py` compiles, nor that the actual project tests pass. No
+full-file `py_compile`, `compileall`, `pytest`, guarded unittest, or
+owner Python 3.12.10 T3 was executed after these changes.
 
 ## P2 audit — no new failing evidence in the supplied T3
 

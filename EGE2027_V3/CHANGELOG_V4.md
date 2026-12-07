@@ -53,5 +53,5 @@ No release tag has been created. No merge to `main` has been performed.
 - Updated responsive UI tests to assert that the status header is framed and that menu/catalog/card rows retain a uniform width from 64 to 140 columns.
 - Removed the unused `get_terminal_width` import from the UI tests; the resize regression patches the provider by target string.
 - The interactive loop continues to query the current terminal width before each menu redraw and clears the display when the measured width changes.
-- Isolated Python 3.13.5 layout harness: 3/3 checks PASS; width sequence 80→140 PASS. These harness checks do not replace the owner Python 3.12.10 T3.
+- Standalone Python 3.13.5 geometry check of the status-row/frame width arithmetic: PASS for widths 64/80/100/120/140. This is not a repository test or full-file compile and does not replace the owner Python 3.12.10 T3.
 - Full current-HEAD compileall, lint, unittest, CLI, inventory and Windows cmd.exe manual resize screenshot remain pending. No release tag or merge.
