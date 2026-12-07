@@ -131,13 +131,24 @@ def current_width(stream: Any = None) -> int:
     return max(64, min(140, columns))
 
 
+def get_terminal_width(
+    override: int | None = None, stream: Any = None,
+) -> int:
+    """Return an explicit width override or measure the visible console now."""
+    if override is not None:
+        if override < 40:
+            raise ValueError("--width должен быть не меньше 40")
+        return max(64, min(140, int(override)))
+    return current_width(stream)
+
+
 def terminal_width(width: int | None = None, stream: Any = None) -> int:
     """Resolve an explicit test/CLI width or measure the current console anew."""
     if width is not None:
         if width < 40:
             raise ValueError("--width должен быть не меньше 40")
         return max(64, min(140, int(width)))
-    return current_width(stream)
+    return get_terminal_width(stream=stream)
 
 
 def menu_width_changed(previous_width: int | None, current: int) -> bool:
@@ -218,7 +229,7 @@ class TerminalWidth:
 
     @staticmethod
     def get(stream: Any = None) -> int:
-        return current_width(stream)
+        return get_terminal_width(stream=stream)
 
     @staticmethod
     def resolve(width: int | None = None, stream: Any = None) -> int:
@@ -239,17 +250,19 @@ def _exam_label(exam: Any) -> str:
 def _status_bar(
     exam: Any, color: bool, theme: str, ascii_mode: bool = False,
     version: str = "4.0.0-dev", python_version: str | None = None,
+    width: int | None = None,
 ) -> str:
     label = _exam_label(exam)
     py_version = python_version or f"{sys.version_info.major}.{sys.version_info.minor}"
     separator = " | " if ascii_mode else " · "
     accent = ColorTheme(color, theme)
-    return (
+    bar = (
         accent.paint("EGE2027 V4", "header", bold=True)
         + _paint(f"{separator}{version}{separator}карта: ", "dim", color, theme)
         + accent.paint(label, "header", bold=True)
         + _paint(f"{separator}offline{separator}Python {py_version}", "dim", color, theme)
     )
+    return bar + (" " * max(0, width - _visible_len(bar)) if width is not None else "")
 
 
 def _section_header(title: str, width: int, ascii_mode: bool) -> str:
@@ -477,7 +490,7 @@ def render_rich(
     footer = ("Enter — вернуться в меню" if interactive
               else "Команда завершена · справка: EGE2027.py --help")
     lines.append(_paint(footer, "dim", color, theme))
-    return _status_bar(exam, color, theme, ascii_mode) + "\n" + _frame(lines, width, ascii_mode)
+    return _status_bar(exam, color, theme, ascii_mode, width=width) + "\n" + _frame(lines, width, ascii_mode)
 
 def _legacy_menu() -> str:
     return "\n".join([
@@ -589,7 +602,7 @@ def render_menu(
         width=content_width, ascii_mode=ascii_mode, color=color, theme=theme,
     )
     lines.extend(footer.splitlines())
-    return _status_bar(exam, color, theme, ascii_mode) + "\n" + _frame(lines, width, ascii_mode)
+    return _status_bar(exam, color, theme, ascii_mode, width=width) + "\n" + _frame(lines, width, ascii_mode)
 
 def render_catalog_rich(
     exam: str = "2027", *, ascii_mode: bool = False,
@@ -621,7 +634,7 @@ def render_catalog_rich(
             status_cell = status.upper() if index == 0 else ""
             test_cell = test_label if index == 0 else ""
             row = (
-                f"{first_cell}  {part:<{family_w}} "
+                f"{first_cell} {part:<{family_w}} "
                 f"{status_cell:<{status_w}} {test_cell:<{test_w}}"
             )
             lines.append(_paint(row, _STATUS_ROLE.get(status, "dim"), color, theme))
@@ -634,7 +647,7 @@ def render_catalog_rich(
     footer = ("Enter — назад · номер задания указан в первой колонке" if interactive
               else "Каталог выведен · справка: EGE2027.py --help")
     _append_wrapped(lines, footer, inner_width, role="dim", color=color, theme=theme)
-    return _status_bar(exam, color, theme, ascii_mode) + "\n" + _frame(lines, width, ascii_mode)
+    return _status_bar(exam, color, theme, ascii_mode, width=width) + "\n" + _frame(lines, width, ascii_mode)
 
 def render_catalog_plain(exam: str = "2027") -> str:
     from .catalog import render_catalog
@@ -715,7 +728,10 @@ def render_header(
     py_version = python_version or f"{sys.version_info.major}.{sys.version_info.minor}"
     if plain:
         return f"EGE2027 V4 | {version} | карта: {exam} | offline | Python {py_version}"
-    return _status_bar(exam, _color_enabled(True, theme), theme, ascii_mode, version, python_version)
+    return _status_bar(
+        exam, _color_enabled(True, theme), theme, ascii_mode, version,
+        python_version, width=get_terminal_width(),
+    )
 
 
 def render_footer(
