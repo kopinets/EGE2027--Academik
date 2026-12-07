@@ -10,7 +10,8 @@ from ege2027.model import Solution
 from ege2027.normalize import normalize_text
 from ege2027.ui import (
     ColorTheme, CodeHighlighter, PanelBuilder, ProgressBar, Sparkline,
-    TableRenderer, TerminalWidth, build_frame, highlight_code, menu_width_changed,
+    TableRenderer, TerminalWidth, build_frame, get_terminal_width,
+    highlight_code, menu_width_changed,
     prepare_status_bar, render_catalog_rich, render_menu, render_menu_rich,
     render_plain, render_rich, render_runtime_sparkline, render_selftest_progress,
     should_render_rich, wrap_text, wrap_words,
@@ -113,11 +114,13 @@ class ResponsiveLayoutTests(unittest.TestCase):
 
     def test_terminal_width_is_clamped_to_64_200(self):
         from ege2027.ui import terminal_width
+        self.assertEqual(get_terminal_width(40), 64)
+        self.assertEqual(get_terminal_width(64), 64)
+        self.assertEqual(get_terminal_width(140), 140)
+        self.assertEqual(get_terminal_width(200), 200)
+        self.assertEqual(get_terminal_width(240), 200)
         self.assertEqual(terminal_width(40), 64)
-        self.assertEqual(terminal_width(64), 64)
-        self.assertEqual(terminal_width(140), 140)
         self.assertEqual(terminal_width(200), 200)
-        self.assertEqual(terminal_width(240), 200)
 
     def test_status_bar_and_panel_table_structure(self):
         result = Solution(
