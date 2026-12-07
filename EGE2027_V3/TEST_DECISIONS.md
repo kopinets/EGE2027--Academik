@@ -33,3 +33,19 @@ RUN_SLOW_TESTS=1 python -m unittest tests.test_v3_new_tasks.Task24Tests -v
 The ordinary suite skips these two tests with the reason
 `slow Task24 exhaustive cross-check`. `test_edge_cases` remains in the default
 suite and continues to exercise the fast Task 24 smoke cases.
+
+
+## D33 — status header is part of the responsive frame
+
+The rich status header is the first content row inside the same frame as the menu,
+solution card, or catalog. Its visible width is exactly the frame's inner width
+(`terminal_width - 4`). The frame builder pads each content row and checks that
+the resulting visible width matches that inner width before emitting the borders.
+
+At the minimum terminal width (64 columns), the optional `карта:` label is omitted
+from the status header so the remaining version, exam map, offline flag and Python
+version fit the 60-column inner row. At wider widths the full label is retained.
+
+Structural UI tests inspect the status row inside the frame and assert all visible
+frame lines have one exact width. The catalog first-number-cell assertion slices
+past the external two-character frame prefix; its expected cell remains unchanged.

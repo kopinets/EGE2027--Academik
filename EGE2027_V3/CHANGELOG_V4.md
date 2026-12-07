@@ -44,3 +44,14 @@ No release tag has been created. No merge to `main` has been performed.
 - Added 88 substantive regression tests for graphs, Boolean expressions, relational joins, binary transformation, turtle geometry, editor rules, recurrence systems, sequence windows, robot paths, process dependencies, DAG paths, Task 24 parsing, masks, semiprimes, server logs, clustering, classification and CLI stdin.
 - Fixed ODT marker detection, approved2027 IPv4 catalog naming, weighted-graph input headers/trailing blank cells, bounded recurrence evaluation, test expectations and Task 24 exhaustive-test budgets.
 - The latest owner T3 still needs to be rerun on the current HEAD. The calculated inventory is 406 methods; strict inventory and full zero-failure unittest are not yet evidenced.
+
+
+### Changed — Order №33 (2026-12-07; working branch, not a release)
+- Moved the rich UI status header inside the frame for the menu, solution card and catalog; the status row now uses the same inner width as the frame.
+- Added a compact status form for the minimum 64-column terminal width so the status row fits the 60-column frame interior.
+- Added an explicit inner-row width invariant in the frame builder.
+- Updated responsive UI tests to assert that the status header is framed and that menu/catalog/card rows retain a uniform width from 64 to 140 columns.
+- Removed the unused `get_terminal_width` import from the UI tests; the resize regression patches the provider by target string.
+- The interactive loop continues to query the current terminal width before each menu redraw and clears the display when the measured width changes.
+- Isolated Python 3.13.5 layout harness: 3/3 checks PASS; width sequence 80→140 PASS. These harness checks do not replace the owner Python 3.12.10 T3.
+- Full current-HEAD compileall, lint, unittest, CLI, inventory and Windows cmd.exe manual resize screenshot remain pending. No release tag or merge.
