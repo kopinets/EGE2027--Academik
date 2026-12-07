@@ -10,7 +10,7 @@ from ege2027.model import Solution
 from ege2027.normalize import normalize_text
 from ege2027.ui import (
     ColorTheme, CodeHighlighter, PanelBuilder, ProgressBar, Sparkline,
-    TableRenderer, TerminalWidth, build_frame, get_terminal_width, highlight_code, menu_width_changed,
+    TableRenderer, TerminalWidth, build_frame, highlight_code, menu_width_changed,
     render_catalog_rich, render_menu, render_plain, render_rich,
     render_runtime_sparkline, render_selftest_progress, should_render_rich, wrap_text,
     _STATUS_ROLE,
@@ -101,12 +101,14 @@ class ResponsiveLayoutTests(unittest.TestCase):
             for screen in screens:
                 lines = _visible_lines(screen)
                 self.assertTrue(lines)
-                self.assertLessEqual(len(lines[0]), expected_width)
-                frame_lines = lines[1:]
-                self.assertTrue(all(len(line) == expected_width for line in frame_lines))
-                self.assertTrue(all(line.startswith("│") and line.endswith("│") for line in frame_lines[1:-1]))
-                self.assertTrue(frame_lines[0].startswith("┌") and frame_lines[0].endswith("┐"))
-                self.assertTrue(frame_lines[-1].startswith("└") and frame_lines[-1].endswith("┘"))
+                self.assertTrue(all(len(line) == expected_width for line in lines))
+                self.assertTrue(lines[0].startswith("┌") and lines[0].endswith("┐"))
+                self.assertTrue(lines[-1].startswith("└") and lines[-1].endswith("┘"))
+                self.assertTrue(all(
+                    line.startswith("│") and line.endswith("│")
+                    for line in lines[1:-1]
+                ))
+                self.assertEqual(len(lines[1][2:-2]), expected_width - 4)
 
     def test_terminal_width_is_clamped_to_64_140(self):
         from ege2027.ui import terminal_width
@@ -124,7 +126,8 @@ class ResponsiveLayoutTests(unittest.TestCase):
         card = _visible_lines(render_rich(result, width=80))
         catalog = _visible_lines(render_catalog_rich("approved2027", width=80))
 
-        for status_line in (menu[0], card[0], catalog[0]):
+        status_lines = (menu[1][2:-2], card[1][2:-2], catalog[1][2:-2])
+        for status_line in status_lines:
             self.assertIn("EGE2027 V4", status_line)
             self.assertIn("4.0.0-dev", status_line)
             self.assertIn("карта: ЕГЭ-2027", status_line)
@@ -146,7 +149,9 @@ class ResponsiveLayoutTests(unittest.TestCase):
             render_catalog_rich(width=64, ascii_mode=True),
         )
         for screen in screens:
-            self.assertNotIn("·", screen.splitlines()[0])
+            status_line = screen.splitlines()[1]
+            self.assertIn(" | ", status_line)
+            self.assertNotIn("·", status_line)
             self.assertNotIn("├", screen)
             self.assertNotIn("┌", screen)
             self.assertIn("+", screen)
@@ -263,8 +268,12 @@ class ResponsiveLayoutTests(unittest.TestCase):
         with patch("ege2027.ui.get_terminal_width", side_effect=(80, 140)):
             first = render_menu()
             second = render_menu()
-        self.assertEqual(len(_visible_lines(first)[0]), 80)
-        self.assertEqual(len(_visible_lines(second)[0]), 140)
+        first_lines = _visible_lines(first)
+        second_lines = _visible_lines(second)
+        self.assertEqual(len(first_lines[0]), 80)
+        self.assertEqual(len(second_lines[0]), 140)
+        self.assertEqual(len(first_lines[1][2:-2]), 76)
+        self.assertEqual(len(second_lines[1][2:-2]), 136)
         self.assertFalse(menu_width_changed(80, 80))
         self.assertTrue(menu_width_changed(80, 140))
         self.assertFalse(menu_width_changed(None, 140))
