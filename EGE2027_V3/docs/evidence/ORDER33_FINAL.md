@@ -134,3 +134,19 @@ GitHub Actions runs for current HEAD exposed all jobs as failed with `steps: nul
 - `main` remains `9d459cf1473aa5387e50065e0545ea3fe3e4c97d`.
 - PR #1 remains Draft and unmerged.
 - No tag, merge, or release artifact was created.
+
+
+## Git ref recovery note
+
+During evidence-file creation, the GitHub `create_file` call returned a 404
+but was subsequently observed to have created one commit on the default
+`main` ref: `142a701f1c2106cf52dd98aad4992ce190bb0a8e`. Its sole parent was
+the required baseline `9d459cf1473aa5387e50065e0545ea3fe3e4c97d`, and its only
+change was the new Order 33 evidence file. This was an accidental tool-side
+default-branch write.
+
+The `main` ref was immediately restored with a force-with-lease operation
+requiring its observed SHA to be exactly `142a701f1c2106cf52dd98aad4992ce190bb0a8e`.
+Post-recovery verification returned `main=9d459cf1473aa5387e50065e0545ea3fe3e4c97d`.
+No application code was written to `main`; no merge was performed. The
+evidence file itself is present on `v4`.
