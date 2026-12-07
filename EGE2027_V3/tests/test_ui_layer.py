@@ -136,7 +136,7 @@ class ResponsiveLayoutTests(unittest.TestCase):
         header_index = next(i for i, line in enumerate(catalog) if "Семейство" in line)
         self.assertIn("Статус", catalog[header_index])
         self.assertIn("Тесты", catalog[header_index])
-        self.assertEqual(catalog[header_index + 2][0:3], "  1")
+        self.assertEqual(catalog[header_index + 2][2:5], "  1")
 
     def test_ascii_status_bar_and_dividers_use_ascii_separators(self):
         result = Solution(1, "graph", "map", "solved", 3, confidence=100)
