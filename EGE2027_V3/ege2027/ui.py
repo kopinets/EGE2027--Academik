@@ -255,14 +255,25 @@ def _status_bar(
     label = _exam_label(exam)
     py_version = python_version or f"{sys.version_info.major}.{sys.version_info.minor}"
     separator = " | " if ascii_mode else " · "
+    map_prefix = f"{separator}карта: "
+    raw_full_length = len(
+        "EGE2027 V4" + separator + version + map_prefix + label
+        + separator + "offline" + separator + "Python " + py_version
+    )
+    if width is not None and raw_full_length > width:
+        map_prefix = separator
     accent = ColorTheme(color, theme)
     bar = (
         accent.paint("EGE2027 V4", "header", bold=True)
-        + _paint(f"{separator}{version}{separator}карта: ", "dim", color, theme)
+        + _paint(f"{separator}{version}" + map_prefix, "dim", color, theme)
         + accent.paint(label, "header", bold=True)
         + _paint(f"{separator}offline{separator}Python {py_version}", "dim", color, theme)
     )
-    return bar + (" " * max(0, width - _visible_len(bar)) if width is not None else "")
+    visible_length = len(
+        "EGE2027 V4" + separator + version + map_prefix + label
+        + separator + "offline" + separator + "Python " + py_version
+    )
+    return bar + (" " * max(0, width - visible_length) if width is not None else "")
 
 
 def _section_header(title: str, width: int, ascii_mode: bool) -> str:
@@ -308,10 +319,10 @@ def _frame(lines: Sequence[str], width: int, ascii_mode: bool) -> str:
             raise ValueError(
                 f"UI content line exceeds frame width: {visible_length}>{inner}"
             )
-        output.append(
-            vertical + " " + line +
-            " " * (inner - visible_length) + " " + vertical
-        )
+        padded = line + " " * (inner - visible_length)
+        if _visible_len(padded) != inner:
+            raise AssertionError("UI frame content width invariant violated")
+        output.append(vertical + " " + padded + " " + vertical)
     output.append(bottom_left + horizontal * (width - 2) + bottom_right)
     return "\n".join(output)
 
@@ -490,7 +501,10 @@ def render_rich(
     footer = ("Enter — вернуться в меню" if interactive
               else "Команда завершена · справка: EGE2027.py --help")
     lines.append(_paint(footer, "dim", color, theme))
-    return _status_bar(exam, color, theme, ascii_mode, width=width) + "\n" + _frame(lines, width, ascii_mode)
+    lines.insert(
+        0, _status_bar(exam, color, theme, ascii_mode, width=inner_width)
+    )
+    return _frame(lines, width, ascii_mode)
 
 def _legacy_menu() -> str:
     return "\n".join([
@@ -533,6 +547,7 @@ def render_menu(
     width = terminal_width(width)
     color = _color_enabled(force_color, theme)
     content_width = width - 8
+    inner_width = width - 4
     exam = "2027"
     heading = "Главное меню"
 
@@ -602,7 +617,10 @@ def render_menu(
         width=content_width, ascii_mode=ascii_mode, color=color, theme=theme,
     )
     lines.extend(footer.splitlines())
-    return _status_bar(exam, color, theme, ascii_mode, width=width) + "\n" + _frame(lines, width, ascii_mode)
+    lines.insert(
+        0, _status_bar(exam, color, theme, ascii_mode, width=inner_width)
+    )
+    return _frame(lines, width, ascii_mode)
 
 def render_catalog_rich(
     exam: str = "2027", *, ascii_mode: bool = False,
@@ -647,7 +665,10 @@ def render_catalog_rich(
     footer = ("Enter — назад · номер задания указан в первой колонке" if interactive
               else "Каталог выведен · справка: EGE2027.py --help")
     _append_wrapped(lines, footer, inner_width, role="dim", color=color, theme=theme)
-    return _status_bar(exam, color, theme, ascii_mode, width=width) + "\n" + _frame(lines, width, ascii_mode)
+    lines.insert(
+        0, _status_bar(exam, color, theme, ascii_mode, width=inner_width)
+    )
+    return _frame(lines, width, ascii_mode)
 
 def render_catalog_plain(exam: str = "2027") -> str:
     from .catalog import render_catalog
