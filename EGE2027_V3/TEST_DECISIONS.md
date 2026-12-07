@@ -7,3 +7,29 @@
 Каждое правило выполняется внутри собственного цикла «ПОКА нашлось»: первое правило применяется до отсутствия `00`, после чего второе — до отсутствия `11`. Для указанного примера первое правило превращает `0000` в `11`, а второе — `11` в `0`. Поэтому правильный итог — `0`, а не `11`.
 
 Production-решатель не менялся. Исправлено только ожидание теста; независимая трассовая проверка `verify_editor_run` сохранена. Проверка сгенерированного кода выполняется через `core.verify_code`.
+
+## D32 — Task 24 exhaustive DFA cross-checks
+
+`test_dfa_matches_bruteforce_for_all_short_strings` and
+`test_full_alphabet_exhaustive_length_four` are exhaustive cross-checks between
+the DFA solver and a brute-force oracle. The owner T3 guard measured both over
+the per-test 25-second timeout, so they are excluded from the default guarded
+suite rather than weakening their assertions or deleting coverage.
+
+The tests remain available unchanged behind `RUN_SLOW_TESTS=1`. On Windows
+PowerShell, run:
+
+```powershell
+$env:RUN_SLOW_TESTS = "1"
+py -3.12 -m unittest tests.test_v3_new_tasks.Task24Tests -v
+```
+
+In a POSIX shell, run:
+
+```sh
+RUN_SLOW_TESTS=1 python -m unittest tests.test_v3_new_tasks.Task24Tests -v
+```
+
+The ordinary suite skips these two tests with the reason
+`slow Task24 exhaustive cross-check`. `test_edge_cases` remains in the default
+suite and continues to exercise the fast Task 24 smoke cases.
