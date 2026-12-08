@@ -59,15 +59,16 @@ bottom: └───────────────────────
 Python runtime: 3.13.5. Это не owner Python 3.12.10 и не полный checkout проекта.
 
 ~~~text
-EGE2027.py: py_compile + ast.parse PASS (полный локальный файл; SHA соответствует изменённому remote blob)
-ege2027/session_history.py: py_compile + ast.parse PASS
-tests/test_session_history.py: py_compile + ast.parse PASS
-ege2027/ui.py reconstructed sandbox copy: py_compile + ast.parse PASS (не blob-identical к remote ui.py)
-pytest test_solution_card_adaptive.py + test_session_history.py: 14 passed in 0.06s
-JSONL -> read_solution_log(): PASS
+ege2027/session_history.py: remote blob `90123895557e9a383a9fa54b1afafbac21d48657`; local Git blob SHA совпал; py_compile + ast.parse PASS
+tests/test_session_history.py: remote blob `b1f47ba3595175a7e5da786c3832bd25f46892d0`; local Git blob SHA совпал; py_compile + ast.parse PASS
+tests/test_session_history.py: Ran 6; failures=0; errors=0
+ege2027/solves_log.py: remote blob `3ae73d00b144436059555950791220537c13c610`; local Git blob SHA совпал; py_compile + ast.parse PASS
+SessionHistory.to_jsonl_lines() -> solves_log.read_solution_log(): PASS; 1 JSONL record accepted with all 8 required fields
+EGE2027.py: current-HEAD full-file py_compile/ast.parse not reproduced in this resumed session; no PASS claim
+ege2027/ui.py and tests/test_ui_layer.py: current-HEAD exact full-file compile not run
 ~~~
 
-Не заявляются как выполненные на текущем HEAD: полный `compileall`, `tools/lint_stdlib.py`, весь guarded unittest, CLI smoke, CLI catalog, strict inventory. Они остаются обязательными для owner RUN_TESTS.bat.
+В этой сессии точная компиляция подтверждена только для трёх указанных файлов. Полный `compileall`, `tools/lint_stdlib.py`, весь guarded unittest, CLI smoke, CLI catalog и strict inventory на current HEAD не выполнены. Они остаются обязательными для owner RUN_TESTS.bat.
 
 ## Owner T3 baseline, сообщённый 08.12.2026 18:29 (до патчей Order №40)
 
@@ -93,7 +94,9 @@ JSONL -> read_solution_log(): PASS
 
 ## Ограничения
 
-- UI sandbox reconstruction is not an exact blob copy of current remote `ui.py`; do not treat its compile as full-file verification of the committed remote UI file.
+- Exact compile/test evidence exists for `session_history.py`, `test_session_history.py` and `solves_log.py` only; no full-file compile PASS is claimed for current `EGE2027.py`, `ui.py` or `test_ui_layer.py` in this resumed session.
+- GitHub Actions push run `48110365986` and PR run `48110383372` on HEAD `a8daac2...` had all 11 jobs fail without step records. Rerunning failed push jobs created attempt 2, but all 11 jobs again failed with `steps: null`; artifact API returned `total_count: 0`, and job-log download returned `BlobNotFound`. This is runner/CI unavailability, not a Python test result.
+- Branch `main` was re-read through GitHub API and remains exactly `9d459cf1473aa5387e50065e0545ea3fe3e4c97d`; PR #1 remains Open/Draft/unmerged at `a8daac2...`.
 - Live Windows cmd.exe resizing has not been exercised in this environment.
 - No full current-HEAD T3 pass is claimed.
 - No release tag, release archive or merge to main was created.
