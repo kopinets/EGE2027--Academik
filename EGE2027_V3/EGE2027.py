@@ -177,6 +177,7 @@ def _print_solution(
     elapsed_seconds: float | None = None, interactive: bool = False,
 ) -> None:
     if _rich_enabled(options):
+        ui.clear_screen(stream=sys.stdout, color_mode=options.color, plain=options.plain)
         print(ui.render_solution_card(
             result, plain=False, recognized_text=recognized_text,
             ascii_mode=options.ascii, theme=options.theme, width=options.width,
@@ -184,10 +185,7 @@ def _print_solution(
             interactive=interactive,
         ))
     else:
-        # Legacy renderer is deliberately kept byte-for-byte on the plain path.
         print(render_solution(result))
-
-
 def _print_catalog(
     options: argparse.Namespace | None, exam: str = "2027", *,
     interactive: bool = False,
