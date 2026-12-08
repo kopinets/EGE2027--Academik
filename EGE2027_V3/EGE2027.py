@@ -187,18 +187,19 @@ def _print_solution(
     else:
         print(render_solution(result))
 def _print_catalog(
-    options: argparse.Namespace | None, exam: str = "2027", *,
+    options: argparse.Namespace | None,
+    exam: str = "2027",
+    *,
     interactive: bool = False,
 ) -> None:
     if _rich_enabled(options):
+        ui.clear_screen(stream=sys.stdout, color_mode=options.color, plain=options.plain)
         print(ui.render_catalog(
             exam, plain=False, ascii_mode=options.ascii, theme=options.theme,
             width=options.width, force_color=True, interactive=interactive,
         ))
     else:
         print(render_catalog(exam))
-
-
 def _solve_interactively(options: argparse.Namespace | None = None) -> None:
     try:
         task = _parse_task_number(input("Номер задания 1–27 или AUTO: "))
