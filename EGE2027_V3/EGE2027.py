@@ -177,20 +177,33 @@ def _print_solution(
     elapsed_seconds: float | None = None, interactive: bool = False,
 ) -> None:
     if _rich_enabled(options):
-        rendered = ui.render_solution_card(
-            result, plain=False, recognized_text=recognized_text,
-            ascii_mode=options.ascii, theme=options.theme, width=options.width,
-            force_color=True, stream=sys.stdout, elapsed_seconds=elapsed_seconds,
-            interactive=interactive,
-        )
+        def renderer(width: int) -> str:
+            return ui.render_solution_card(
+                result, plain=False, recognized_text=recognized_text,
+                ascii_mode=options.ascii, theme=options.theme, width=width,
+                force_color=True, stream=sys.stdout, elapsed_seconds=elapsed_seconds,
+                interactive=interactive,
+            )
+
+        if interactive:
+            ui.show_screen(
+                renderer,
+                "\nНажмите Enter для возврата в меню...",
+                stream=sys.stdout,
+                color_mode=options.color,
+                plain=options.plain,
+                width=options.width,
+            )
+            return
+
+        rendered = renderer(ui.terminal_width(options.width, stream=sys.stdout))
         if ui.write_rich_screen(
             rendered, stream=sys.stdout,
             color_mode=options.color, plain=options.plain,
         ):
             return
-    # Plain/redirected output and the safe fallback never emit terminal escapes.
+    # Plain/redirected output and safe fallback preserve the legacy contract.
     print(render_solution(result))
-
 
 def _print_catalog(
     options: argparse.Namespace | None,
@@ -199,17 +212,30 @@ def _print_catalog(
     interactive: bool = False,
 ) -> None:
     if _rich_enabled(options):
-        rendered = ui.render_catalog(
-            exam, plain=False, ascii_mode=options.ascii, theme=options.theme,
-            width=options.width, force_color=True, interactive=interactive,
-        )
+        def renderer(width: int) -> str:
+            return ui.render_catalog(
+                exam, plain=False, ascii_mode=options.ascii, theme=options.theme,
+                width=width, force_color=True, interactive=interactive,
+            )
+
+        if interactive:
+            ui.show_screen(
+                renderer,
+                "\nEnter — назад...",
+                stream=sys.stdout,
+                color_mode=options.color,
+                plain=options.plain,
+                width=options.width,
+            )
+            return
+
+        rendered = renderer(ui.terminal_width(options.width, stream=sys.stdout))
         if ui.write_rich_screen(
             rendered, stream=sys.stdout,
             color_mode=options.color, plain=options.plain,
         ):
             return
     print(render_catalog(exam))
-
 
 def _solve_interactively(options: argparse.Namespace | None = None) -> None:
     try:
@@ -359,7 +385,6 @@ def interactive(options: argparse.Namespace | None = None) -> int:
                 continue
             if not choice and rich_requested:
                 # Enter requests a fresh screen only when the clear succeeds.
-                # A failed clear leaves the single existing menu in place.
                 redraw_requested = True
                 continue
             if (
@@ -374,11 +399,13 @@ def interactive(options: argparse.Namespace | None = None) -> int:
             return 0
         if choice == "1":
             _solve_interactively(options)
-            input("\nНажмите Enter для возврата в меню...")
+            if not rich_requested:
+                input("\nНажмите Enter для возврата в меню...")
             continue
         if choice == "10":
             _print_catalog(options, interactive=True)
-            input("\nEnter — назад...")
+            if not rich_requested:
+                input("\nEnter — назад...")
             continue
         if choice == "11":
             run_tests(options)
@@ -395,7 +422,8 @@ def interactive(options: argparse.Namespace | None = None) -> int:
                 _print_solution(
                     result, options, elapsed_seconds=elapsed, interactive=True
                 )
-            input("\nНажмите Enter для возврата в меню...")
+            if not rich_requested:
+                input("\nНажмите Enter для возврата в меню...")
             continue
         if choice in demos:
             started = time.perf_counter()
@@ -404,11 +432,11 @@ def interactive(options: argparse.Namespace | None = None) -> int:
             _print_solution(
                 result, options, elapsed_seconds=elapsed, interactive=True
             )
-            input("\nНажмите Enter для возврата в меню...")
+            if not rich_requested:
+                input("\nНажмите Enter для возврата в меню...")
             continue
         print("Неизвестный пункт меню.")
         input("Enter...")
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(
