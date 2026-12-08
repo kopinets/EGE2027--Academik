@@ -16,6 +16,10 @@ from typing import Any, Callable, Sequence
 from .catalog import LABELS, catalog_for_exam
 
 _ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+SCREEN_MODE_MENU = "menu"
+SCREEN_MODE_CONTENT = "content"
+
+
 _STATUS_LABELS = {
     "solved": "SOLVED", "ok": "OK", "supported": "SUPPORTED",
     "needs_input": "NEEDS INPUT", "partial": "PARTIAL",
@@ -104,6 +108,23 @@ def should_render_rich(
         return False
 
 
+def should_clear_screen(
+    current_mode: str,
+    next_mode: str,
+    resize: bool = False,
+) -> bool:
+    """Return whether a screen transition should clear the visible terminal."""
+    if resize:
+        return True
+    if current_mode == SCREEN_MODE_MENU and next_mode == SCREEN_MODE_CONTENT:
+        return False
+    if current_mode == SCREEN_MODE_CONTENT and next_mode == SCREEN_MODE_MENU:
+        return True
+    if current_mode == SCREEN_MODE_MENU and next_mode == SCREEN_MODE_MENU:
+        return True
+    return False
+
+
 def clear_screen(
     stream: Any = None,
     *,
@@ -111,7 +132,7 @@ def clear_screen(
     color_mode: str = "auto",
     environ: dict[str, str] | None = None,
 ) -> bool:
-    """Clear the visible console and its scrollback, or fall back to Windows cls."""
+    """Clear the visible console while preserving terminal scrollback."""
     target = sys.stdout if stream is None else stream
     if not should_render_rich(
         stream=target, color_mode=color_mode, plain=plain, environ=environ
@@ -121,7 +142,7 @@ def clear_screen(
     vt_ok = enable_vt_mode(target)
     if vt_ok:
         try:
-            target.write("\x1b[2J\x1b[3J\x1b[H")
+            target.write("\x1b[2J\x1b[H")
             target.flush()
             return True
         except Exception:
@@ -142,13 +163,17 @@ def write_rich_screen(
     plain: bool = False,
     color_mode: str = "auto",
     environ: dict[str, str] | None = None,
+    current_mode: str = SCREEN_MODE_MENU,
+    next_mode: str = SCREEN_MODE_MENU,
+    resize: bool = False,
 ) -> bool:
-    """Clear first, then write exactly one rich screen; never append on clear failure."""
+    """Apply transition-aware clearing, then write one rich screen."""
     target = sys.stdout if stream is None else stream
-    if not clear_screen(
-        stream=target, plain=plain, color_mode=color_mode, environ=environ
-    ):
-        return False
+    if should_clear_screen(current_mode, next_mode, resize=resize):
+        if not clear_screen(
+            stream=target, plain=plain, color_mode=color_mode, environ=environ
+        ):
+            return False
     try:
         target.write(content)
         if not content.endswith("\n"):
@@ -226,6 +251,7 @@ def show_screen(
     width: int | None = None,
     wait: bool = True,
     environ: dict[str, str] | None = None,
+    current_mode: str = SCREEN_MODE_MENU,
 ) -> tuple[str, str | None]:
     """
     Render one logical screen and keep it resize-safe until Enter/a key.
@@ -253,6 +279,7 @@ def show_screen(
         value = input(prompt).strip()
         return ("KEY", value) if value else ("ENTER", None)
 
+    resize = False
     while True:
         rendered = renderer(active_width)
         if not write_rich_screen(
@@ -261,8 +288,12 @@ def show_screen(
             color_mode=color_mode,
             plain=plain,
             environ=environ,
+            current_mode=current_mode,
+            next_mode=SCREEN_MODE_CONTENT,
+            resize=resize,
         ):
             return "UNAVAILABLE", None
+        resize = False
         if not wait:
             return "ENTER", None
 
@@ -276,6 +307,7 @@ def show_screen(
         )
         if action == "RESIZE" and new_width is not None:
             active_width = terminal_width(new_width, stream=target)
+            resize = True
             continue
         return action, new_width if action == "KEY" else None
 

@@ -456,6 +456,7 @@ def interactive(
         "5": demo_task11, "6": demo_task14, "7": demo_task14_zeros, "8": demo_task14_search_x,
     }
     session_history = history if history is not None else SessionHistory()
+    current_mode = ui.SCREEN_MODE_MENU
     rich_requested = _rich_enabled(options)
     if rich_requested:
         # Set VT before the first menu clear or rich screen write.
@@ -484,7 +485,10 @@ def interactive(
                     if ui.write_rich_screen(
                         rendered_menu, stream=sys.stdout,
                         color_mode=options.color, plain=options.plain,
+                        current_mode=current_mode,
+                        next_mode=ui.SCREEN_MODE_MENU,
                     ):
+                        current_mode = ui.SCREEN_MODE_MENU
                         rich_input = True
                         menu_printed = True
                     elif not menu_printed:
@@ -529,11 +533,13 @@ def interactive(
             _solve_interactively(options, history=session_history)
             if not rich_requested:
                 input("\nНажмите Enter для возврата в меню...")
+            current_mode = ui.SCREEN_MODE_CONTENT
             continue
         if choice == "10":
             _print_catalog(options, interactive=True)
             if not rich_requested:
                 input("\nEnter — назад...")
+            current_mode = ui.SCREEN_MODE_CONTENT
             continue
         if choice == "11":
             run_tests(options)
@@ -553,6 +559,7 @@ def interactive(
                 )
             if not rich_requested:
                 input("\nНажмите Enter для возврата в меню...")
+            current_mode = ui.SCREEN_MODE_CONTENT
             continue
         if choice in demos:
             started = time.perf_counter()
@@ -564,9 +571,11 @@ def interactive(
             )
             if not rich_requested:
                 input("\nНажмите Enter для возврата в меню...")
+            current_mode = ui.SCREEN_MODE_CONTENT
             continue
         if choice == "12":
             _show_history(session_history, options)
+            current_mode = ui.SCREEN_MODE_CONTENT
             continue
         print("Неизвестный пункт меню.")
         input("Enter...")
