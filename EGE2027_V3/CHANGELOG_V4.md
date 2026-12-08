@@ -55,3 +55,11 @@ No release tag has been created. No merge to `main` has been performed.
 - The interactive loop continues to query the current terminal width before each menu redraw and clears the display when the measured width changes.
 - Standalone Python 3.13.5 geometry check of the status-row/frame width arithmetic: PASS for widths 64/80/100/120/140. This is not a repository test or full-file compile and does not replace the owner Python 3.12.10 T3.
 - Full current-HEAD compileall, lint, unittest, CLI, inventory and Windows cmd.exe manual resize screenshot remain pending. No release tag or merge.
+
+### Order №40 — финальная UI-доводка (working branch, not a release)
+- Fixed the ASCII two-column menu test contract by making frame-edge expectations mode-aware; exact line-width assertions remain active in both ASCII and Unicode modes.
+- Added a shared resize-safe screen view for rich solution cards and catalog screens. Windows TTY resize clears and rebuilds the visible screen instead of appending a second frame.
+- Added a bounded, in-memory session history (last 20 solutions), rich-menu item [12], reopening of stored solution snapshots and explicit `--history-export PATH` JSONL export.
+- Session history does not append to `solves.log` automatically. The export uses the existing JSONL schema; without the explicit option no file is written.
+- Focused local checks on reconstructed sandbox sources: ASCII frame target 1/1; card/catalog adaptive tests 8/8; session-history tests 6/6; JSONL reader compatibility PASS. These are not a full owner T3 or a live Windows cmd.exe resize test.
+- Current-HEAD full compileall, stdlib lint, guarded unittest, CLI smoke/catalog and strict inventory still require owner RUN_TESTS.bat. Manual Windows G7 is pending. No merge or tag.
