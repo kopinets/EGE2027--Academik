@@ -240,56 +240,46 @@ def _read_menu_choice(
     rich: bool,
     initial_width: int | None,
 ) -> tuple[str, int | None]:
-    """Wait for a menu choice while redrawing immediately after console resize."""
     prompt = "\nВыберите пункт: "
     if not (rich and os.name == "nt" and sys.stdin.isatty()):
         return input(prompt).strip().lower(), initial_width
-
     import msvcrt
-
     buffer = ""
     active_width = initial_width
     sys.stdout.write(prompt)
     sys.stdout.flush()
-
+    first_resize_check_at = time.monotonic() + 0.20
     while True:
-        current_width = ui.terminal_width(options.width, stream=sys.stdout)
-        if ui.menu_width_changed(active_width, current_width):
-            sys.stdout.write("\x1b[2J\x1b[H")
-            sys.stdout.write(ui.render_menu(
-                ascii_mode=options.ascii, theme=options.theme,
-                width=current_width, force_color=True,
-            ))
-            sys.stdout.write(prompt + buffer)
-            sys.stdout.flush()
-            active_width = current_width
-
         if not msvcrt.kbhit():
             time.sleep(0.05)
+            now = time.monotonic()
+            if now < first_resize_check_at:
+                continue
+            current_width = ui.terminal_width(options.width, stream=sys.stdout)
+            if ui.menu_width_changed(active_width, current_width):
+                return "REDRAW", current_width
+            active_width = current_width
             continue
-
         character = msvcrt.getwch()
-        if character in ("\x00", "\xe0"):
+        if character in ("\\x00", "\\xe0"):
             msvcrt.getwch()
             continue
-        if character in ("\r", "\n"):
-            sys.stdout.write("\n")
+        if character in ("\\r", "\\n"):
+            sys.stdout.write("\\n")
             sys.stdout.flush()
             return buffer.strip().lower(), active_width
-        if character == "\x03":
+        if character == "\\x03":
             raise KeyboardInterrupt
-        if character == "\b":
+        if character == "\\b":
             if buffer:
                 buffer = buffer[:-1]
-                sys.stdout.write("\b \b")
+                sys.stdout.write("\\b \\b")
                 sys.stdout.flush()
             continue
         if character.isprintable():
             buffer += character
             sys.stdout.write(character)
             sys.stdout.flush()
-
-
 def interactive(options: argparse.Namespace | None = None) -> int:
     demos = {
         "2": demo_task7,
