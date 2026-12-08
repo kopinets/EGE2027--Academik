@@ -186,6 +186,7 @@ def _print_solution(
         ))
     else:
         print(render_solution(result))
+
 def _print_catalog(
     options: argparse.Namespace | None,
     exam: str = "2027",
@@ -200,6 +201,7 @@ def _print_catalog(
         ))
     else:
         print(render_catalog(exam))
+
 def _solve_interactively(options: argparse.Namespace | None = None) -> None:
     try:
         task = _parse_task_number(input("Номер задания 1–27 или AUTO: "))
@@ -260,25 +262,26 @@ def _read_menu_choice(
             active_width = current_width
             continue
         character = msvcrt.getwch()
-        if character in ("\\x00", "\\xe0"):
+        if character in ("\x00", "\xe0"):
             msvcrt.getwch()
             continue
-        if character in ("\\r", "\\n"):
-            sys.stdout.write("\\n")
+        if character in ("\r", "\n"):
+            sys.stdout.write("\n")
             sys.stdout.flush()
             return buffer.strip().lower(), active_width
-        if character == "\\x03":
+        if character == "\x03":
             raise KeyboardInterrupt
-        if character == "\\b":
+        if character == "\b":
             if buffer:
                 buffer = buffer[:-1]
-                sys.stdout.write("\\b \\b")
+                sys.stdout.write("\b \b")
                 sys.stdout.flush()
             continue
         if character.isprintable():
             buffer += character
             sys.stdout.write(character)
             sys.stdout.flush()
+
 def interactive(options: argparse.Namespace | None = None) -> int:
     demos = {
         "2": demo_task7, "3": demo_task7_image_saving, "4": demo_task7_transfer,
@@ -339,6 +342,7 @@ def interactive(options: argparse.Namespace | None = None) -> int:
             continue
         print("Неизвестный пункт меню.")
         input("Enter...")
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="EGE2027 Advanced V4 — полностью офлайн-решатель и учебная система"
