@@ -86,6 +86,25 @@ def should_render_rich(
     return True
 
 
+def clear_screen(
+    stream: Any = None,
+    *,
+    plain: bool = False,
+    color_mode: str = "auto",
+    environ: dict[str, str] | None = None,
+) -> bool:
+    """Очистить экран только для rich-режима."""
+    target = sys.stdout if stream is None else stream
+    if not should_render_rich(stream=target, color_mode=color_mode, plain=plain, environ=environ):
+        return False
+    try:
+        target.write("\x1b[2J\x1b[H")
+        target.flush()
+    except (AttributeError, OSError, TypeError, ValueError):
+        return False
+    return True
+
+
 def current_width(stream: Any = None) -> int:
     """Measure the visible terminal window (not the backing screen buffer)."""
     columns: int | None = None
