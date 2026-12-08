@@ -867,6 +867,8 @@ def render_menu(
         ("АНАЛИЗ", "header"),
         ("[10] Каталог заданий", None),
         ("[11] Автоматические тесты", None),
+        ("ИСТОРИЯ", "header"),
+        ("[12] История решений", None),
         ("УПРАВЛЕНИЕ", "header"),
         ("[0] Выход", None),
         ("РЕЖИМ", "header"),
@@ -891,6 +893,8 @@ def render_menu(
             ("АНАЛИЗ", "header"),
             ("[10] Каталог заданий", None),
             ("[11] Автоматические тесты", None),
+            ("ИСТОРИЯ", "header"),
+            ("[12] История решений", None),
             ("УПРАВЛЕНИЕ", "header"),
             ("[0] Выход", None),
             ("ЛЕГЕНДА", "header"),
@@ -910,7 +914,7 @@ def render_menu(
                     lines.append(_paint(part, role or "dim", color, theme))
 
     lines.extend(render_footer(
-        "Enter — обновить экран · номер — выбрать · 0 — выход",
+        "Enter — обновить экран · номер — выбрать · 12 — история · 0 — выход",
         width=width, ascii_mode=ascii_mode, color=color, theme=theme,
     ).splitlines())
     lines.insert(0, _status_bar("2027", color, theme, ascii_mode, width=width))
