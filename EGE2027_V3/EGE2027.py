@@ -281,38 +281,30 @@ def _read_menu_choice(
             sys.stdout.flush()
 def interactive(options: argparse.Namespace | None = None) -> int:
     demos = {
-        "2": demo_task7,
-        "3": demo_task7_image_saving,
-        "4": demo_task7_transfer,
-        "5": demo_task11,
-        "6": demo_task14,
-        "7": demo_task14_zeros,
-        "8": demo_task14_search_x,
+        "2": demo_task7, "3": demo_task7_image_saving, "4": demo_task7_transfer,
+        "5": demo_task11, "6": demo_task14, "7": demo_task14_zeros, "8": demo_task14_search_x,
     }
-    # Width state is intentionally local to this interactive session.
-    # No module-level terminal-size cache is kept in the UI layer.
     last_menu_width: int | None = None
     while True:
         rich = _rich_enabled(options)
         menu_width: int | None = None
         if rich:
             menu_width = ui.terminal_width(options.width, stream=sys.stdout)
-            if ui.menu_width_changed(last_menu_width, menu_width):
-                print("\x1b[2J\x1b[H", end="", flush=True)
+            ui.clear_screen(stream=sys.stdout, color_mode=options.color, plain=options.plain)
             last_menu_width = menu_width
-
         if rich:
             print(ui.render_menu(
                 ascii_mode=options.ascii, theme=options.theme,
-                width=menu_width, force_color=True
+                width=menu_width, force_color=True,
             ))
         else:
-            # Keep the legacy banner/menu byte stream unchanged in plain mode.
             print(BANNER)
             print(ui._legacy_menu())
-        choice, last_menu_width = _read_menu_choice(
-            options, rich, menu_width if rich else last_menu_width,
-        )
+        choice, detected_width = _read_menu_choice(options, rich, menu_width if rich else last_menu_width)
+        if rich and detected_width is not None:
+            last_menu_width = detected_width
+        if rich and choice == "REDRAW":
+            continue
         if not choice and rich:
             continue
         if choice == "0":
@@ -347,8 +339,6 @@ def interactive(options: argparse.Namespace | None = None) -> int:
             continue
         print("Неизвестный пункт меню.")
         input("Enter...")
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="EGE2027 Advanced V4 — полностью офлайн-решатель и учебная система"
