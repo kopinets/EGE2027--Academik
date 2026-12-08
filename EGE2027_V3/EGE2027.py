@@ -487,6 +487,7 @@ def interactive(
                         color_mode=options.color, plain=options.plain,
                         current_mode=current_mode,
                         next_mode=ui.SCREEN_MODE_MENU,
+                        resize=width_changed,
                     ):
                         current_mode = ui.SCREEN_MODE_MENU
                         rich_input = True

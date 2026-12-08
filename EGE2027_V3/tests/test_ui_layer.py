@@ -428,14 +428,24 @@ class TerminalBuffer:
         self.buffer = ""
         self.scrollback = ""
         self.writes = []
+        self.pending_scroll_height = None
 
     def isatty(self):
         return True
 
     def write(self, value):
         self.writes.append(value)
-        if "\x1b[2J\x1b[H" in value:
+        scroll_match = re.fullmatch(r"\x1b\[(\d+);1H", value)
+        if scroll_match:
+            self.pending_scroll_height = int(scroll_match.group(1))
+        elif (
+            self.pending_scroll_height is not None
+            and value == "\n" * self.pending_scroll_height
+        ):
             self.scrollback += self.buffer
+            self.buffer = ""
+            self.pending_scroll_height = None
+        elif "\x1b[2J\x1b[H" in value:
             self.buffer = ""
         else:
             self.buffer += value
@@ -501,7 +511,8 @@ class ScreenClearingTests(unittest.TestCase):
             ))
             self.assertTrue(menu_width_changed(first_width, second_width))
             self.assertTrue(write_rich_screen(
-                render_menu(width=second_width), stream, color_mode="always"
+                render_menu(width=second_width), stream,
+                color_mode="always", resize=True,
             ))
         self.assertEqual(stream.buffer.count("Главное меню"), 1)
         self.assertEqual(stream.scrollback.count("Главное меню"), 1)
