@@ -404,5 +404,115 @@ class NormalizationMojibakeTests(unittest.TestCase):
         self.assertIn("2 * 3 <= 8 >= 1 7-5 - 2", parsed.text)
 
 
+
+
+class TerminalBuffer:
+    """Minimal TTY that models clear-screen semantics for UI tests."""
+
+    def __init__(self):
+        self.buffer = ""
+        self.writes = []
+
+    def isatty(self):
+        return True
+
+    def write(self, value):
+        self.writes.append(value)
+        if "\x1b[2J\x1b[3J\x1b[H" in value:
+            self.buffer = ""
+        else:
+            self.buffer += value
+        return len(value)
+
+    def flush(self):
+        return None
+
+    def getvalue(self):
+        return self.buffer
+
+
+class ScreenClearingTests(unittest.TestCase):
+    def test_enable_vt_mode_called_before_clear(self):
+        stream = TerminalBuffer()
+        events = []
+        original_write = stream.write
+
+        def observed_write(value):
+            if "\x1b" in value:
+                events.append("escape")
+            return original_write(value)
+
+        stream.write = observed_write
+        with patch("ege2027.ui.should_render_rich", return_value=True), patch(
+            "ege2027.ui.enable_vt_mode",
+            side_effect=lambda target: events.append("vt") or True,
+        ):
+            self.assertTrue(write_rich_screen("FRAME", stream, color_mode="always"))
+        self.assertLess(events.index("vt"), events.index("escape"))
+
+    def test_clear_screen_emits_full_sequence(self):
+        stream = TerminalBuffer()
+        with patch("ege2027.ui.should_render_rich", return_value=True), patch(
+            "ege2027.ui.enable_vt_mode", return_value=True
+        ):
+            self.assertTrue(clear_screen(stream, color_mode="always"))
+        emitted = "".join(stream.writes)
+        self.assertIn("\x1b[2J", emitted)
+        self.assertIn("\x1b[3J", emitted)
+        self.assertIn("\x1b[H", emitted)
+
+    def test_clear_screen_fallback_to_cls(self):
+        stream = TerminalBuffer()
+        with patch("ege2027.ui.os.name", "nt"), patch(
+            "ege2027.ui.should_render_rich", return_value=True
+        ), patch("ege2027.ui.enable_vt_mode", return_value=False), patch(
+            "ege2027.ui.os.system", return_value=0
+        ) as cls:
+            self.assertTrue(clear_screen(stream, color_mode="always"))
+        cls.assert_called_once_with("cls")
+        self.assertNotIn("\x1b", "".join(stream.writes))
+
+    def test_no_accumulation_on_resize(self):
+        stream = TerminalBuffer()
+        with patch("ege2027.ui.should_render_rich", return_value=True), patch(
+            "ege2027.ui.enable_vt_mode", return_value=True
+        ):
+            first_width = 80
+            second_width = 120
+            self.assertTrue(write_rich_screen(
+                render_menu(width=first_width), stream, color_mode="always"
+            ))
+            self.assertTrue(menu_width_changed(first_width, second_width))
+            self.assertTrue(write_rich_screen(
+                render_menu(width=second_width), stream, color_mode="always"
+            ))
+        self.assertEqual(stream.getvalue().count("Главное меню"), 1)
+        self.assertTrue(stream.getvalue().startswith("┌"))
+
+    def test_plain_and_redirect_no_escape(self):
+        plain_stream = TerminalBuffer()
+        redirect_stream = io.StringIO()
+        no_color_stream = TerminalBuffer()
+        self.assertFalse(clear_screen(plain_stream, plain=True))
+        self.assertFalse(clear_screen(redirect_stream))
+        self.assertFalse(clear_screen(
+            no_color_stream, environ={"NO_COLOR": ""}, color_mode="always"
+        ))
+        self.assertNotIn("\x1b", "".join(plain_stream.writes))
+        self.assertNotIn("\x1b", redirect_stream.getvalue())
+        self.assertNotIn("\x1b", "".join(no_color_stream.writes))
+
+    def test_main_menu_single_frame(self):
+        stream = TerminalBuffer()
+        with patch("ege2027.ui.should_render_rich", return_value=True), patch(
+            "ege2027.ui.enable_vt_mode", return_value=True
+        ):
+            self.assertTrue(write_rich_screen(
+                render_menu(width=80), stream, color_mode="always"
+            ))
+        self.assertEqual(stream.getvalue().count("Главное меню"), 1)
+
+
+
 if __name__ == "__main__":
     unittest.main()
