@@ -8,9 +8,10 @@ import os
 import re
 import shutil
 import sys
+import time
 import textwrap
 import tokenize
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence
 
 from .catalog import LABELS, catalog_for_exam
 
@@ -156,6 +157,127 @@ def write_rich_screen(
         return True
     except Exception:
         return False
+
+
+def wait_for_action_or_resize(
+    prompt: str,
+    current_width: int,
+    *,
+    stream: Any = None,
+    color_mode: str = "auto",
+    plain: bool = False,
+    environ: dict[str, str] | None = None,
+) -> tuple[str, int | None]:
+    """Wait for Enter/a key or return when an interactive Windows TTY is resized."""
+    target = sys.stdout if stream is None else stream
+    rich = should_render_rich(
+        stream=target,
+        color_mode=color_mode,
+        plain=plain,
+        environ=environ,
+    )
+    if not (rich and os.name == "nt" and sys.stdin.isatty()):
+        value = input(prompt).strip()
+        return ("KEY", value) if value else ("ENTER", None)
+
+    import msvcrt
+
+    buffer = ""
+    active_width = current_width
+    target.write(prompt)
+    target.flush()
+    while True:
+        if not msvcrt.kbhit():
+            time.sleep(0.05)
+            measured_width = get_terminal_width(stream=target)
+            if menu_width_changed(active_width, measured_width):
+                return "RESIZE", measured_width
+            continue
+
+        character = msvcrt.getwch()
+        if character in ("\x00", "\xe0"):
+            msvcrt.getwch()
+            continue
+        if character in ("\r", "\n"):
+            target.write("\n")
+            target.flush()
+            return ("KEY", buffer.strip()) if buffer.strip() else ("ENTER", None)
+        if character == "\x03":
+            raise KeyboardInterrupt
+        if character == "\b":
+            if buffer:
+                buffer = buffer[:-1]
+                target.write("\b \b")
+                target.flush()
+            continue
+        if character.isprintable():
+            buffer += character
+            target.write(character)
+            target.flush()
+
+
+def show_screen(
+    renderer: Callable[[int], str],
+    prompt: str,
+    *,
+    stream: Any = None,
+    color_mode: str = "auto",
+    plain: bool = False,
+    width: int | None = None,
+    wait: bool = True,
+    environ: dict[str, str] | None = None,
+) -> tuple[str, str | None]:
+    """
+    Render one logical screen and keep it resize-safe until Enter/a key.
+
+    Rich TTYs clear and rebuild after every detected width change. Plain and
+    redirected streams only print once and never receive terminal escapes.
+    """
+    target = sys.stdout if stream is None else stream
+    rich = should_render_rich(
+        stream=target,
+        color_mode=color_mode,
+        plain=plain,
+        environ=environ,
+    )
+    active_width = terminal_width(width, stream=target)
+
+    if not rich:
+        rendered = renderer(active_width)
+        target.write(rendered)
+        if not rendered.endswith("\n"):
+            target.write("\n")
+        target.flush()
+        if not wait:
+            return "ENTER", None
+        value = input(prompt).strip()
+        return ("KEY", value) if value else ("ENTER", None)
+
+    while True:
+        rendered = renderer(active_width)
+        if not write_rich_screen(
+            rendered,
+            stream=target,
+            color_mode=color_mode,
+            plain=plain,
+            environ=environ,
+        ):
+            return "UNAVAILABLE", None
+        if not wait:
+            return "ENTER", None
+
+        action, new_width = wait_for_action_or_resize(
+            prompt,
+            active_width,
+            stream=target,
+            color_mode=color_mode,
+            plain=plain,
+            environ=environ,
+        )
+        if action == "RESIZE" and new_width is not None:
+            active_width = terminal_width(new_width, stream=target)
+            continue
+        return action, new_width if action == "KEY" else None
 
 
 def current_width(stream: Any = None) -> int:
