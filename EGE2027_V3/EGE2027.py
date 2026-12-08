@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import asdict
+from datetime import datetime, timezone
 import json
 import os
 import sys
@@ -21,6 +23,8 @@ for stream in (sys.stdin, sys.stdout, sys.stderr):
 try:
     from ege2027.catalog import render_catalog
     from ege2027 import ui
+    from ege2027.model import Solution
+    from ege2027.session_history import HistoryEntry, SessionHistory
     from ege2027.engine import (
         detect_task,
         classify_task_ir,
@@ -171,11 +175,61 @@ def _rich_enabled(options: argparse.Namespace | None) -> bool:
     )
 
 
+def _remember_solution(
+    history: SessionHistory | None,
+    result,
+    options: argparse.Namespace | None,
+    elapsed_seconds: float | None,
+    recognized_text: str | None,
+) -> int | None:
+    """Store the complete result in the current session without touching disk."""
+    if history is None:
+        return None
+
+    snapshot = asdict(result)
+    # Normalize enum-like and other display-only values into JSON-compatible data.
+    snapshot = json.loads(json.dumps(
+        snapshot, ensure_ascii=False, default=str, allow_nan=False,
+    ))
+    parameters = getattr(result, "parameters", {}) or {}
+    provenance = getattr(result, "provenance", {}) or {}
+    task_number = getattr(result, "task", None)
+    if task_number is None:
+        task_number = parameters.get("task_number", 0)
+    exam = str(
+        parameters.get("exam")
+        or getattr(options, "exam", None)
+        or "approved2027"
+    )
+    subtype = (
+        parameters.get("subtype")
+        or provenance.get("subtype")
+        or getattr(result, "operation", None)
+        or getattr(result, "family", "unknown")
+    )
+    entry = HistoryEntry(
+        index=0,
+        task_number=int(task_number),
+        exam=exam,
+        subtype=str(subtype) if subtype is not None else None,
+        status=str(result.status),
+        answer="" if result.answer is None else str(result.answer),
+        elapsed_seconds=max(0.0, float(elapsed_seconds or 0.0)),
+        recognized_text=recognized_text,
+        solution_snapshot=snapshot,
+        timestamp=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    )
+    return history.add(entry)
+
+
 def _print_solution(
     result, options: argparse.Namespace | None,
     recognized_text: str | None = None, *,
     elapsed_seconds: float | None = None, interactive: bool = False,
+    history: SessionHistory | None = None,
 ) -> None:
+    if interactive:
+        _remember_solution(history, result, options, elapsed_seconds, recognized_text)
     if _rich_enabled(options):
         def renderer(width: int) -> str:
             return ui.render_solution_card(
@@ -237,7 +291,10 @@ def _print_catalog(
             return
     print(render_catalog(exam))
 
-def _solve_interactively(options: argparse.Namespace | None = None) -> None:
+def _solve_interactively(
+    options: argparse.Namespace | None = None,
+    history: SessionHistory | None = None,
+) -> None:
     try:
         task = _parse_task_number(input("Номер задания 1–27 или AUTO: "))
     except ValueError as exc:
@@ -267,7 +324,7 @@ def _solve_interactively(options: argparse.Namespace | None = None) -> None:
     elapsed = time.perf_counter() - started
     _print_solution(
         result, options, recognized_text=text,
-        elapsed_seconds=elapsed, interactive=True,
+        elapsed_seconds=elapsed, interactive=True, history=history,
     )
 
 
@@ -323,11 +380,82 @@ def _read_menu_choice(
             sys.stdout.flush()
 
 
-def interactive(options: argparse.Namespace | None = None) -> int:
+def _show_history(
+    history: SessionHistory,
+    options: argparse.Namespace | None,
+) -> None:
+    """Browse the last twenty session results and reopen a selected solution."""
+    color_mode = getattr(options, "color", "auto")
+    plain = bool(getattr(options, "plain", False))
+    ascii_mode = bool(getattr(options, "ascii", False))
+    theme = getattr(options, "theme", "dark")
+    width = getattr(options, "width", None)
+
+    while True:
+        rows = history.list_brief()
+        if not rows:
+            rows = ["История пока пуста."]
+        rows.append("Номер записи открывает полную карточку решения.")
+
+        action, value = ui.show_screen(
+            lambda screen_width: ui.build_frame(
+                rows, "ИСТОРИЯ РЕШЕНИЙ · последние 20", screen_width,
+                ascii_mode=ascii_mode,
+            ),
+            "\nНомер записи (Enter/0 — назад): ",
+            stream=sys.stdout,
+            color_mode=color_mode,
+            plain=plain,
+            width=width,
+        )
+        if action != "KEY" or not value:
+            return
+        if value.strip() == "0":
+            return
+        try:
+            entry_index = int(value.strip())
+        except ValueError:
+            continue
+        entry = history.get(entry_index)
+        if entry is None:
+            continue
+
+        try:
+            solution = Solution(**entry.solution_snapshot)
+        except (TypeError, ValueError):
+            continue
+
+        ui.show_screen(
+            lambda screen_width: ui.render_solution_card(
+                solution,
+                plain=False,
+                recognized_text=entry.recognized_text,
+                ascii_mode=ascii_mode,
+                theme=theme,
+                width=screen_width,
+                force_color=True,
+                stream=sys.stdout,
+                elapsed_seconds=entry.elapsed_seconds,
+                interactive=True,
+            ),
+            "\nEnter — назад к истории...",
+            stream=sys.stdout,
+            color_mode=color_mode,
+            plain=plain,
+            width=width,
+        )
+
+
+def interactive(
+    options: argparse.Namespace | None = None,
+    *,
+    history: SessionHistory | None = None,
+) -> int:
     demos = {
         "2": demo_task7, "3": demo_task7_image_saving, "4": demo_task7_transfer,
         "5": demo_task11, "6": demo_task14, "7": demo_task14_zeros, "8": demo_task14_search_x,
     }
+    session_history = history if history is not None else SessionHistory()
     rich_requested = _rich_enabled(options)
     if rich_requested:
         # Set VT before the first menu clear or rich screen write.
@@ -398,7 +526,7 @@ def interactive(options: argparse.Namespace | None = None) -> int:
         if choice == "0":
             return 0
         if choice == "1":
-            _solve_interactively(options)
+            _solve_interactively(options, history=session_history)
             if not rich_requested:
                 input("\nНажмите Enter для возврата в меню...")
             continue
@@ -420,7 +548,8 @@ def interactive(options: argparse.Namespace | None = None) -> int:
                 result = fn()
                 elapsed = time.perf_counter() - started
                 _print_solution(
-                    result, options, elapsed_seconds=elapsed, interactive=True
+                    result, options, elapsed_seconds=elapsed, interactive=True,
+                    history=session_history,
                 )
             if not rich_requested:
                 input("\nНажмите Enter для возврата в меню...")
@@ -430,10 +559,14 @@ def interactive(options: argparse.Namespace | None = None) -> int:
             result = demos[choice]()
             elapsed = time.perf_counter() - started
             _print_solution(
-                result, options, elapsed_seconds=elapsed, interactive=True
+                result, options, elapsed_seconds=elapsed, interactive=True,
+                history=session_history,
             )
             if not rich_requested:
                 input("\nНажмите Enter для возврата в меню...")
+            continue
+        if choice == "12":
+            _show_history(session_history, options)
             continue
         print("Неизвестный пункт меню.")
         input("Enter...")
@@ -449,6 +582,7 @@ def main() -> int:
     parser.add_argument("--ascii", action="store_true", help="ASCII-рамки и confidence bar")
     parser.add_argument("--theme", choices=("dark", "light", "mono"), default="dark")
     parser.add_argument("--width", type=int, help="ширина терминала (минимум 40)")
+    parser.add_argument("--history-export", metavar="PATH", help="экспорт истории текущего интерактивного сеанса в JSONL")
     sub = parser.add_subparsers(dest="command")
 
     solve = sub.add_parser("solve", help="решить текстовое условие")
@@ -477,6 +611,8 @@ def main() -> int:
     args = parser.parse_args()
     if args.width is not None and args.width < 40:
         parser.error("--width должен быть не меньше 40")
+    if args.history_export and (args.command is not None or args.selftest or args.smoke):
+        parser.error("--history-export доступен только при интерактивном запуске без подкоманды")
     if args.selftest:
         return run_tests(args)
     if args.smoke:
@@ -503,7 +639,17 @@ def main() -> int:
         elapsed = time.perf_counter() - started
         _print_solution(result, args, recognized_text=text, elapsed_seconds=elapsed)
         return 0 if result.status == "solved" else 2
-    return interactive(args)
+    session_history = SessionHistory()
+    exit_code = interactive(args, history=session_history)
+    if args.history_export:
+        export_path = Path(args.history_export)
+        export_path.parent.mkdir(parents=True, exist_ok=True)
+        export_lines = session_history.to_jsonl_lines()
+        export_path.write_text(
+            "\n".join(export_lines) + ("\n" if export_lines else ""),
+            encoding="utf-8",
+        )
+    return exit_code
 
 
 if __name__ == "__main__":
