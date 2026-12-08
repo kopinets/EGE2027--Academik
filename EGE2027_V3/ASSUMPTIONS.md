@@ -28,3 +28,7 @@
 - Runtime requirements: только стандартная библиотека
 - Тесты: unittest, каталог tests/; исторический отчёт указывает 83 теста
 - Автоматический CI до V4: workflow отсутствует
+
+16. Session history is a per-process, in-memory collection with a maximum of 20 entries. Adding a new entry drops the oldest entry when the limit is reached. Returning to the menu does not clear the collection; ending the interactive process does. The history module performs no filesystem I/O.
+17. Session history is not appended to `solves.log` automatically. The CLI writes JSONL only when the owner explicitly supplies `--history-export PATH`; each exported line uses the same eight required fields accepted by `ege2027.solves_log.read_solution_log`: `time`, `task_number`, `exam`, `subtype`, `status`, `answer`, `checks`, `runtime`. Without the export option, no persistent history file is written.
+18. Adaptive card/catalog resizing is enabled only for rich interactive TTY screens. Plain, redirected and `NO_COLOR` output keep legacy rendering and do not receive screen-clear escape sequences.
