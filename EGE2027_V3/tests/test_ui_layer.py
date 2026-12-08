@@ -293,12 +293,25 @@ class ResponsiveLayoutTests(unittest.TestCase):
 
 
 class AdaptiveLayoutTests(unittest.TestCase):
-    def _assert_frame_fits(self, output, width):
+    def _assert_frame_fits(self, output, width, ascii: bool = False):
         lines = _visible_lines(output)
         self.assertTrue(lines)
+        # Exact width remains mandatory in both modes (not merely <= width).
         self.assertTrue(all(len(line) == width for line in lines))
-        self.assertTrue(lines[0].startswith("┌") and lines[0].endswith("┐"))
-        self.assertTrue(lines[-1].startswith("└") and lines[-1].endswith("┘"))
+        if ascii:
+            top_left, top_right = "+", "+"
+            bottom_left, bottom_right = "+", "+"
+            vertical = "|"
+        else:
+            top_left, top_right = "┌", "┐"
+            bottom_left, bottom_right = "└", "┘"
+            vertical = "│"
+        self.assertTrue(lines[0].startswith(top_left) and lines[0].endswith(top_right))
+        self.assertTrue(lines[-1].startswith(bottom_left) and lines[-1].endswith(bottom_right))
+        self.assertTrue(all(
+            line.startswith(vertical) and line.endswith(vertical)
+            for line in lines[1:-1]
+        ))
 
     def test_menu_at_width_64(self):
         output = render_menu_rich(64)
@@ -335,7 +348,7 @@ class AdaptiveLayoutTests(unittest.TestCase):
 
     def test_ascii_two_column_menu_uses_ascii_separators(self):
         output = render_menu_rich(100, ascii_mode=True)
-        self._assert_frame_fits(output, 100)
+        self._assert_frame_fits(output, 100, ascii=True)
         self.assertIn(" | ", output)
         self.assertNotIn(" │ ", output)
 
