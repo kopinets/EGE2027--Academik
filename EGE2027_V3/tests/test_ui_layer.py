@@ -14,7 +14,8 @@ from ege2027.ui import (
     highlight_code, menu_width_changed, prepare_status_bar, render_catalog_rich,
     render_menu, render_menu_rich, render_plain, render_rich,
     render_runtime_sparkline, render_selftest_progress, should_render_rich,
-    wrap_text, wrap_words, write_rich_screen, _STATUS_ROLE,
+    wrap_text, wrap_words, wait_for_action_or_resize, write_rich_screen,
+    show_screen, _STATUS_ROLE,
 )
 
 
@@ -524,6 +525,109 @@ class ScreenClearingTests(unittest.TestCase):
                 render_menu(width=80), stream, color_mode="always"
             ))
         self.assertEqual(stream.getvalue().count("Главное меню"), 1)
+
+
+
+
+class SolutionCardAdaptiveTests(unittest.TestCase):
+    @staticmethod
+    def _solution():
+        return Solution(
+            14, "base_conversion", "convert", "solved", 2029,
+            parameters={"exam": "approved2027"},
+            steps=["Преобразуем число", "Проверяем результат"],
+            formulas=["N = a0 + a1*b + a2*b**2"],
+            code="def solve():\n    return 2029\n",
+            code_verified=True,
+            checks=["Результат сверён"],
+            confidence=95,
+        )
+
+    def _assert_card_fits(self, width):
+        rendered = render_rich(self._solution(), width=width)
+        lines = _visible_lines(rendered)
+        self.assertTrue(lines)
+        self.assertTrue(all(len(line) <= width for line in lines))
+        self.assertTrue(all(len(line) == width for line in lines))
+        self.assertTrue(lines[0].startswith("┌") and lines[0].endswith("┐"))
+        self.assertTrue(lines[-1].startswith("└") and lines[-1].endswith("┘"))
+
+    def test_solution_card_fits_width_64(self):
+        self._assert_card_fits(64)
+
+    def test_solution_card_fits_width_80(self):
+        self._assert_card_fits(80)
+
+    def test_solution_card_fits_width_100(self):
+        self._assert_card_fits(100)
+
+    def test_solution_card_fits_width_120(self):
+        self._assert_card_fits(120)
+
+    def test_solution_card_fits_width_200(self):
+        self._assert_card_fits(200)
+
+    def test_solution_card_reprint_on_resize(self):
+        stream = TerminalBuffer()
+        widths = []
+
+        def renderer(width):
+            widths.append(width)
+            return render_rich(self._solution(), width=width)
+
+        with patch("ege2027.ui.should_render_rich", return_value=True), patch(
+            "ege2027.ui.enable_vt_mode", return_value=True
+        ), patch(
+            "ege2027.ui.wait_for_action_or_resize",
+            side_effect=[("RESIZE", 120), ("ENTER", None)],
+        ):
+            action = show_screen(
+                renderer, "\nEnter...", stream=stream,
+                color_mode="always", width=80,
+            )
+
+        self.assertEqual(action, ("ENTER", None))
+        self.assertEqual(widths, [80, 120])
+        self.assertEqual(stream.getvalue().count("ОТВЕТ"), 1)
+        self.assertTrue(stream.getvalue().startswith("┌"))
+
+    def test_catalog_reprint_on_resize(self):
+        stream = TerminalBuffer()
+        widths = []
+
+        def renderer(width):
+            widths.append(width)
+            return render_catalog_rich("approved2027", width=width)
+
+        with patch("ege2027.ui.should_render_rich", return_value=True), patch(
+            "ege2027.ui.enable_vt_mode", return_value=True
+        ), patch(
+            "ege2027.ui.wait_for_action_or_resize",
+            side_effect=[("RESIZE", 140), ("ENTER", None)],
+        ):
+            action = show_screen(
+                renderer, "\nEnter...", stream=stream,
+                color_mode="always", width=80,
+            )
+
+        self.assertEqual(action, ("ENTER", None))
+        self.assertEqual(widths, [80, 140])
+        self.assertEqual(stream.getvalue().count("Каталог ЕГЭ-2027"), 1)
+        self.assertTrue(stream.getvalue().startswith("┌"))
+
+    def test_plain_solution_card_no_escape(self):
+        stream = io.StringIO()
+        with patch("ege2027.ui.should_render_rich", return_value=False), patch(
+            "builtins.input", return_value=""
+        ):
+            action = show_screen(
+                lambda width: render_rich(self._solution(), width=width),
+                "Enter...", stream=stream, color_mode="auto", width=80,
+            )
+        self.assertEqual(action, ("ENTER", None))
+        self.assertNotIn("\x1b[2J", stream.getvalue())
+        self.assertNotIn("\x1b", stream.getvalue())
+
 
 
 
