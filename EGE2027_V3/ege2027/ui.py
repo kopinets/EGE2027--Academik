@@ -44,23 +44,44 @@ _PALETTES = {
 }
 
 
-def enable_windows_ansi(stream: Any = None) -> bool:
-    """Enable Win10 VT processing; otherwise let the caller use plain output."""
+def enable_vt_mode(stream: Any = None) -> bool:
+    """Enable ENABLE_VIRTUAL_TERMINAL_PROCESSING for the selected Windows stream."""
     if os.name != "nt":
         return True
+    target = sys.stdout if stream is None else stream
     try:
-        kernel32 = ctypes.windll.kernel32
-        handle = kernel32.GetStdHandle(-11)
-        mode = ctypes.c_uint()
-        if kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
-            if kernel32.SetConsoleMode(handle, mode.value | 0x0004):
-                return True
-    except (AttributeError, OSError, TypeError):
-        pass
-    try:
-        return os.system("") == 0
-    except OSError:
+        from ctypes import wintypes
+        try:
+            import msvcrt
+            handle = wintypes.HANDLE(msvcrt.get_osfhandle(target.fileno()))
+        except (AttributeError, OSError, TypeError, ValueError):
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel32.GetStdHandle.restype = wintypes.HANDLE
+            kernel32.GetStdHandle.argtypes = (wintypes.DWORD,)
+            handle = kernel32.GetStdHandle(wintypes.DWORD(-11).value)
+
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.GetConsoleMode.argtypes = (
+            wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)
+        )
+        kernel32.GetConsoleMode.restype = wintypes.BOOL
+        kernel32.SetConsoleMode.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+        kernel32.SetConsoleMode.restype = wintypes.BOOL
+
+        mode = wintypes.DWORD()
+        if not handle or not kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+            return False
+        enabled_mode = mode.value | 0x0004
+        if enabled_mode == mode.value:
+            return True
+        return bool(kernel32.SetConsoleMode(handle, enabled_mode))
+    except Exception:
         return False
+
+
+def enable_windows_ansi(stream: Any = None) -> bool:
+    """Backward-compatible name for the Windows VT-mode initializer."""
+    return enable_vt_mode(stream)
 
 
 def should_render_rich(
@@ -77,13 +98,9 @@ def should_render_rich(
         return False
     target = sys.stdout if stream is None else stream
     try:
-        if not target.isatty():
-            return False
+        return bool(target.isatty())
     except (AttributeError, OSError):
         return False
-    if os.name == "nt" and not enable_windows_ansi(target):
-        return False
-    return True
 
 
 def clear_screen(
@@ -93,16 +110,52 @@ def clear_screen(
     color_mode: str = "auto",
     environ: dict[str, str] | None = None,
 ) -> bool:
-    """Очистить экран только для rich-режима."""
+    """Clear the visible console and its scrollback, or fall back to Windows cls."""
     target = sys.stdout if stream is None else stream
-    if not should_render_rich(stream=target, color_mode=color_mode, plain=plain, environ=environ):
+    if not should_render_rich(
+        stream=target, color_mode=color_mode, plain=plain, environ=environ
+    ):
+        return False
+
+    vt_ok = enable_vt_mode(target)
+    if vt_ok:
+        try:
+            target.write("\x1b[2J\x1b[3J\x1b[H")
+            target.flush()
+            return True
+        except Exception:
+            pass
+
+    if os.name == "nt":
+        try:
+            return os.system("cls") == 0
+        except Exception:
+            return False
+    return False
+
+
+def write_rich_screen(
+    content: str,
+    stream: Any = None,
+    *,
+    plain: bool = False,
+    color_mode: str = "auto",
+    environ: dict[str, str] | None = None,
+) -> bool:
+    """Clear first, then write exactly one rich screen; never append on clear failure."""
+    target = sys.stdout if stream is None else stream
+    if not clear_screen(
+        stream=target, plain=plain, color_mode=color_mode, environ=environ
+    ):
         return False
     try:
-        target.write("\x1b[2J\x1b[H")
+        target.write(content)
+        if not content.endswith("\n"):
+            target.write("\n")
         target.flush()
-    except (AttributeError, OSError, TypeError, ValueError):
+        return True
+    except Exception:
         return False
-    return True
 
 
 def current_width(stream: Any = None) -> int:

@@ -10,12 +10,11 @@ from ege2027.model import Solution
 from ege2027.normalize import normalize_text
 from ege2027.ui import (
     ColorTheme, CodeHighlighter, PanelBuilder, ProgressBar, Sparkline,
-    TableRenderer, TerminalWidth, build_frame, get_terminal_width,
-    highlight_code, menu_width_changed,
-    prepare_status_bar, render_catalog_rich, render_menu, render_menu_rich,
-    render_plain, render_rich, render_runtime_sparkline, render_selftest_progress,
-    should_render_rich, wrap_text, wrap_words,
-    _STATUS_ROLE,
+    TableRenderer, TerminalWidth, build_frame, clear_screen, get_terminal_width,
+    highlight_code, menu_width_changed, prepare_status_bar, render_catalog_rich,
+    render_menu, render_menu_rich, render_plain, render_rich,
+    render_runtime_sparkline, render_selftest_progress, should_render_rich,
+    wrap_text, wrap_words, write_rich_screen, _STATUS_ROLE,
 )
 
 

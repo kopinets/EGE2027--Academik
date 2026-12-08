@@ -177,15 +177,20 @@ def _print_solution(
     elapsed_seconds: float | None = None, interactive: bool = False,
 ) -> None:
     if _rich_enabled(options):
-        ui.clear_screen(stream=sys.stdout, color_mode=options.color, plain=options.plain)
-        print(ui.render_solution_card(
+        rendered = ui.render_solution_card(
             result, plain=False, recognized_text=recognized_text,
             ascii_mode=options.ascii, theme=options.theme, width=options.width,
             force_color=True, stream=sys.stdout, elapsed_seconds=elapsed_seconds,
             interactive=interactive,
-        ))
-    else:
-        print(render_solution(result))
+        )
+        if ui.write_rich_screen(
+            rendered, stream=sys.stdout,
+            color_mode=options.color, plain=options.plain,
+        ):
+            return
+    # Plain/redirected output and the safe fallback never emit terminal escapes.
+    print(render_solution(result))
+
 
 def _print_catalog(
     options: argparse.Namespace | None,
@@ -194,13 +199,17 @@ def _print_catalog(
     interactive: bool = False,
 ) -> None:
     if _rich_enabled(options):
-        ui.clear_screen(stream=sys.stdout, color_mode=options.color, plain=options.plain)
-        print(ui.render_catalog(
+        rendered = ui.render_catalog(
             exam, plain=False, ascii_mode=options.ascii, theme=options.theme,
             width=options.width, force_color=True, interactive=interactive,
-        ))
-    else:
-        print(render_catalog(exam))
+        )
+        if ui.write_rich_screen(
+            rendered, stream=sys.stdout,
+            color_mode=options.color, plain=options.plain,
+        ):
+            return
+    print(render_catalog(exam))
+
 
 def _solve_interactively(options: argparse.Namespace | None = None) -> None:
     try:
@@ -240,11 +249,15 @@ def _read_menu_choice(
     options: argparse.Namespace | None,
     rich: bool,
     initial_width: int | None,
+    *,
+    allow_resize_redraw: bool = True,
 ) -> tuple[str, int | None]:
     prompt = "\nВыберите пункт: "
     if not (rich and os.name == "nt" and sys.stdin.isatty()):
         return input(prompt).strip().lower(), initial_width
+
     import msvcrt
+
     buffer = ""
     active_width = initial_width
     sys.stdout.write(prompt)
@@ -258,8 +271,9 @@ def _read_menu_choice(
                 continue
             current_width = ui.terminal_width(options.width, stream=sys.stdout)
             if ui.menu_width_changed(active_width, current_width):
-                return "REDRAW", current_width
-            active_width = current_width
+                if allow_resize_redraw:
+                    return "REDRAW", current_width
+                active_width = current_width
             continue
         character = msvcrt.getwch()
         if character in ("\x00", "\xe0"):
@@ -282,34 +296,80 @@ def _read_menu_choice(
             sys.stdout.write(character)
             sys.stdout.flush()
 
+
 def interactive(options: argparse.Namespace | None = None) -> int:
     demos = {
         "2": demo_task7, "3": demo_task7_image_saving, "4": demo_task7_transfer,
         "5": demo_task11, "6": demo_task14, "7": demo_task14_zeros, "8": demo_task14_search_x,
     }
-    last_menu_width: int | None = None
+    rich_requested = _rich_enabled(options)
+    if rich_requested:
+        # Set VT before the first menu clear or rich screen write.
+        ui.enable_vt_mode(sys.stdout)
+
     while True:
-        rich = _rich_enabled(options)
-        menu_width: int | None = None
-        if rich:
-            menu_width = ui.terminal_width(options.width, stream=sys.stdout)
-            ui.clear_screen(stream=sys.stdout, color_mode=options.color, plain=options.plain)
-            last_menu_width = menu_width
-        if rich:
-            print(ui.render_menu(
-                ascii_mode=options.ascii, theme=options.theme,
-                width=menu_width, force_color=True,
-            ))
-        else:
-            print(BANNER)
-            print(ui._legacy_menu())
-        choice, detected_width = _read_menu_choice(options, rich, menu_width if rich else last_menu_width)
-        if rich and detected_width is not None:
-            last_menu_width = detected_width
-        if rich and choice == "REDRAW":
-            continue
-        if not choice and rich:
-            continue
+        menu_printed = False
+        active_width: int | None = None
+        rich_input = rich_requested
+        redraw_requested = True
+        while True:
+            menu_width = (
+                ui.terminal_width(options.width, stream=sys.stdout)
+                if rich_requested else None
+            )
+            width_changed = (
+                rich_requested and active_width is not None
+                and ui.menu_width_changed(active_width, menu_width)
+            )
+            if redraw_requested or not menu_printed or width_changed:
+                if rich_requested:
+                    rendered_menu = ui.render_menu(
+                        ascii_mode=options.ascii, theme=options.theme,
+                        width=menu_width, force_color=True,
+                    )
+                    if ui.write_rich_screen(
+                        rendered_menu, stream=sys.stdout,
+                        color_mode=options.color, plain=options.plain,
+                    ):
+                        rich_input = True
+                        menu_printed = True
+                    elif not menu_printed:
+                        # Safe one-time fallback: no framed/ANSI output is appended.
+                        print(BANNER)
+                        print(ui._legacy_menu())
+                        menu_printed = True
+                        rich_input = False
+                    else:
+                        # Keep the last visible menu; never append a second frame.
+                        rich_input = False
+                else:
+                    print(BANNER)
+                    print(ui._legacy_menu())
+                    menu_printed = True
+                    rich_input = False
+                active_width = menu_width
+            redraw_requested = False
+
+            choice, detected_width = _read_menu_choice(
+                options, rich_input, active_width,
+                allow_resize_redraw=rich_input,
+            )
+            if rich_requested and choice == "REDRAW":
+                redraw_requested = True
+                continue
+            if not choice and rich_requested:
+                # Enter requests a fresh screen only when the clear succeeds.
+                # A failed clear leaves the single existing menu in place.
+                redraw_requested = True
+                continue
+            if (
+                rich_requested and detected_width is not None
+                and active_width is not None and detected_width != active_width
+            ):
+                redraw_requested = True
+                continue
+            break
+
         if choice == "0":
             return 0
         if choice == "1":
@@ -325,23 +385,30 @@ def interactive(options: argparse.Namespace | None = None) -> int:
             input("\nEnter — назад...")
             continue
         if choice == "9":
-            for fn in (demo_task7, demo_task7_image_saving, demo_task7_transfer,
-                       demo_task11, demo_task14, demo_task14_zeros, demo_task14_search_x):
+            for fn in (
+                demo_task7, demo_task7_image_saving, demo_task7_transfer,
+                demo_task11, demo_task14, demo_task14_zeros, demo_task14_search_x,
+            ):
                 started = time.perf_counter()
                 result = fn()
                 elapsed = time.perf_counter() - started
-                _print_solution(result, options, elapsed_seconds=elapsed, interactive=True)
+                _print_solution(
+                    result, options, elapsed_seconds=elapsed, interactive=True
+                )
             input("\nНажмите Enter для возврата в меню...")
             continue
         if choice in demos:
             started = time.perf_counter()
             result = demos[choice]()
             elapsed = time.perf_counter() - started
-            _print_solution(result, options, elapsed_seconds=elapsed, interactive=True)
+            _print_solution(
+                result, options, elapsed_seconds=elapsed, interactive=True
+            )
             input("\nНажмите Enter для возврата в меню...")
             continue
         print("Неизвестный пункт меню.")
         input("Enter...")
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(
