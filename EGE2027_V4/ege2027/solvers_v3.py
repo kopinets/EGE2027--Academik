@@ -453,6 +453,138 @@ def parse_task4(text: str) -> Solution:
         return Solution(4, "fano", "minimum_word_code_length", "needs_input", warnings=[str(exc)], confidence=50)
 
 
+# ---------- №5. Условное преобразование троичной записи ----------
+def _ternary_digits(number: int) -> str:
+    if number <= 0:
+        raise ValueError("Исходное число должно быть натуральным")
+    digits = ""
+    value = number
+    while value:
+        value, remainder = divmod(value, 3)
+        digits = str(remainder) + digits
+    return digits
+
+
+def _ternary_value(digits: str) -> int:
+    value = 0
+    for digit in digits:
+        if digit not in "012":
+            raise ValueError("Троичная запись содержит недопустимую цифру")
+        value = value * 3 + int(digit)
+    return value
+
+
+def ternary_transform(number: int) -> int:
+    """Applies the two conditional suffix rules to the ternary representation."""
+    representation = _ternary_digits(number)
+    if number % 3 == 0:
+        suffix = representation[-2:]
+    else:
+        digit_sum = sum(int(digit) for digit in representation)
+        suffix = _ternary_digits(digit_sum * 3)
+    return _ternary_value(representation + suffix)
+
+
+def solve_task5_ternary_transform(target: int) -> Solution:
+    if target < 0:
+        raise ValueError("Целевое значение должно быть неотрицательным")
+    best: tuple[int, int, int] | None = None
+    number = 1
+    while number <= target * 2 + 10:
+        result = ternary_transform(number)
+        candidate = (abs(result - target), result, number)
+        if best is None or candidate < best:
+            best = candidate
+        if best is not None and number > target + best[0]:
+            break
+        number += 1
+    if best is None:
+        raise ValueError("Не найдено ни одного результата преобразования")
+    distance, answer, source = best
+    code = f'''def to_base3(number):
+    digits = ""
+    while number:
+        number, remainder = divmod(number, 3)
+        digits = str(remainder) + digits
+    return digits or "0"
+
+def from_base3(digits):
+    value = 0
+    for digit in digits:
+        value = value * 3 + int(digit)
+    return value
+
+def transform(number):
+    digits = to_base3(number)
+    if number % 3 == 0:
+        suffix = digits[-2:]
+    else:
+        digit_sum = 0
+        for digit in digits:
+            digit_sum += int(digit)
+        suffix = to_base3(digit_sum * 3)
+    return from_base3(digits + suffix)
+
+target = {target}
+best = None
+number = 1
+while number <= target * 2 + 10:
+    result = transform(number)
+    candidate = (abs(result - target), result, number)
+    if best is None or candidate < best:
+        best = candidate
+    if best is not None and number > target + best[0]:
+        break
+    number += 1
+print(best[1])'''
+    return _solved(
+        5,
+        "ternary_transform",
+        "nearest_generated_number",
+        answer,
+        {"target": target, "source_number": source, "distance": distance},
+        [
+            "Для каждого натурального N строится троичная запись.",
+            "Если N делится на 3, справа дописываются две последние троичные цифры исходной записи.",
+            "Иначе вычисляется сумма троичных цифр, умножается на 3 и дописывается её троичная запись.",
+            f"Ближайшее найденное значение получено из N={source}; расстояние до цели: {distance}.",
+        ],
+        [
+            "R = value_3(base3(N) + suffix_3).",
+            "Если N mod 3 = 0, suffix_3 — две последние цифры base3(N).",
+            "Иначе suffix_3 = base3(3 × sum(digits_3(N))).",
+        ],
+        code,
+        [
+            "Оба примера из условия проверяются отдельными регрессионными тестами.",
+            "Перебор останавливается, когда N уже больше target + текущая лучшая дистанция, так как R(N) не меньше N.",
+            "При равном расстоянии выбирается меньшее R, затем меньшее N.",
+        ],
+    )
+
+
+def parse_task5_ternary_transform(text: str) -> Solution:
+    target_match = re.search(
+        r"(?:ближайш\w*\s+(?:к\s+)?|близкое\s+к\s+)(\d[\d\s]*)",
+        text,
+        re.I,
+    )
+    if not target_match:
+        return Solution(
+            5, "ternary_transform", "nearest_generated_number", "needs_input",
+            missing=["Целевое число, к которому нужно найти ближайший результат"],
+            confidence=40,
+        )
+    target = int(re.sub(r"\\s+", "", target_match.group(1)))
+    try:
+        return solve_task5_ternary_transform(target)
+    except ValueError as exc:
+        return Solution(
+            5, "ternary_transform", "nearest_generated_number", "needs_input",
+            warnings=[str(exc)], confidence=45,
+        )
+
+
 # ---------- №8. Перебор слов по алфавиту ----------
 def solve_task8_words(
     alphabet: list[str],

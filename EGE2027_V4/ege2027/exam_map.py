@@ -21,7 +21,7 @@ _BASE: dict[int, TaskSpec] = {
     2: TaskSpec(2, "Логическая функция и фрагмент таблицы истинности", ("condition_text", "truth_table"), "порядок переменных", "boolean_logic"),
     3: TaskSpec(3, "Реляционная база данных и связанные таблицы", ("condition_text", "ods_or_xlsx_or_csv"), "числовой результат", "relational_join"),
     4: TaskSpec(4, "Кодирование по условию Фано", ("condition_text",), "длина кода", "prefix_code"),
-    5: TaskSpec(5, "Условное преобразование двоичной записи", ("condition_text",), "целое число", "binary_transform"),
+    5: TaskSpec(5, "Условное преобразование троичной записи", ("condition_text",), "ближайшее десятичное значение", "ternary_transform"),
     6: TaskSpec(6, "Исполнитель Черепаха и геометрия", ("condition_text",), "количество целочисленных точек", "turtle_geometry"),
     7: TaskSpec(7, "Объём звуковой или графической информации", ("condition_text",), "числовой результат", "information_volume"),
     8: TaskSpec(8, "Комбинаторика и нумерация слов", ("condition_text",), "номер слова", "combinatorics"),
