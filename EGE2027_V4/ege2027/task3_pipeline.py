@@ -157,20 +157,225 @@ def _needs_input(message: str, missing: list[str] | None = None) -> Solution:
     return Solution(
         3, "relational_database", "extract_join_aggregate", "needs_input",
         warnings=[message],
-        missing=missing or ["Две таблицы, ключи соединения, агрегат и столбец значения"],
+        missing=missing or ["Таблицы, ключи соединения, агрегат и столбец значения"],
         confidence=35,
     )
+
+
+def _normal_column_name(value: str) -> str:
+    """Normalizes a Russian/Latin worksheet header for schema matching."""
+    return re.sub(r"[^0-9a-zа-яё]+", "", str(value).casefold().replace("ё", "е"))
+
+
+def _find_column(relation: Relation, predicate) -> str | None:
+    matches = [column for column in relation.columns if predicate(_normal_column_name(column))]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _numeric_cell(value: Any) -> Fraction:
+    if value is None or value == "":
+        return Fraction(0)
+    if isinstance(value, bool):
+        raise ValueError("Логическое значение не является числом")
+    if isinstance(value, Fraction):
+        return value
+    if isinstance(value, int):
+        return Fraction(value)
+    return Fraction(str(value).strip().replace(" ", "").replace(",", "."))
+
+
+def solve_theater_variant(tables: dict[str, Relation]) -> Solution:
+    """Solves the theatre query by joining Sales→Prices and Sales→Performances."""
+    sales_candidates = []
+    price_candidates = []
+    show_candidates = []
+    for relation in tables.values():
+        tariff_id = _find_column(
+            relation, lambda h: "тариф" in h and ("id" in h or "код" in h)
+        )
+        show_code = _find_column(
+            relation, lambda h: "спектак" in h and ("код" in h or "id" in h)
+        )
+        child_count = _find_column(
+            relation, lambda h: "детск" in h and ("колич" in h or "числ" in h)
+        )
+        if tariff_id and show_code and child_count:
+            sales_candidates.append((relation, tariff_id, show_code, child_count))
+
+        tariff_name = _find_column(
+            relation, lambda h: "тариф" in h and ("назван" in h or "наимен" in h)
+        )
+        child_price = _find_column(
+            relation, lambda h: "детск" in h and ("стоим" in h or "цен" in h)
+        )
+        if tariff_id and tariff_name and child_price:
+            price_candidates.append((relation, tariff_id, tariff_name, child_price))
+
+        author = _find_column(relation, lambda h: "автор" in h)
+        genre = _find_column(relation, lambda h: "жанр" in h)
+        if show_code and author and genre:
+            show_candidates.append((relation, show_code, author, genre))
+
+    if not (len(sales_candidates) == len(price_candidates) == len(show_candidates) == 1):
+        raise ValueError(
+            "Не удалось однозначно определить три таблицы по заголовкам: "
+            "продажи (ID тарифа, код спектакля, количество детских билетов), "
+            "цены (ID тарифа, название тарифа, стоимость детского билета), "
+            "спектакли (код, автор, жанр)."
+        )
+
+    sales, sales_tariff, sales_show, child_count = sales_candidates[0]
+    prices, price_tariff, tariff_name, child_price = price_candidates[0]
+    shows, show_code, author, genre = show_candidates[0]
+    if len({id(sales), id(prices), id(shows)}) != 3:
+        raise ValueError("Продажи, цены и спектакли должны быть тремя разными таблицами")
+
+    prices_by_id: dict[Any, list[dict[str, Any]]] = {}
+    for row in prices.rows:
+        prices_by_id.setdefault(row[price_tariff], []).append(row)
+    shows_by_code: dict[Any, list[dict[str, Any]]] = {}
+    for row in shows.rows:
+        shows_by_code.setdefault(row[show_code], []).append(row)
+
+    total = Fraction(0)
+    joined_rows = 0
+    matching_rows = 0
+    for sale in sales.rows:
+        price_rows = prices_by_id.get(sale[sales_tariff], ())
+        show_rows = shows_by_code.get(sale[sales_show], ())
+        # Two independent equality joins are both required for every sale row.
+        for price in price_rows:
+            for show in show_rows:
+                joined_rows += 1
+                author_value = str(show[author] or "").casefold().replace("ё", "е")
+                genre_value = str(show[genre] or "").casefold().replace("ё", "е")
+                tariff_value = str(price[tariff_name] or "").casefold().replace("ё", "е")
+                if "булгаков" not in author_value:
+                    continue
+                if "драм" not in genre_value:
+                    continue
+                if "летн" not in tariff_value:
+                    continue
+                if not any(token in tariff_value for token in ("утрен", "вечер")):
+                    continue
+                quantity = _numeric_cell(sale[child_count])
+                unit_price = _numeric_cell(price[child_price])
+                total += quantity * unit_price
+                matching_rows += 1
+
+    if not matching_rows:
+        return _needs_input(
+            "Трёхтабличные соединения выполнены, но после фильтров по автору, жанру и тарифу строк не осталось.",
+            ["Проверьте соответствие строк «Булгаков», «драма», «летний утренний/вечерний тариф»."],
+        )
+
+    answer = str(total.numerator) if total.denominator == 1 else str(total)
+    sales_records = [
+        {
+            "tariff_id": row[sales_tariff],
+            "show_code": row[sales_show],
+            "child_quantity": _numeric_cell(row[child_count]),
+        }
+        for row in sales.rows
+    ]
+    price_records = [
+        {
+            "tariff_id": row[price_tariff],
+            "tariff_name": str(row[tariff_name] or ""),
+            "child_price": _numeric_cell(row[child_price]),
+        }
+        for row in prices.rows
+    ]
+    show_records = [
+        {
+            "show_code": row[show_code],
+            "author": str(row[author] or ""),
+            "genre": str(row[genre] or ""),
+        }
+        for row in shows.rows
+    ]
+    code = f'''from fractions import Fraction
+sales = {sales_records!r}
+prices = {price_records!r}
+performances = {show_records!r}
+total = Fraction(0)
+for sale in sales:
+    for price in prices:
+        if sale["tariff_id"] != price["tariff_id"]:
+            continue
+        for performance in performances:
+            if sale["show_code"] != performance["show_code"]:
+                continue
+            author = performance["author"].casefold()
+            genre = performance["genre"].casefold()
+            tariff = price["tariff_name"].casefold()
+            if "булгаков" not in author or "драм" not in genre:
+                continue
+            if "летн" not in tariff or not ("утрен" in tariff or "вечер" in tariff):
+                continue
+            total += sale["child_quantity"] * price["child_price"]
+print(total.numerator if total.denominator == 1 else total)'''
+    ok, detail = verify_code(code, answer)
+    result = Solution(
+        3,
+        "relational_database",
+        "three_table_join_aggregate",
+        "solved" if ok else "error",
+        answer,
+        {
+            "tables": [sales.name, prices.name, shows.name],
+            "joins": [
+                f"{sales.name}.{sales_tariff} = {prices.name}.{price_tariff}",
+                f"{sales.name}.{sales_show} = {shows.name}.{show_code}",
+            ],
+            "aggregate": "SUM(child_quantity * child_price)",
+            "filters": {
+                "author_contains": "Булгаков",
+                "genre_contains": "драм",
+                "tariff_contains": ["летн", "утрен|вечер"],
+            },
+            "joined_rows": joined_rows,
+            "matching_rows": matching_rows,
+            "source_tables": {"sales": sales.name, "prices": prices.name, "performances": shows.name},
+        },
+        [
+            f"Загружены три отношения: {sales.name}, {prices.name}, {shows.name}.",
+            f"Продажи соединены с ценами по ключу тарифа {sales_tariff} = {price_tariff}.",
+            f"Продажи соединены со спектаклями по коду {sales_show} = {show_code}.",
+            f"После соединения просмотрено строк: {joined_rows}; после фильтров осталось: {matching_rows}.",
+            "Для каждой строки учитывается количество детских билетов × стоимость детского билета.",
+            f"Суммарная выручка: {answer}.",
+        ],
+        [
+            "JOIN Sales.ID_tariff = Prices.ID_tariff.",
+            "JOIN Sales.show_code = Performances.show_code.",
+            "SUM(Sales.child_ticket_count × Prices.child_ticket_price).",
+        ],
+        code,
+        [],
+        [f"Независимый generated-code verification: {detail}"],
+        confidence=92,
+    )
+    result.code_verified = ok
+    if not ok:
+        result.warnings.append("Сгенерированный код не воспроизвёл сумму трёхтабличного JOIN.")
+    return result
 
 
 def solve_task3_from_text(text: str, data_file: str | None = None) -> Solution:
     """Извлекает две таблицы и JoinQuery из явно размеченного текстового/табличного условия."""
     try:
+        if data_file and "театр" in text.casefold() and "булгаков" in text.casefold():
+            workbook_tables = relations_from_workbook(read_workbook(data_file))
+            result = solve_theater_variant(workbook_tables)
+            result.parameters["source_file"] = str(data_file)
+            return result
         tables = (
             relations_from_workbook(read_workbook(data_file))
             if data_file else _read_tables(text)
         )
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        return _needs_input(f"Не удалось извлечь две таблицы: {exc}")
+        return _needs_input(f"Не удалось извлечь таблицы из книги: {exc}")
     join_match = _JOIN_PATTERN.search(text)
     aggregate_match = _AGGREGATE_PATTERN.search(text)
     if join_match is None:

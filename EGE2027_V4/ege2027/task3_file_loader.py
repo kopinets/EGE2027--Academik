@@ -1,10 +1,10 @@
-"""Convert a two-sheet workbook into named relational tables."""
+"""Convert a workbook with two or more sheets into named relations."""
 from .task3_relational import relation_from_rows
 
 
 def relations_from_workbook(sheets):
-    if len(sheets) != 2:
-        raise ValueError("Книга должна содержать ровно два листа (по одному на таблицу)")
+    if len(sheets) < 2:
+        raise ValueError("Книга должна содержать не менее двух листов (по одному на таблицу)")
     tables = {}
     for name, rows in sheets.items():
         key = str(name).strip().casefold()
