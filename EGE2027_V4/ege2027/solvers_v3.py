@@ -934,7 +934,7 @@ def _task8_expected_semantics(text: str) -> dict[str, Any]:
     source = _normal(text).upper()
     result: dict[str, Any] = {}
     same_boundary = re.search(
-        r"НЕ\\s+НАЧИНАЕТСЯ\\s+И\\s+НЕ\\s+ЗАКАНЧИВАЕТСЯ\\s+БУКВОЙ\\s+([А-ЯЁ])",
+        r"НЕ\s+НАЧИНАЕТСЯ\s+И\s+НЕ\s+ЗАКАНЧИВАЕТСЯ\s+БУКВОЙ\s+([А-ЯЁ])",
         source,
         re.I,
     )
@@ -943,14 +943,14 @@ def _task8_expected_semantics(text: str) -> dict[str, Any]:
         result["forbidden_first"] = [letter]
         result["forbidden_last"] = [letter]
     first = re.search(
-        r"НЕ\\s+НАЧИНАЕТСЯ\\s+(?:С\\s+|НА\\s+)?БУКВ(?:ОЙ|У|Ы|А)?\\s*(.*?)"
-        r"(?=\\s+И\\s+(?:НЕ\\s+ЗАКАНЧИВАЕТСЯ|ПРИ\\s+ЭТОМ|СОДЕРЖИТ)|\\s+НО\\s+|[.;]|$)",
+        r"НЕ\s+НАЧИНАЕТСЯ\s+(?:С\s+|НА\s+)?БУКВ(?:ОЙ|У|Ы|А)?\s*(.*?)"
+        r"(?=\s+И\s+(?:НЕ\s+ЗАКАНЧИВАЕТСЯ|ПРИ\s+ЭТОМ|СОДЕРЖИТ)|\s+НО\s+|[.;]|$)",
         source,
         re.I,
     )
     last = re.search(
-        r"НЕ\\s+ЗАКАНЧИВАЕТСЯ\\s+(?:НА\\s+)?БУКВ(?:ОЙ|У|Ы|А)?\\s*(.*?)"
-        r"(?=\\s+И\\s+(?:НЕ\\s+НАЧИНАЕТСЯ|ПРИ\\s+ЭТОМ|СОДЕРЖИТ)|\\s+НО\\s+|[.;]|$)",
+        r"НЕ\s+ЗАКАНЧИВАЕТСЯ\s+(?:НА\s+)?БУКВ(?:ОЙ|У|Ы|А)?\s*(.*?)"
+        r"(?=\s+И\s+(?:НЕ\s+НАЧИНАЕТСЯ|ПРИ\s+ЭТОМ|СОДЕРЖИТ)|\s+НО\s+|[.;]|$)",
         source,
         re.I,
     )
@@ -972,7 +972,7 @@ def _task8_expected_semantics(text: str) -> dict[str, Any]:
         "ШЕСТИ": 6, "ШЕСТЬ": 6,
     }
     count_match = re.search(
-        r"НЕ\\s+МЕНЕЕ\\s+(\\d+|ОДНОЙ|ОДНУ|ОДНА|ДВУХ|ДВЕ|ТРЁХ|ТРЕХ|ТРИ|ЧЕТЫРЁХ|ЧЕТЫРЕХ|ЧЕТЫРЕ|ПЯТИ|ПЯТЬ|ШЕСТИ|ШЕСТЬ)\\s+БУКВ[АОЫ]?\\s+([А-ЯЁ])",
+        r"НЕ\s+МЕНЕЕ\s+(\d+|ОДНОЙ|ОДНУ|ОДНА|ДВУХ|ДВЕ|ТРЁХ|ТРЕХ|ТРИ|ЧЕТЫРЁХ|ЧЕТЫРЕХ|ЧЕТЫРЕ|ПЯТИ|ПЯТЬ|ШЕСТИ|ШЕСТЬ)\s+БУКВ[АОЫ]?\s+([А-ЯЁ])",
         source,
         re.I,
     )
@@ -982,9 +982,9 @@ def _task8_expected_semantics(text: str) -> dict[str, Any]:
             count_match.group(2): int(token) if token.isdigit() else number_words[token]
         }
 
-    if re.search(r"НЕЧЁТНЫМ\\s+НОМЕРОМ|НЕЧЕТНЫМ\\s+НОМЕРОМ|НОМЕР\\s+НЕЧЁТНЫЙ|НОМЕР\\s+НЕЧЕТНЫЙ", source, re.I):
+    if re.search(r"НЕЧЁТНЫМ\s+НОМЕРОМ|НЕЧЕТНЫМ\s+НОМЕРОМ|НОМЕР\s+НЕЧЁТНЫЙ|НОМЕР\s+НЕЧЕТНЫЙ", source, re.I):
         result["parity"] = "odd"
-    elif re.search(r"ЧЁТНЫМ\\s+НОМЕРОМ|ЧЕТНЫМ\\s+НОМЕРОМ|НОМЕР\\s+ЧЁТНЫЙ|НОМЕР\\s+ЧЕТНЫЙ", source, re.I):
+    elif re.search(r"ЧЁТНЫМ\s+НОМЕРОМ|ЧЕТНЫМ\s+НОМЕРОМ|НОМЕР\s+ЧЁТНЫЙ|НОМЕР\s+ЧЕТНЫЙ", source, re.I):
         result["parity"] = "even"
     return result
 
