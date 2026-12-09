@@ -494,10 +494,12 @@ class ScreenClearingTests(unittest.TestCase):
             "ege2027.ui.should_render_rich", return_value=True
         ), patch("ege2027.ui.enable_vt_mode", return_value=False), patch(
             "ege2027.ui.os.system", return_value=0
-        ) as cls:
+        ) as cls, patch.object(
+            stream, "write", side_effect=OSError("VT write failed")
+        ):
             self.assertTrue(clear_screen(stream, color_mode="always"))
         cls.assert_called_once_with("cls")
-        self.assertNotIn("\x1b", "".join(stream.writes))
+        self.assertEqual(stream.writes, [])
 
     def test_no_accumulation_on_resize(self):
         stream = TerminalBuffer()
@@ -515,7 +517,7 @@ class ScreenClearingTests(unittest.TestCase):
                 color_mode="always", resize=True,
             ))
         self.assertEqual(stream.buffer.count("Главное меню"), 1)
-        self.assertEqual(stream.scrollback.count("Главное меню"), 1)
+        self.assertEqual(stream.scrollback, "")
         self.assertTrue(stream.buffer.startswith("┌"))
 
     def test_plain_and_redirect_no_escape(self):
@@ -583,7 +585,7 @@ class ScreenClearingTests(unittest.TestCase):
                 ))
         clear.assert_called_once()
         self.assertTrue(should_clear_screen(SCREEN_MODE_CONTENT, SCREEN_MODE_MENU))
-        self.assertIn("CARD", stream.scrollback)
+        self.assertEqual(stream.scrollback, "")
         self.assertEqual(stream.buffer, "MENU\n")
 
     def test_clear_on_resize(self):
@@ -616,9 +618,85 @@ class ScreenClearingTests(unittest.TestCase):
         self.assertTrue(should_clear_screen(SCREEN_MODE_CONTENT, SCREEN_MODE_CONTENT, resize=True))
         clear.assert_called_once()
         self.assertEqual(stream.buffer, "CARD-120\n")
-        self.assertIn("CARD-80", stream.scrollback)
+        self.assertEqual(stream.scrollback, "")
 
 
+
+
+class SingleScreenTests(unittest.TestCase):
+    def test_content_to_menu_single_frame(self):
+        stream = TerminalBuffer()
+        with patch("ege2027.ui.should_render_rich", return_value=True), patch(
+            "ege2027.ui.enable_vt_mode", return_value=True
+        ):
+            self.assertTrue(write_rich_screen(
+                "CARD", stream, color_mode="always",
+                current_mode=SCREEN_MODE_MENU,
+                next_mode=SCREEN_MODE_CONTENT,
+            ))
+            with patch("ege2027.ui.clear_screen", wraps=clear_screen) as clear:
+                self.assertTrue(write_rich_screen(
+                    "MENU", stream, color_mode="always",
+                    current_mode=SCREEN_MODE_CONTENT,
+                    next_mode=SCREEN_MODE_MENU,
+                ))
+        clear.assert_called_once()
+        self.assertEqual(stream.buffer, "MENU\n")
+        self.assertEqual(stream.scrollback, "")
+
+    def test_resize_single_frame(self):
+        stream = TerminalBuffer()
+        with patch("ege2027.ui.should_render_rich", return_value=True), patch(
+            "ege2027.ui.enable_vt_mode", return_value=True
+        ):
+            self.assertTrue(write_rich_screen(
+                "CARD-80", stream, color_mode="always",
+                current_mode=SCREEN_MODE_MENU,
+                next_mode=SCREEN_MODE_CONTENT,
+            ))
+            with patch("ege2027.ui.clear_screen", wraps=clear_screen) as clear:
+                self.assertTrue(write_rich_screen(
+                    "CARD-120", stream, color_mode="always",
+                    current_mode=SCREEN_MODE_CONTENT,
+                    next_mode=SCREEN_MODE_CONTENT,
+                    resize=True,
+                ))
+        clear.assert_called_once()
+        self.assertEqual(stream.buffer, "CARD-120\n")
+        self.assertEqual(stream.scrollback, "")
+
+    def test_menu_to_content_keeps_menu_then_card(self):
+        stream = TerminalBuffer()
+        with patch("ege2027.ui.should_render_rich", return_value=True), patch(
+            "ege2027.ui.enable_vt_mode", return_value=True
+        ):
+            self.assertTrue(write_rich_screen(
+                "MENU", stream, color_mode="always"
+            ))
+            with patch("ege2027.ui.clear_screen", wraps=clear_screen) as clear:
+                self.assertTrue(write_rich_screen(
+                    "CARD", stream, color_mode="always",
+                    current_mode=SCREEN_MODE_MENU,
+                    next_mode=SCREEN_MODE_CONTENT,
+                ))
+        clear.assert_not_called()
+        self.assertEqual(stream.buffer, "MENU\nCARD\n")
+
+    def test_no_escapes_in_plain(self):
+        stream = TerminalBuffer()
+        with patch("ege2027.ui.should_render_rich", return_value=False):
+            action = show_screen(
+                lambda width: "PLAIN OUTPUT",
+                "Enter...",
+                stream=stream,
+                color_mode="always",
+                plain=True,
+                width=80,
+                wait=False,
+            )
+        self.assertEqual(action, ("ENTER", None))
+        self.assertEqual(stream.buffer, "PLAIN OUTPUT\n")
+        self.assertNotIn("\x1b", "".join(stream.writes))
 
 
 class SolutionCardAdaptiveTests(unittest.TestCase):
@@ -681,7 +759,7 @@ class SolutionCardAdaptiveTests(unittest.TestCase):
         self.assertEqual(action, ("ENTER", None))
         self.assertEqual(widths, [80, 120])
         self.assertEqual(stream.buffer.count("ОТВЕТ"), 1)
-        self.assertEqual(stream.scrollback.count("ОТВЕТ"), 1)
+        self.assertEqual(stream.scrollback, "")
         self.assertTrue(stream.buffer.startswith("┌"))
 
     def test_catalog_reprint_on_resize(self):
@@ -706,7 +784,7 @@ class SolutionCardAdaptiveTests(unittest.TestCase):
         self.assertEqual(action, ("ENTER", None))
         self.assertEqual(widths, [80, 140])
         self.assertEqual(stream.buffer.count("Каталог ЕГЭ-2027"), 1)
-        self.assertEqual(stream.scrollback.count("Каталог ЕГЭ-2027"), 1)
+        self.assertEqual(stream.scrollback, "")
         self.assertTrue(stream.buffer.startswith("┌"))
 
     def test_plain_solution_card_no_escape(self):
