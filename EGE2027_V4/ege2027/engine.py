@@ -18,7 +18,7 @@ from .solvers_714 import (parse_task7, parse_task11, parse_task14, solve_task7_a
 from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, parse_task15, parse_task16,
                          parse_task23, parse_game, solve_task9_file, parse_task10_document, solve_task22_file,
                          solve_task24_file, solve_task25_mask, solve_task25_semiprimes,
-                         solve_task26_file, parse_task27, parse_task5_ternary_transform)
+                         solve_task26_file, parse_task27, parse_task5_ternary_transform, parse_task6_turtle_perimeter)
 
 
 def _detect_task_legacy(text: str, exam: str = "2027") -> int | None:
@@ -28,6 +28,8 @@ def _detect_task_legacy(text: str, exam: str = "2027") -> int | None:
 
     if "троичн" in t and ("дописыва" in t or "троичную запись" in t):
         return 5
+    if "черепах" in t and "повтори" in t and "периметр" in t:
+        return 6
 
     if "соедините таблицы" in t or "соединить таблицы" in t or "реляционн" in t:
         return 3
@@ -207,6 +209,10 @@ def _classify_subtype(
         if "троичн" in value and "дописыва" in value:
             subtype, confidence = "ternary_transform", 88
             features.extend(("ternary_arithmetic", "conditional_suffix"))
+    elif task_number == 6:
+        if "черепах" in value and "повтори" in value and "периметр" in value:
+            subtype, confidence = "turtle_perimeter", 88
+            features.extend(("turtle_simulation", "unique_drawn_segments"))
     elif task_number == 7:
         audio_match = any(token in value for token in ("частот", "оцифров", "звукозапис", "аудио"))
         image_match = any(token in value for token in ("растров", "изображен", "фотограф", "пиксел"))
@@ -474,6 +480,7 @@ def solve_text(
     if chosen == 2: return parse_task2(text)
     if chosen == 4: return parse_task4(text)
     if chosen == 5: return parse_task5_ternary_transform(text)
+    if chosen == 6: return parse_task6_turtle_perimeter(text)
     if chosen == 7: return parse_task7(text)
     if chosen == 8: return parse_task8(text)
     if chosen == 9:

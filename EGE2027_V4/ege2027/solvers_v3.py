@@ -585,6 +585,249 @@ def parse_task5_ternary_transform(text: str) -> Solution:
         )
 
 
+# ---------- №6. Периметр нарисованной Черепахой фигуры ----------
+def _parse_turtle_program(text: str) -> list[tuple[str, int]]:
+    marker = re.search(r"следующ\w*\s+алгоритм\s*[:：]", text, re.I)
+    if marker:
+        source = text[marker.end():]
+    else:
+        matches = list(re.finditer(r"Повтори", text, re.I))
+        source = text[matches[-1].start():] if matches else text
+    token_pattern = re.compile(
+        r"Поднять\s+хвост|Опустить\s+хвост|Повтори|Впер[её]д|Назад|Направо|Налево|\d+|[\[\]]",
+        re.I,
+    )
+    tokens = [match.group(0).casefold().replace("ё", "е") for match in token_pattern.finditer(source)]
+    if not tokens:
+        raise ValueError("Не найдена программа Черепахи")
+
+    index = 0
+    node_count = 0
+
+    def parse_block(expect_close: bool = False):
+        nonlocal index, node_count
+        result = []
+        while index < len(tokens):
+            token = tokens[index]
+            if token == "]":
+                if not expect_close:
+                    raise ValueError("Лишняя закрывающая скобка в программе Черепахи")
+                index += 1
+                return result
+            index += 1
+            if token == "повтори":
+                if index + 1 >= len(tokens) or not tokens[index].isdigit() or tokens[index + 1] != "[":
+                    raise ValueError("После Повтори ожидаются число повторений и открывающая скобка")
+                count = int(tokens[index])
+                if count < 0 or count > 10000:
+                    raise ValueError("Число повторений должно быть от 0 до 10000")
+                index += 2
+                body = parse_block(True)
+                result.append(("repeat", count, body))
+            elif token in ("поднять хвост", "опустить хвост"):
+                result.append(("pen_up" if token == "поднять хвост" else "pen_down", 0))
+            elif token in ("вперед", "назад", "направо", "налево"):
+                if index >= len(tokens) or not tokens[index].isdigit():
+                    raise ValueError(f"После команды {token!r} ожидалось целое число")
+                amount = int(tokens[index])
+                index += 1
+                command = {
+                    "вперед": "forward",
+                    "назад": "backward",
+                    "направо": "right",
+                    "налево": "left",
+                }[token]
+                result.append((command, amount))
+            else:
+                raise ValueError(f"Неожиданный токен в программе Черепахи: {token!r}")
+            node_count += 1
+            if node_count > 10000:
+                raise ValueError("Программа Черепахи содержит слишком много команд")
+        if expect_close:
+            raise ValueError("Не закрыта скобка блока Повтори")
+        return result
+
+    tree = parse_block()
+    expanded: list[tuple[str, int]] = []
+
+    def expand(nodes):
+        for node in nodes:
+            if node[0] == "repeat":
+                for _ in range(node[1]):
+                    expand(node[2])
+            else:
+                expanded.append((node[0], node[1]))
+                if len(expanded) > 100000:
+                    raise ValueError("После раскрытия Повтори получилось слишком много команд")
+
+    expand(tree)
+    return expanded
+
+
+def _turtle_drawn_segments(commands: list[tuple[str, int]]) -> list[tuple[float, float, float, float]]:
+    x = 0.0
+    y = 0.0
+    heading = math.pi / 2
+    tail_down = True
+    segments: list[tuple[float, float, float, float]] = []
+    for command, amount in commands:
+        if command == "pen_up":
+            tail_down = False
+        elif command == "pen_down":
+            tail_down = True
+        elif command == "right":
+            heading -= math.radians(amount)
+        elif command == "left":
+            heading += math.radians(amount)
+        elif command in ("forward", "backward"):
+            distance = amount if command == "forward" else -amount
+            new_x = x + math.cos(heading) * distance
+            new_y = y + math.sin(heading) * distance
+            if tail_down and math.hypot(new_x - x, new_y - y) > 1e-9:
+                segments.append((x, y, new_x, new_y))
+            x, y = new_x, new_y
+        else:
+            raise ValueError(f"Неизвестная команда Черепахи: {command}")
+    return segments
+
+
+def _unique_drawn_length(segments: list[tuple[float, float, float, float]]) -> float:
+    """Merges collinear overlapping segments so a retraced part is counted once."""
+    groups: dict[tuple[float, float, float], list[tuple[float, float]]] = {}
+    for x1, y1, x2, y2 in segments:
+        dx = x2 - x1
+        dy = y2 - y1
+        length = math.hypot(dx, dy)
+        if length <= 1e-9:
+            continue
+        ux = dx / length
+        uy = dy / length
+        if ux < -1e-9 or (abs(ux) <= 1e-9 and uy < 0):
+            ux = -ux
+            uy = -uy
+        offset = -uy * x1 + ux * y1
+        key = (round(ux, 8), round(uy, 8), round(offset, 7))
+        first = x1 * ux + y1 * uy
+        second = x2 * ux + y2 * uy
+        groups.setdefault(key, []).append((min(first, second), max(first, second)))
+
+    total = 0.0
+    for intervals in groups.values():
+        intervals.sort()
+        start, end = intervals[0]
+        for left, right in intervals[1:]:
+            if left <= end + 1e-7:
+                end = max(end, right)
+            else:
+                total += end - start
+                start, end = left, right
+        total += end - start
+    return total
+
+
+def solve_task6_turtle_perimeter(commands: list[tuple[str, int]]) -> Solution:
+    segments = _turtle_drawn_segments(commands)
+    if not segments:
+        raise ValueError("Команды не создали ни одного нарисованного отрезка")
+    total = _unique_drawn_length(segments)
+    rounded = round(total)
+    answer: int | str = int(rounded) if abs(total - rounded) <= 1e-6 else f"{total:.6f}".rstrip("0").rstrip(".")
+    code = f'''import math
+commands = {commands!r}
+x = 0.0
+y = 0.0
+heading = math.pi / 2
+tail_down = True
+segments = []
+for command, amount in commands:
+    if command == "pen_up":
+        tail_down = False
+    elif command == "pen_down":
+        tail_down = True
+    elif command == "right":
+        heading -= math.radians(amount)
+    elif command == "left":
+        heading += math.radians(amount)
+    elif command in ("forward", "backward"):
+        distance = amount if command == "forward" else -amount
+        new_x = x + math.cos(heading) * distance
+        new_y = y + math.sin(heading) * distance
+        if tail_down and math.hypot(new_x - x, new_y - y) > 1e-9:
+            segments.append((x, y, new_x, new_y))
+        x, y = new_x, new_y
+groups = {{}}
+for x1, y1, x2, y2 in segments:
+    dx = x2 - x1
+    dy = y2 - y1
+    length = math.hypot(dx, dy)
+    if length <= 1e-9:
+        continue
+    ux = dx / length
+    uy = dy / length
+    if ux < -1e-9 or (abs(ux) <= 1e-9 and uy < 0):
+        ux = -ux
+        uy = -uy
+    key = (round(ux, 8), round(uy, 8), round(-uy * x1 + ux * y1, 7))
+    first = x1 * ux + y1 * uy
+    second = x2 * ux + y2 * uy
+    groups.setdefault(key, []).append((min(first, second), max(first, second)))
+total = 0.0
+for intervals in groups.values():
+    intervals.sort()
+    start, end = intervals[0]
+    for left, right in intervals[1:]:
+        if left <= end + 1e-7:
+            end = max(end, right)
+        else:
+            total += end - start
+            start, end = left, right
+    total += end - start
+rounded = round(total)
+answer = int(rounded) if abs(total - rounded) <= 1e-6 else round(total, 6)
+print(answer)'''
+    return _solved(
+        6,
+        "turtle_perimeter",
+        "unique_drawn_segment_length",
+        answer,
+        {
+            "commands": commands,
+            "segment_count": len(segments),
+            "unique_drawn_length": answer,
+        },
+        [
+            "Программа раскрыта: все блоки Повтори выполнены в исходном порядке.",
+            "Черепаха начинает в (0, 0), голова направлена вдоль положительной оси Y, хвост опущен.",
+            f"Выполнено нарисованных отрезков: {len(segments)}.",
+            "Коллинеарные пересекающиеся и повторные участки объединены; повторно пройденные отрезки не считаются дважды.",
+            f"Суммарная длина уникальных нарисованных участков: {answer}.",
+        ],
+        [
+            "Направо m уменьшает угол направления на m градусов; Налево m увеличивает его.",
+            "Координаты рассчитываются по x += cos(heading) × distance и y += sin(heading) × distance.",
+            "Для каждой прямой объединяются проекционные интервалы всех лежащих на ней отрезков.",
+        ],
+        code,
+        [
+            "Симуляция сохраняет состояние хвоста и направления между командами.",
+            "Повторный проход по уже нарисованной части не увеличивает длину.",
+        ],
+    )
+
+
+def parse_task6_turtle_perimeter(text: str) -> Solution:
+    try:
+        commands = _parse_turtle_program(text)
+        return solve_task6_turtle_perimeter(commands)
+    except (ValueError, TypeError) as exc:
+        return Solution(
+            6, "turtle_perimeter", "unique_drawn_segment_length", "needs_input",
+            warnings=[str(exc)],
+            missing=["Полная программа Черепахи с командами, повторами и скобками"],
+            confidence=40,
+        )
+
+
 # ---------- №8. Перебор слов по алфавиту ----------
 def solve_task8_words(
     alphabet: list[str],

@@ -22,7 +22,7 @@ _BASE: dict[int, TaskSpec] = {
     3: TaskSpec(3, "Реляционная база данных и связанные таблицы", ("condition_text", "ods_or_xlsx_or_csv"), "числовой результат", "relational_join"),
     4: TaskSpec(4, "Кодирование по условию Фано", ("condition_text",), "длина кода", "prefix_code"),
     5: TaskSpec(5, "Условное преобразование троичной записи", ("condition_text",), "ближайшее десятичное значение", "ternary_transform"),
-    6: TaskSpec(6, "Исполнитель Черепаха и геометрия", ("condition_text",), "количество целочисленных точек", "turtle_geometry"),
+    6: TaskSpec(6, "Черепаха: периметр объединённых нарисованных отрезков", ("condition_text",), "суммарная длина уникальных нарисованных отрезков", "turtle_perimeter"),
     7: TaskSpec(7, "Объём звуковой или графической информации", ("condition_text",), "числовой результат", "information_volume"),
     8: TaskSpec(8, "Комбинаторика и нумерация слов", ("condition_text",), "номер слова", "combinatorics"),
     9: TaskSpec(9, "Обработка строк электронной таблицы", ("condition_text", "ods_or_xlsx_or_csv"), "количество строк", "spreadsheet_filter"),
