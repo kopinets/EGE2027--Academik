@@ -14,6 +14,7 @@ class SolutionStatus(str, Enum):
     UNSUPPORTED = "unsupported"
     INTERNAL_ERROR = "internal_error"
     ERROR = "error"
+    SEMANTIC_MISMATCH = "semantic_mismatch"
 
     def __str__(self) -> str:
         """Возвращает стабильное строковое значение для CLI и JSON."""
