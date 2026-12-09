@@ -100,6 +100,81 @@ print(answer)"""
 
 
 
+def solve_task7_packet_transfer(
+    width: int,
+    height: int,
+    speed_bps: int,
+    color_count: int,
+    images_per_packet: int,
+    rounding: str = "floor",
+) -> Solution:
+    """Computes transfer time for a packet of equal palette-coded images."""
+    if min(width, height, speed_bps, color_count, images_per_packet) <= 0:
+        raise ValueError("Размеры, скорость, палитра и размер пакета должны быть положительными")
+    depth_bits = bits_for_alphabet(color_count)
+    total_bits = width * height * depth_bits * images_per_packet
+    rate_per_minute = speed_bps * 60
+    if rounding == "floor":
+        answer = total_bits // rate_per_minute
+        round_line = "По условию берётся целая часть времени в минутах."
+    elif rounding == "exact":
+        if total_bits % rate_per_minute:
+            raise ValueError("Время передачи не является целым числом минут")
+        answer = total_bits // rate_per_minute
+        round_line = "Время передачи в минутах делится нацело."
+    else:
+        answer = ceil_div(total_bits, rate_per_minute)
+        round_line = "Время передачи округлено вверх до целой минуты."
+    code = f'''width = {width}
+height = {height}
+colors = {color_count}
+depth_bits = {depth_bits}
+images_per_packet = {images_per_packet}
+speed_bps = {speed_bps}
+total_bits = width * height * depth_bits * images_per_packet
+answer = total_bits // (speed_bps * 60)
+print(answer)'''
+    solution = Solution(
+        7,
+        "media_size",
+        "packet_image_transfer_minutes",
+        "solved",
+        answer,
+        {
+            "width": width,
+            "height": height,
+            "color_count": color_count,
+            "depth_bits": depth_bits,
+            "images_per_packet": images_per_packet,
+            "speed_bps": speed_bps,
+            "total_bits": total_bits,
+            "unit": "минут",
+        },
+        [
+            f"Палитра: {color_count} цветов; глубина цвета — {depth_bits} бит на пиксель.",
+            f"Размер одного изображения: {width} × {height} × {depth_bits} = {width * height * depth_bits} бит.",
+            f"Полный пакет: {width * height * depth_bits} × {images_per_packet} = {total_bits} бит.",
+            f"Скорость передачи за минуту: {speed_bps} × 60 бит.",
+            round_line,
+            f"Ответ программы: {answer} мин.",
+        ],
+        [
+            "i = ceil(log2(N)), где N — число цветов палитры.",
+            "I_packet = width × height × i × images_per_packet.",
+            "t_minutes = floor(I_packet / (speed_bps × 60)) для условия на целую часть.",
+        ],
+        code,
+        explain_code(code),
+        [
+            f"Глубина цвета вычислена из мощности палитры: {depth_bits} бит.",
+            "В расчёт включено заданное число снимков в одном пакете.",
+            "Время переведено из секунд в минуты до применения округления.",
+        ],
+        confidence=96,
+    )
+    return _verify_solution(solution, answer)
+
+
 def solve_task7_transfer(width: int, height: int, speed_bps: int, color_count: int | None = None,
                          depth_bits: int | None = None, rounding: str = "ceil") -> Solution:
     if min(width, height, speed_bps) <= 0:
@@ -232,8 +307,35 @@ def parse_task7(text: str) -> Solution:
         unit = _media_unit_from_text(t)
         rounding = _media_rounding_from_text(t)
         return solve_task7_audio(f,int(depth_match.group(1)),seconds,channels,unit,rounding)
-    # Передача растрового изображения по каналу связи.
-    dims = re.search(r"(\d+)\s*[хx×]\s*(\d+)\s*(?:пиксел|точек)?",t)
+    # Передача пакета растровых изображений по каналу связи.
+    packet_dims = re.search(
+        r"(\d+)\s*(?:на|[хx×])\s*(\d+)\s*(?:пиксел\w*|точ\w*)",
+        t,
+    )
+    packet_colors = re.search(
+        r"(?:палитр\w*\s*(?:из|содержит)|из\s*)\s*(\d[\d ]*)\s*цвет",
+        t,
+    )
+    packet_speed = re.search(
+        r"(\d[\d ]*)\s*(?:бит\s*/\s*с|бит\s+в\s+секунду|бит/сек)",
+        t,
+    )
+    packet_count = re.search(
+        r"пакет\w*\s+по\s+(\d[\d ]*)\s*(?:шт\.?|фотограф\w*|сним\w*)",
+        t,
+    )
+    if packet_dims and packet_colors and packet_speed and packet_count:
+        return solve_task7_packet_transfer(
+            clean_int(packet_dims.group(1)),
+            clean_int(packet_dims.group(2)),
+            clean_int(packet_speed.group(1)),
+            clean_int(packet_colors.group(1)),
+            clean_int(packet_count.group(1)),
+            rounding="floor",
+        )
+
+    # Передача одиночного растрового изображения по каналу связи.
+    dims = re.search(r"(\d+)\s*(?:на|[хx×])\s*(\d+)\s*(?:пиксел|точек)?",t)
     depth = re.search(r"(\d+)\s*бит\s*(?:на\s*)?(?:пиксел|точк)",t)
     colors = re.search(r"(?:палитр\w*\s*(?:из|содержит)|из\s*)\s*((?:2\s*(?:\*\*|\^)\s*\{?\d+\}?|\d[\d\s]*))\s*цвет",t)
     speed = re.search(r"(\d[\d\s]*)\s*(?:бит\s*/\s*с|бит\s+в\s+секунду|бит/сек)",t)
@@ -290,6 +392,95 @@ print(answer)"""
       ["i = ceil(log₂(A))","B_record = ceil(L × i / 8)",f"B_total = B_record × K; ответ = B_total / {scale}"],code,explain_code(code),
       ["Округление до байта выполнено для каждой записи отдельно.","Все вычисления целочисленные."],confidence=99)
     return _verify_solution(s, answer)
+
+
+def solve_task11_min_serial_length(
+    alphabet_size: int,
+    records: int,
+    memory_value: int,
+    memory_unit: str,
+    relation: str,
+    *,
+    alphabet_components: dict[str, int] | None = None,
+) -> Solution:
+    """Finds the shortest fixed-length identifier exceeding a storage threshold."""
+    scales = {"байт": 1, "Кбайт": 1024, "Мбайт": 1024**2, "Гбайт": 1024**3}
+    if memory_unit not in scales:
+        raise ValueError("Неизвестная единица памяти")
+    if min(alphabet_size, records, memory_value) <= 0:
+        raise ValueError("Мощность алфавита, число записей и порог памяти должны быть положительными")
+    if relation not in {"strictly_more", "at_least"}:
+        raise ValueError("Для минимальной длины требуется нижняя граница памяти")
+    depth_bits = bits_for_alphabet(alphabet_size)
+    limit_bytes = memory_value * scales[memory_unit]
+
+    def bytes_per_record(length: int) -> int:
+        return ceil_div(length * depth_bits, 8)
+
+    def exceeds(length: int) -> bool:
+        total = bytes_per_record(length) * records
+        return total > limit_bytes if relation == "strictly_more" else total >= limit_bytes
+
+    length = 1
+    while not exceeds(length):
+        length += 1
+        if length > 10_000_000:
+            raise ValueError("Длина серийного номера превысила безопасный предел поиска")
+    total_bytes = bytes_per_record(length) * records
+    previous_bytes = bytes_per_record(length - 1) * records if length > 1 else 0
+    code = f'''alphabet_size = {alphabet_size}
+records = {records}
+depth_bits = {depth_bits}
+limit_bytes = {limit_bytes}
+relation = {relation!r}
+length = 1
+while True:
+    per_record = (length * depth_bits + 7) // 8
+    total_bytes = per_record * records
+    condition = total_bytes > limit_bytes if relation == "strictly_more" else total_bytes >= limit_bytes
+    if condition:
+        break
+    length += 1
+print(length)'''
+    components = alphabet_components or {}
+    solution = Solution(
+        11,
+        "memory_identifier",
+        "minimum_serial_length",
+        "solved",
+        length,
+        {
+            "alphabet_size": alphabet_size,
+            "alphabet_components": components,
+            "records": records,
+            "memory_limit_bytes": limit_bytes,
+            "relation": relation,
+            "depth_bits_per_character": depth_bits,
+            "bytes_per_record": bytes_per_record(length),
+            "total_bytes": total_bytes,
+            "previous_length_total_bytes": previous_bytes,
+        },
+        [
+            f"Мощность алфавита: {alphabet_size} символов; биты на символ: {depth_bits}.",
+            f"Число серийных номеров: {records}.",
+            f"Порог памяти: {memory_value} {memory_unit} = {limit_bytes} байт.",
+            f"Минимальная длина, при которой общий объём удовлетворяет условию: {length}.",
+        ],
+        [
+            "i = ceil(log2(alphabet_size)).",
+            "bytes_per_record = ceil(length × i / 8).",
+            "total_bytes = records × bytes_per_record.",
+        ],
+        code,
+        explain_code(code),
+        [
+            f"Для длины {length} общий объём составляет {total_bytes} байт.",
+            f"Для длины {length - 1} общий объём составляет {previous_bytes} байт.",
+            "Порог сравнивается строго/нестрого так, как указано в условии.",
+        ],
+        confidence=96,
+    )
+    return _verify_solution(solution, length)
 
 
 def solve_task11_alphabet(length: int, records: int, memory_value: int, memory_unit: str,
@@ -385,6 +576,43 @@ def parse_task11(text: str) -> Solution:
             return Solution(11,"memory_identifier","total_storage","needs_input",missing=["Единица измерения итогового объёма памяти"],confidence=70)
         rounding="floor" if re.search(r"целую часть|целое число полных",t) else "ceil"
         return solve_task11_storage(clean_int(length_m.group(1)),clean_int(count_m.group(1)),alphabet,unit,rounding)
+
+    # Минимальная длина серийного номера при известном алфавите и пороге памяти.
+    if memory_m and alphabet and count_m and not length_m and re.search(r"минимальн\w*\s+длин", t):
+        relation_text = memory_m.group(1)
+        if relation_text in ("более", "больше", "строго больше"):
+            relation = "strictly_more"
+        elif relation_text in ("не менее", "не меньше", "не ниже"):
+            relation = "at_least"
+        else:
+            return Solution(11, "memory_identifier", "minimum_serial_length", "needs_input",
+                            missing=["Требуется нижняя граница памяти: «более» или «не менее»"], confidence=45)
+        value = clean_int(memory_m.group(2))
+        unit_token = memory_m.group(3).replace(" ", "")
+        unit = next((v for k, v in units.items() if unit_token.startswith(k)), None)
+        if unit is None:
+            return Solution(11, "memory_identifier", "minimum_serial_length", "needs_input",
+                            missing=["Единица измерения ограничения памяти"], confidence=45)
+        latin_count = 26 if re.search(r"латинск\w*\s+букв", t) else 0
+        digit_count = 10 if re.search(r"десятичн\w*\s+цифр|\b10\s+цифр", t) else 0
+        special_count = sum(alpha_parts) - (10 if digit_count and 10 in alpha_parts else 0)
+        alphabet_size = special_count + latin_count + digit_count
+        try:
+            return solve_task11_min_serial_length(
+                alphabet_size,
+                clean_int(count_m.group(1)),
+                value,
+                unit,
+                relation,
+                alphabet_components={
+                    "decimal_digits": digit_count,
+                    "latin_letters": latin_count,
+                    "special_symbols": special_count,
+                },
+            )
+        except ValueError as exc:
+            return Solution(11, "memory_identifier", "minimum_serial_length", "needs_input",
+                            warnings=[str(exc)], confidence=50)
 
     if memory_m and length_m and count_m:
         relation_text=memory_m.group(1) if len(memory_m.groups())==3 else "не более"
