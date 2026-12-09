@@ -5,8 +5,8 @@ import ctypes
 import io
 import keyword
 import os
-import re
 import shutil
+import re
 import sys
 import time
 import textwrap
@@ -125,45 +125,21 @@ def should_clear_screen(
     return False
 
 
-def clear_screen(
-    stream: Any = None,
-    *,
-    plain: bool = False,
-    color_mode: str = "auto",
-    environ: dict[str, str] | None = None,
-    preserve_scrollback: bool = False,
-) -> bool:
-    """Clear the viewport, optionally moving its visible rows into scrollback."""
+def clear_screen(stream=None, *, plain=False, color_mode="auto", environ=None) -> bool:
     target = sys.stdout if stream is None else stream
-    if not should_render_rich(
-        stream=target, color_mode=color_mode, plain=plain, environ=environ
-    ):
+    if not should_render_rich(stream=target, color_mode=color_mode, plain=plain, environ=environ):
         return False
-
-    vt_ok = enable_vt_mode(target)
-    if vt_ok:
+    enable_vt_mode(target)
+    try:
+        target.write("\x1b[2J\x1b[H")
+        target.flush()
+        return True
+    except Exception:
         try:
-            if preserve_scrollback:
-                try:
-                    screen_height = shutil.get_terminal_size(fallback=(80, 24)).lines
-                except OSError:
-                    screen_height = 24
-                screen_height = max(1, min(500, int(screen_height)))
-                target.write(f"\x1b[{screen_height};1H")
-                target.write("\n" * screen_height)
-            target.write("\x1b[2J\x1b[H")
-            target.flush()
+            os.system("cls")
             return True
         except Exception:
-            pass
-
-    if os.name == "nt":
-        try:
-            return os.system("cls") == 0
-        except Exception:
             return False
-    return False
-
 
 def write_rich_screen(
     content: str,
@@ -179,16 +155,11 @@ def write_rich_screen(
     """Apply transition-aware clearing, then write one rich screen."""
     target = sys.stdout if stream is None else stream
     if should_clear_screen(current_mode, next_mode, resize=resize):
-        preserve_scrollback = resize or (
-            current_mode == SCREEN_MODE_CONTENT
-            and next_mode == SCREEN_MODE_MENU
-        )
         if not clear_screen(
             stream=target,
             plain=plain,
             color_mode=color_mode,
             environ=environ,
-            preserve_scrollback=preserve_scrollback,
         ):
             return False
     try:
