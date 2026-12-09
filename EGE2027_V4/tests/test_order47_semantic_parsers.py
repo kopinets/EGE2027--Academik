@@ -45,6 +45,7 @@ class Task10DocumentSemanticsTests(unittest.TestCase):
 
     def test_requested_word_chapters_and_hyphen_rule_are_forwarded(self):
         paragraphs = [
+            "И.С. Тургенев", "Отцы и дети",
             "ГЛАВА IX", "Да", "да-да", "слово да.",
             "ГЛАВА X", "не запрошенная глава",
             "ГЛАВА XIV", "ДА", "пред-да", "да",
@@ -56,8 +57,18 @@ class Task10DocumentSemanticsTests(unittest.TestCase):
         self.assertEqual(result.parameters["chapters"], [9, 14])
         self.assertTrue(result.parameters["exclude_hyphenated"])
 
+    def test_other_book_with_same_chapter_numbers_is_rejected(self):
+        paragraphs = [
+            "Л.Н. Толстой", "Война и мир",
+            "ГЛАВА IX", "Да", "ГЛАВА XIV", "да",
+        ]
+        with patch("ege2027.solvers_v3.read_odt_paragraphs", return_value=paragraphs):
+            result = parse_task10_document(self.CONDITION, "wrong_book.odt")
+        self.assertEqual(result.status, SolutionStatus.NEEDS_INPUT)
+        self.assertTrue(any("маркер" in warning.lower() for warning in result.warnings))
+
     def test_missing_requested_chapter_is_needs_input(self):
-        paragraphs = ["ГЛАВА IX", "Да", "ГЛАВА X", "other"]
+        paragraphs = ["И.С. Тургенев", "Отцы и дети", "ГЛАВА IX", "Да", "ГЛАВА X", "other"]
         with patch("ege2027.solvers_v3.read_odt_paragraphs", return_value=paragraphs):
             result = parse_task10_document(self.CONDITION, "book.odt")
         self.assertEqual(result.status, SolutionStatus.NEEDS_INPUT)

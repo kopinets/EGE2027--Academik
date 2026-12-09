@@ -1193,10 +1193,18 @@ def _extract_task10_document_semantics(text: str) -> dict[str, Any]:
         re.search(r"ДЕФИС", text, re.I)
         and re.search(r"(?:НЕ\s+(?:СЛЕДУЕТ\s+)?УЧИТЫВАТЬ|УЧИТЫВАТЬ\s+НЕ\s+СЛЕДУЕТ)", text, re.I)
     )
+    title_match = re.search(
+        r"РОМАНА?\s+И\.?\s*С\.?\s*ТУРГЕНЕВ\w*\s*[«\"]([^»\"]+)",
+        text,
+        re.I,
+    )
+    author_match = re.search(r"И\.?\s*С\.?\s*ТУРГЕНЕВ\w*", text, re.I)
     return {
         "target_words": target_words,
         "chapters": chapters,
         "exclude_hyphenated": exclude_hyphenated,
+        "expected_title": title_match.group(1).strip() if title_match else None,
+        "expected_author": "тургенев" if author_match else None,
     }
 
 
@@ -1205,8 +1213,21 @@ def solve_task10_document(
     target_words: list[str],
     chapters: list[int],
     exclude_hyphenated: bool,
+    expected_title: str | None = None,
+    expected_author: str | None = None,
 ) -> Solution:
     paragraphs = read_odt_paragraphs(path)
+    document_text = " ".join(paragraphs).casefold().replace("ё", "е")
+    identity_markers = []
+    if expected_title and expected_title.casefold().replace("ё", "е") in document_text:
+        identity_markers.append("title")
+    if expected_author and expected_author.casefold().replace("ё", "е") in document_text:
+        identity_markers.append("author")
+    if (expected_title or expected_author) and not identity_markers:
+        raise ValueError(
+            "В ODT не найден ни один маркер запрошенного произведения/автора: "
+            f"{expected_title!r}, {expected_author!r}"
+        )
     chapter_texts = {number: _chapter_text(paragraphs, number) for number in chapters}
     letters = r"А-ЯЁа-яё"
     total = 0
@@ -1240,6 +1261,9 @@ print(total)"""
             "chapters": chapters,
             "target_words": target_words,
             "exclude_hyphenated": exclude_hyphenated,
+            "expected_title": expected_title,
+            "expected_author": expected_author,
+            "identity_markers_found": identity_markers,
             "occurrences_by_chapter": per_chapter,
         },
         [
@@ -1297,6 +1321,8 @@ def parse_task10_document(text: str, path: str) -> Solution:
             extracted["target_words"],
             extracted["chapters"],
             extracted["exclude_hyphenated"],
+            extracted.get("expected_title"),
+            extracted.get("expected_author"),
         )
         if result.status == "solved":
             post_issues = semantic_mismatches(required_expected, result.parameters)
