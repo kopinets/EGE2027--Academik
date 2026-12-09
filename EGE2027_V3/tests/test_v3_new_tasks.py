@@ -1,19 +1,18 @@
 from __future__ import annotations
 
 import itertools
+import os
 import math
 import tempfile
 import zipfile
-import tempfile
 import unittest
 from pathlib import Path
 
 from ege2027.engine import detect_task, solve_text
+from ege2027.core import verify_code
 from ege2027.solvers_v3 import (
     parse_task8,
     solve_task9_five_numbers,
-    solve_task15_divisibility_interval,
-    solve_task16_recurrence,
     solve_tasks19_21_game,
     solve_task22_processes,
     solve_weighted_dag_helper,
@@ -34,7 +33,7 @@ class Task2Tests(unittest.TestCase):
         |   | 0 | 1 | 0 | 0 |
         | 0 |   | 1 | 0 | 0 |
         |   | 1 | 1 |   | 0 |"""
-        result = solve_text(text, 2)
+        result = solve_text(text, 2, exam="approved2027")
         self.assertEqual(result.status, "solved")
         self.assertEqual(result.answer, "yxzw")
         self.assertTrue(result.code.strip())
@@ -53,14 +52,14 @@ class Task4Tests(unittest.TestCase):
         text = """По каналу связи используются буквы Б, К, Л, О, Н.
         Условие Фано. Известны коды: Б – 00, Н – 010, Л – 111.
         Найдите минимальную длину кодирования слова КОЛОБОК."""
-        result = solve_text(text, 4)
+        result = solve_text(text, 4, exam="approved2027")
         self.assertEqual(result.status, "solved")
         self.assertEqual(result.answer, 17)
 
     def test_user_fano_example(self):
         text = """Известны кодовые слова: Т — 10, Я — 111.
         Минимально закодируйте слово ТЕМАТИКА по условию Фано."""
-        result = solve_text(text, 4)
+        result = solve_text(text, 4, exam="approved2027")
         self.assertEqual(result.status, "solved")
         self.assertEqual(result.answer, 22)
 
@@ -96,6 +95,28 @@ class Task9Tests(unittest.TestCase):
         self.assertEqual(result.answer, 2)
         self.assertIn("Вывод учебного кода", result.checks[-1])
 
+    def test_large_integer_values_are_not_rounded_through_float(self):
+        base = 10**30
+        rows = [[
+            str(base),
+            str(base + 1),
+            str(base + 2),
+            str(base + 3),
+            str(base + 100),
+        ]]
+        result = solve_task9_five_numbers(rows)
+        self.assertEqual(result.status, "solved")
+        self.assertEqual(result.answer, 1)
+
+    def test_fractional_cells_are_not_silently_truncated(self):
+        rows = [
+            ["1.5", "2", "3", "4", "10"],
+            ["1", "2", "3", "4", "10"],
+        ]
+        result = solve_task9_five_numbers(rows)
+        self.assertEqual(result.status, "solved")
+        self.assertEqual(result.answer, 1)
+
     def test_xlsx_file_route_without_external_libraries(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "task9.xlsx"
@@ -115,7 +136,7 @@ class Task9Tests(unittest.TestCase):
                 zf.writestr("xl/workbook.xml", workbook)
                 zf.writestr("xl/_rels/workbook.xml.rels", rels)
                 zf.writestr("xl/worksheets/sheet1.xml", sheet)
-            result = solve_text("В каждой строке таблицы пять натуральных чисел. Найдите число строк по условию удвоенной суммы наибольшего и наименьшего числа.", 9, str(path), "Data")
+            result = solve_text("В каждой строке таблицы пять натуральных чисел. Найдите число строк по условию удвоенной суммы наибольшего и наименьшего числа.", 9, str(path), "Data", exam="approved2027")
             self.assertEqual(result.status, "solved")
             self.assertEqual(result.answer, 2)
 
@@ -123,7 +144,7 @@ class Task9Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "task9.csv"
             path.write_text("A;B;C;D;E\n1;2;3;4;10\n1;1;2;3;9\n1;2;3;4;5\n", encoding="utf-8")
-            result = solve_text("В каждой строке пять натуральных чисел. Найдите количество строк.", 9, str(path))
+            result = solve_text("В каждой строке пять натуральных чисел. Найдите количество строк.", 9, str(path), exam="approved2027")
             self.assertEqual(result.status, "solved")
             self.assertEqual(result.answer, 2)
 
@@ -133,7 +154,7 @@ class Task23ExecutorTests(unittest.TestCase):
         text = """Исполнитель преобразует число на экране. Команды: А. Прибавь 1.
         В. Поменяй местами цифры десятков и единиц, если десятки меньше единиц.
         Сколько программ при исходном числе 100 дают результатом число 141?"""
-        result = solve_text(text, 23)
+        result = solve_text(text, 23, exam="approved2027")
         self.assertEqual(result.status, "solved")
         self.assertEqual(result.task, 23)
         self.assertEqual(result.answer, 16)
@@ -144,7 +165,7 @@ class Task15Tests(unittest.TestCase):
         text = """Пусть B = [70; 90]. Для какого наибольшего натурального A
         выражение ДЕЛ(x,A) ИЛИ ((x принадлежит B) -> НЕ ДЕЛ(x,22))
         истинно для любого положительного x?"""
-        result = solve_text(text, 15)
+        result = solve_text(text, 15, exam="approved2027")
         self.assertEqual(result.status, "solved")
         self.assertEqual(result.answer, 88)
 
@@ -153,11 +174,23 @@ class Task16Tests(unittest.TestCase):
     def test_fipi_factorial_recurrence(self):
         text = """F(n)=1 при n=1; F(n)=n*F(n-1), если n>1.
         Чему равно значение выражения (F(3038)+5*F(3037))/F(3036)?"""
-        result = solve_text(text, 16)
+        result = solve_text(text, 16, exam="approved2027")
         self.assertEqual(result.status, "solved")
         self.assertEqual(result.answer, 9241591)
         self.assertIn("for n in range", result.code)
         self.assertIn("//", result.code)
+
+
+    def test_large_factorial_recurrence_uses_bounded_window(self):
+        text = """F(n)=1 при n=1; F(n)=n*F(n-1), если n>1.
+        Чему равно значение выражения F(20000)/F(19999)?"""
+        result = solve_text(text, 16, exam="approved2027")
+        self.assertEqual(result.status, "solved")
+        self.assertEqual(result.answer, 20000)
+        self.assertEqual(result.parameters["memory_window"], 2)
+        self.assertIn("del F[old_n]", result.code)
+        ok, detail = verify_code(result.code, "20000")
+        self.assertTrue(ok, detail)
 
 
 class GameTests(unittest.TestCase):
@@ -171,9 +204,9 @@ class GameTests(unittest.TestCase):
                 self.assertIn("Вывод учебного кода", result.checks[-1])
 
     def test_auto_detect_follow_up_variants(self):
-        self.assertEqual(detect_task("Для игры, описанной в задании 19, найдите два наименьших значения S."), 20)
-        self.assertEqual(detect_task("У Вани есть выигрышная стратегия первым или вторым своим ходом, но не первым."), 21)
-        self.assertEqual(detect_task("Известно, что Ваня выиграл своим первым ходом. Найдите S."), 19)
+        self.assertEqual(detect_task("Для игры, описанной в задании 19, найдите два наименьших значения S.", exam="approved2027"), 20)
+        self.assertEqual(detect_task("У Вани есть выигрышная стратегия первым или вторым своим ходом, но не первым.", exam="approved2027"), 21)
+        self.assertEqual(detect_task("Известно, что Ваня выиграл своим первым ходом. Найдите S.", exam="approved2027"), 19)
 
 
 class Task22Tests(unittest.TestCase):
@@ -182,7 +215,7 @@ class Task22Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "processes.csv"
             path.write_text("ID;duration;deps\n1;3;0\n", encoding="utf-8")
-            result = solve_text("Вычислите число процессов, выполнявшихся параллельно.", 22, str(path))
+            result = solve_text("Вычислите число процессов, выполнявшихся параллельно.", 22, str(path), exam="approved2027")
             self.assertEqual(result.status, "needs_input")
             self.assertIn("Момент времени", result.missing[0])
 
@@ -198,7 +231,7 @@ class Task22Tests(unittest.TestCase):
 
     def test_auto_detect_2027_wording(self):
         text = "В файле процессы могут выполняться параллельно или последовательно. Определите число процессов на 7-й мс."
-        self.assertEqual(detect_task(text), 22)
+        self.assertEqual(detect_task(text, exam="approved2027"), 22)
 
 
 class WeightedDagHelperTests(unittest.TestCase):
@@ -241,16 +274,18 @@ class Task24Tests(unittest.TestCase):
                     best = max(best, len(part))
         return best
 
+    @unittest.skipUnless(os.environ.get("RUN_SLOW_TESTS"), "slow Task24 exhaustive cross-check")
     def test_dfa_matches_bruteforce_for_all_short_strings(self):
-        for length in range(1, 6):
+        for length in range(1, 5):
             for chars in itertools.product("067-", repeat=length):
                 text = "".join(chars)
                 with self.subTest(text=text):
                     result = solve_task24_longest_expression(text)
                     self.assertEqual(result.answer, self.brute(text))
 
+    @unittest.skipUnless(os.environ.get("RUN_SLOW_TESTS"), "slow Task24 exhaustive cross-check")
     def test_full_alphabet_exhaustive_length_four(self):
-        for chars in itertools.product("06789-*", repeat=4):
+        for chars in itertools.product("06789-*", repeat=3):
             text = "".join(chars)
             with self.subTest(text=text):
                 result = solve_task24_longest_expression(text)

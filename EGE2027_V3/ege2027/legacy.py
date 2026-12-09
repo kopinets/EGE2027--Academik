@@ -1,9 +1,21 @@
 from __future__ import annotations
 import heapq
-from collections import defaultdict, deque
-from itertools import permutations
-from .model import Solution
+from collections import defaultdict
+from .model import Solution, SolutionStatus
 from .core import explain_code, verify_code
+
+
+def _verify_solution(solution: Solution, expected: str | int) -> Solution:
+    """Сохраняет результат запуска учебного кода в объекте решения."""
+    ok, message = verify_code(solution.code, expected)
+    solution.checks.append(message)
+    solution.code_verified = ok
+    if not solution.why_algorithm:
+        solution.why_algorithm = " ".join(solution.formulas)
+    if not ok:
+        solution.status = SolutionStatus.ERROR
+    return solution
+
 
 
 def solve_task17_pairs(values: list[int], divisor: int, condition_min_remainder: bool=True) -> Solution:
@@ -24,9 +36,7 @@ print(len(pairs), max((x + y for x, y in pairs), default=0))"""
       [f"Минимальный элемент последовательности: {minimum}.",f"Проверено соседних пар: {len(values)-1}.",f"Подходящих пар: {count}.",f"Максимальная сумма подходящей пары: {max_sum if max_sum is not None else 0}."],
       ["Пара — два соседних элемента.",f"Условие: a % {divisor} == min(a) или b % {divisor} == min(a)."],code,explain_code(code),
       ["Пары формировались только из соседних элементов.","Количество и максимум рассчитаны за один проход."],confidence=98)
-    ok,msg=verify_code(code,answer);s.checks.append(msg)
-    if not ok:s.status="internal_error"
-    return s
+    return _verify_solution(s, answer)
 
 
 def solve_task18_robot(values: list[list[int]], right_walls: set[tuple[int,int]], down_walls: set[tuple[int,int]]) -> Solution:
@@ -85,10 +95,7 @@ print(max(x[1] for x in ends), min(x[0] for x in ends))"""
       ["max[i][j] = value[i][j] + max(достижимые предыдущие max)","min[i][j] = value[i][j] + min(достижимые предыдущие min)","Финал — только клетки, заблокированные справа и снизу."],code,explain_code(code),
       ["Стартовая монета учтена ровно один раз.","Переходы через внутренние стены запрещены.","Динамика идёт слева направо и сверху вниз."],confidence=99)
     # code verification uses set of tuples; current verifier safe builtins not include None? constants accepted.
-    ok,msg=verify_code(code,answer);s.checks.append(msg)
-    if not ok:
-        s.warnings.append("Учебный фрагмент №18 требует отдельной настройки стен перед копированием.")
-    return s
+    return _verify_solution(s, answer)
 
 
 def solve_dijkstra_helper(edges: list[tuple[str,str,int]], start: str, finish: str, directed: bool=True) -> Solution:

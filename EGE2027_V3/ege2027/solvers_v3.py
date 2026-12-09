@@ -5,17 +5,18 @@
 from __future__ import annotations
 import ast
 import functools
-from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 import itertools
 import math
 import re
-from collections import defaultdict
+from collections import defaultdict, deque
 from pathlib import Path
 from typing import Any
 
-from .model import Solution
+from .model import Solution, SolutionStatus
 from .core import explain_code, verify_code
 from .ioformats import first_sheet_rows, read_odt_paragraphs
+from .numeric_coercion import to_finite_float
 
 
 # ---------- Общие средства ----------
@@ -34,8 +35,10 @@ def _solved(task: int, family: str, operation: str, answer: Any, parameters: dic
                  code.strip(), explain_code(code), checks, confidence=confidence)
     ok, message = verify_code(s.code, answer)
     s.checks.append(message)
+    s.code_verified = ok
+    s.why_algorithm = " ".join(formulas) or f"Выбран детерминированный решатель: {operation}."
     if not ok:
-        s.status = "internal_error"
+        s.status = SolutionStatus.ERROR
         s.warnings.append("Сгенерированный учебный код не воспроизвёл ответ. Ответ не следует использовать до исправления.")
     return s
 
@@ -481,8 +484,15 @@ def solve_task9_five_numbers(rows: list[list[Any]]) -> Solution:
         if len(row) < 5:
             continue
         try:
-            nums = [int(float(str(x).replace(",", "."))) for x in row[:5]]
-        except (ValueError, TypeError):
+            exact_values = []
+            for value in row[:5]:
+                if isinstance(value, float):
+                    raise ValueError("Табличное значение уже содержит float; требуется точное значение")
+                exact_values.append(Fraction(str(value).strip().replace(",", ".")))
+            if any(value.denominator != 1 for value in exact_values):
+                continue
+            nums = [value.numerator for value in exact_values]
+        except (ValueError, TypeError, ZeroDivisionError):
             continue
         numeric_rows.append(nums)
         checked += 1
@@ -565,57 +575,32 @@ def solve_task10_odt(path: str) -> Solution:
     chapter = _chapter_text(paragraphs, 2)
     answer = len(re.findall(r"(?<![А-ЯЁа-яё])и(?![А-ЯЁа-яё])", chapter, re.I))
     filename = Path(path).name
-    code = f"""from zipfile import ZipFile
-import xml.etree.ElementTree as ET
-import re
+    code = f"""# Из исходного ODT был прочитан content.xml; текст главы II встроен ниже.
+chapter = {chapter!r}
+text = chapter.lower()
+letters = "абвгдежзийклмнопрстуфхцчшщъыьэюяё"
+count = sum(
+    1 for index, character in enumerate(text)
+    if character == "и"
+    and (index == 0 or text[index - 1] not in letters)
+    and (index + 1 == len(text) or text[index + 1] not in letters)
+)
+print(count)"""
 
-filename = {filename!r}
-ns = {{"office": "urn:oasis:names:tc:opendocument:xmlns:office:1.0",
-      "text": "urn:oasis:names:tc:opendocument:xmlns:text:1.0"}}
-with ZipFile(filename) as archive:
-    root = ET.fromstring(archive.read("content.xml"))
-body = root.find(".//office:body", ns)
-def extract_text(node):
-    parts = [node.text or ""]
-    for child in node:
-        if child.tag == "{{" + ns["text"] + "}}s":
-            parts.append(" " * int(child.attrib.get("{{" + ns["text"] + "}}c", "1")))
-        elif child.tag == "{{" + ns["text"] + "}}tab":
-            parts.append("\\t")
-        elif child.tag == "{{" + ns["text"] + "}}line-break":
-            parts.append("\\n")
-        else:
-            parts.append(extract_text(child))
-        parts.append(child.tail or "")
-    return "".join(parts)
-paragraphs = []
-for node in body.iter():
-    if node.tag in ("{{" + ns["text"] + "}}p", "{{" + ns["text"] + "}}h"):
-        value = extract_text(node).strip()
-        if value:
-            paragraphs.append(value)
-start = next(i for i, p in enumerate(paragraphs)
-             if re.fullmatch(r"ГЛАВА\\s*II[.]?", p.strip(), re.I)) + 1
-end = next((i for i in range(start, len(paragraphs))
-            if re.fullmatch(r"ГЛАВА\\s*(?:III|3)[.]?", paragraphs[i].strip(), re.I)), len(paragraphs))
-chapter = "\\n".join(paragraphs[start:end])
-print(len(re.findall(r"(?<![А-ЯЁа-яё])и(?![А-ЯЁа-яё])", chapter, re.I)))"""
-    try:
-        compile(code, "<ege2027-task10>", "exec")
-    except SyntaxError as exc:
-        return Solution(10, "document_text", "count_word_in_chapter", "internal_error",
-                        warnings=[f"Сгенерированный учебный код не компилируется: {exc}"], confidence=0)
-    return Solution(10, "document_text", "count_word_in_chapter", "solved", answer,
-                    {"file": filename, "chapter": 2, "word": "и", "occurrences": answer},
-                    [f"Из ODT извлечено абзацев: {len(paragraphs)}.",
-                     f"Выделена глава II: {len(chapter)} символов.",
-                     f"Найдено отдельных употреблений слова «и»: {answer}."],
-                    ["Слово определяется как отдельная последовательность букв.",
-                     "Глава II начинается после заголовка 'ГЛАВА II' и заканчивается перед следующим заголовком главы."],
-                    code, explain_code(code),
-                    ["ODT прочитан из content.xml стандартными средствами Python.",
-                     "Служебные вхождения буквы «и» внутри других слов не учитываются.",
-                     "Синтаксис копируемого учебного кода проверен."], confidence=96)
+    return _solved(
+        10, "document_text", "count_word_in_chapter", answer,
+        {"file": filename, "chapter": 2, "word": "и", "occurrences": answer},
+        [f"Из ODT извлечено абзацев: {len(paragraphs)}.",
+         f"Выделена глава II: {len(chapter)} символов.",
+         f"Найдено отдельных употреблений слова «и»: {answer}."],
+        ["Слово определяется как отдельная последовательность букв.",
+         "Глава II начинается после заголовка 'ГЛАВА II' и заканчивается перед следующим заголовком главы."],
+        code,
+        ["ODT прочитан из content.xml стандартными средствами Python.",
+         "Служебные вхождения буквы «и» внутри других слов не учитываются.",
+         "Текст главы встроен в копируемый фрагмент, поэтому код не обращается к файлам."],
+        confidence=96,
+    )
 
 
 # ---------- №13. IPv4-адрес и маска сети (финальная нумерация ЕГЭ-2027) ----------
@@ -713,7 +698,7 @@ def parse_task23(text: str) -> Solution:
     """Разбирает исходное и конечное числа в нескольких обычных формулировках."""
     t = _normal(text)
     pair = re.search(
-        r"(?:перевод\w*\s+)?(?:из\s+)?(?:числа?\s+)?(\d+)\s+(?:в|до)\s+(?:числа?\s+)?(\d+)",
+        r"(?:перевод\w*\s+)?(?:из\s+)?(?:числ[ао]\s+)?(\d+)\s+(?:в|до)\s+(?:числ[ао]\s+)?(\d+)",
         t, re.I,
     )
     if pair:
@@ -766,7 +751,7 @@ def parse_task15(text: str) -> Solution:
     t = _normal(text)
     interval = re.search(r"(?:отрезок\s+\w+\s*=\s*)?\[\s*(\d+)\s*;\s*(\d+)\s*\]", t)
     divisor = re.search(r"ДЕЛ\s*\(\s*x\s*,\s*(\d+)\s*\)", t, re.I)
-    direction = "max" if re.search(r"наибольш", t, re.I) else "min" if re.search(r"наименьш", t, re.I) else None
+    direction = "max" if re.search(r"(?:наибольш|максимальн)", t, re.I) else "min" if re.search(r"(?:наименьш|минимальн)", t, re.I) else None
     if not interval or not divisor or not direction:
         return Solution(15, "logic_parameter", "divisibility_interval", "needs_input",
                         missing=["Интервал", "Фиксированный делитель в DEL(x,d)", "Найти наибольшее или наименьшее A"], confidence=40)
@@ -802,32 +787,84 @@ def _eval_recurrence_ast(node: ast.AST, n: int, values: dict[int, int]) -> int:
 
 
 def solve_task16_recurrence(base_n: int, base_value: int, recurrence_rhs: str, query_expr: str, max_n: int) -> Solution:
+    """Вычисляет одношаговую рекурсию с ограниченным окном памяти."""
     if max_n < base_n or max_n > 200_000:
         raise ValueError("Аргумент рекурсии вне поддерживаемого диапазона 1..200000")
     rhs = ast.parse(recurrence_rhs.replace("^", "**"), mode="eval").body
+    query = ast.parse(query_expr.replace("^", "**"), mode="eval").body
+
+    lookbacks: list[int] = []
+    for node in ast.walk(rhs):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id == "F" and len(node.args) == 1):
+            continue
+        argument = node.args[0]
+        if (isinstance(argument, ast.BinOp) and isinstance(argument.op, ast.Sub)
+                and isinstance(argument.left, ast.Name) and argument.left.id == "n"
+                and isinstance(argument.right, ast.Constant)
+                and isinstance(argument.right.value, int) and argument.right.value > 0):
+            lookbacks.append(argument.right.value)
+        else:
+            raise ValueError("Поддерживаются только ссылки F(n-k) с положительным целым k")
+    if not lookbacks:
+        raise ValueError("В рекуррентной формуле не найдена ссылка на предыдущее значение F(n-k)")
+    lookback = max(lookbacks)
+
+    requested: set[int] = set()
+    for node in ast.walk(query):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id == "F" and len(node.args) == 1):
+            continue
+        argument = node.args[0]
+        if not isinstance(argument, ast.Constant) or not isinstance(argument.value, int):
+            raise ValueError("В итоговом выражении аргументы F должны быть целыми константами")
+        requested.add(argument.value)
+    if not requested:
+        raise ValueError("В итоговом выражении нет вызовов F(число)")
+    if any(index < base_n or index > max_n for index in requested):
+        raise ValueError("Итоговое выражение ссылается на значение вне вычисленного диапазона")
+
     values = {base_n: base_value}
+    requested_values: dict[int, int] = {}
+    if base_n in requested:
+        requested_values[base_n] = base_value
     for n in range(base_n + 1, max_n + 1):
         values[n] = _eval_recurrence_ast(rhs, n, values)
-    query = ast.parse(query_expr.replace("^", "**"), mode="eval").body
-    answer = _eval_recurrence_ast(query, max_n, values)
+        if n in requested:
+            requested_values[n] = values[n]
+        cutoff = n - lookback
+        for old_n in tuple(values):
+            if old_n < cutoff and old_n not in requested:
+                del values[old_n]
+
+    query_values = dict(values)
+    query_values.update(requested_values)
+    answer = _eval_recurrence_ast(query, max_n, query_values)
     rhs_code = re.sub(r"F\s*\(([^()]*)\)", r"F[\1]", recurrence_rhs)
     query_code = re.sub(r"F\s*\(([^()]*)\)", r"F[\1]", query_expr)
     query_code = re.sub(r"(?<!/)\/(?!/)", "//", query_code)
+    keep_code = repr(sorted(requested))
     code = f'''F = {{{base_n}: {base_value}}}
+keep = set({keep_code})
 for n in range({base_n + 1}, {max_n + 1}):
     F[n] = {rhs_code}
+    cutoff = n - {lookback}
+    for old_n in tuple(F):
+        if old_n < cutoff and old_n not in keep:
+            del F[old_n]
 answer = {query_code}
 print(answer)'''
     return _solved(16, "recurrence", "evaluate_recurrence", answer,
                    {"base": [base_n, base_value], "recurrence": recurrence_rhs, "query": query_expr,
-                    "computed_values": len(values)},
+                    "computed_values": max_n - base_n + 1, "memory_window": lookback + 1},
                    [f"Базовое значение: F({base_n}) = {base_value}.",
                     f"Вычислены значения F(n) до n={max_n} снизу вверх.",
+                    f"Хранятся только последние {lookback + 1} значений и аргументы итогового выражения.",
                     f"Вычислено исходное выражение: {answer}."],
                    [f"F({base_n}) = {base_value}", f"F(n) = {recurrence_rhs}"],
                    code,
-                   ["Все ссылки F(k) в правой части указывают на уже вычисленные значения.", "Деление, если присутствует, должно быть точным."])
-
+                   ["Используется ограниченное окно значений вместо хранения всей таблицы рекурсии.",
+                    "Деление в выражении должно быть точным целочисленным."])
 
 def parse_task16(text: str) -> Solution:
     t = _normal(text).replace("×", "*")
@@ -977,59 +1014,103 @@ def parse_game(text: str, task: int) -> Solution:
 
 # ---------- №22. Параллельные процессы ----------
 def solve_task22_processes(rows: list[list[Any]], target_ms: int = 7) -> Solution:
-    data = {}
+    """Считает активные процессы через топологическую динамику без рекурсии."""
+    data: dict[int, tuple[int, list[int]]] = {}
     for row in rows:
         if len(row) < 3:
             continue
         try:
-            pid = int(row[0]); duration = int(float(str(row[1]).replace(",", ".")))
-        except (ValueError, TypeError):
+            duration_fraction = Fraction(str(row[1]).replace(",", "."))
+            if duration_fraction.denominator != 1:
+                raise ValueError("Длительность процесса должна быть целым числом миллисекунд")
+            pid = int(row[0])
+            duration = int(duration_fraction)
+        except (ValueError, TypeError, ZeroDivisionError):
             continue
         if pid <= 0 or duration <= 0:
             continue
         deps_raw = str(row[2]).strip()
-        deps = [] if deps_raw in ("", "0", "0.0") else [int(x) for x in re.findall(r"\d+", deps_raw)]
+        deps = [] if deps_raw in ("", "0", "0.0") else [int(value) for value in re.findall(r"\d+", deps_raw)]
         data[pid] = (duration, deps)
     if not data:
         raise ValueError("В таблице не найдены строки процессов: ID, длительность, зависимости")
+
+    dependents: dict[int, list[int]] = {pid: [] for pid in data}
+    indegree = {pid: 0 for pid in data}
+    for pid, (_, deps) in data.items():
+        for dependency in deps:
+            if dependency not in data:
+                raise ValueError(f"Зависимость от неизвестного процесса {dependency}")
+            indegree[pid] += 1
+            dependents[dependency].append(pid)
+
+    ready = deque(sorted(pid for pid, degree in indegree.items() if degree == 0))
     finish: dict[int, int] = {}
-    visiting = set()
-    def end(pid: int) -> int:
-        if pid in finish: return finish[pid]
-        if pid in visiting: raise ValueError("В зависимостях процессов обнаружен цикл")
-        if pid not in data: raise ValueError(f"Зависимость от неизвестного процесса {pid}")
-        visiting.add(pid)
+    while ready:
+        pid = ready.popleft()
         duration, deps = data[pid]
-        start = max((end(dep) for dep in deps), default=0)
-        finish[pid] = start + duration
-        visiting.remove(pid)
-        return finish[pid]
-    intervals = {}
-    for pid in data:
-        e = end(pid)
-        duration = data[pid][0]
-        intervals[pid] = (e - duration, e)
-    active = [pid for pid, (start, stop) in intervals.items() if start < target_ms <= stop]
+        start_time = max((finish[dependency] for dependency in deps), default=0)
+        finish[pid] = start_time + duration
+        for child in sorted(dependents[pid]):
+            indegree[child] -= 1
+            if indegree[child] == 0:
+                ready.append(child)
+    if len(finish) != len(data):
+        raise ValueError("В зависимостях процессов обнаружен цикл")
+
+    intervals = {
+        pid: (finish[pid] - data[pid][0], finish[pid])
+        for pid in data
+    }
+    active = [
+        pid for pid, (start_time, stop_time) in intervals.items()
+        if start_time < target_ms <= stop_time
+    ]
     answer = len(active)
     compact = {pid: [data[pid][0], data[pid][1]] for pid in data}
-    code = f'''processes = {compact!r}
+    code = f'''from collections import deque
+processes = {compact!r}
+dependents = {{pid: [] for pid in processes}}
+indegree = {{pid: 0 for pid in processes}}
+for pid, (duration, deps) in processes.items():
+    for dependency in deps:
+        if dependency not in processes:
+            raise ValueError("unknown process dependency")
+        indegree[pid] += 1
+        dependents[dependency].append(pid)
+ready = deque(sorted(pid for pid, degree in indegree.items() if degree == 0))
 finish = {{}}
-def end(pid):
-    if pid not in finish:
-        duration, deps = processes[pid]
-        finish[pid] = max((end(d) for d in deps), default=0) + duration
-    return finish[pid]
-for pid in processes:
-    end(pid)
+while ready:
+    pid = ready.popleft()
+    duration, deps = processes[pid]
+    start_time = max((finish[dependency] for dependency in deps), default=0)
+    finish[pid] = start_time + duration
+    for child in sorted(dependents[pid]):
+        indegree[child] -= 1
+        if indegree[child] == 0:
+            ready.append(child)
+if len(finish) != len(processes):
+    raise ValueError("cycle in process dependencies")
 t = {target_ms}
-print(sum(1 for pid, (duration, deps) in processes.items() if finish[pid] - duration < t <= finish[pid]))'''
-    return _solved(22, "parallel_processes", "count_active_at_time", answer,
-                   {"process_count": len(data), "target_ms": target_ms, "intervals_start_end": intervals, "active_ids": active},
-                   [f"Прочитано процессов: {len(data)}.", "Время старта каждого процесса равно максимальному времени окончания его зависимостей.",
-                    f"Интервалы выполнения на {target_ms}-й миллисекунде: {active}.", f"Одновременно выполняются процессов: {answer}."],
-                   ["end(p) = max(end(dep)) + duration(p).", "Процесс активен на t-й миллисекунде, если start < t <= finish."],
-                   code,
-                   ["Циклов зависимостей нет.", "Для каждой зависимости существует строка с соответствующим ID.", "События считаются по миллисекундам, начиная с 1."])
+print(sum(1 for pid, (duration, deps) in processes.items()
+          if finish[pid] - duration < t <= finish[pid]))'''
+    return _solved(
+        22, "parallel_processes", "count_active_at_time", answer,
+        {"process_count": len(data), "target_ms": target_ms,
+         "intervals_start_end": intervals, "active_ids": active},
+        [f"Прочитано процессов: {len(data)}.",
+         "Время старта каждого процесса равно максимальному времени окончания его зависимостей.",
+         f"Активные процессы на {target_ms}-й миллисекунде: {active}.",
+         f"Одновременно выполняются процессов: {answer}."],
+        ["finish(p) = max(finish(dep)) + duration(p).",
+         "Для ациклической системы зависимостей используется топологический порядок.",
+         "Процесс активен на t-й миллисекунде, если start < t <= finish."],
+        code,
+        ["Циклов зависимостей нет.",
+         "Для каждой зависимости существует строка с соответствующим ID.",
+         "Длительности обрабатываются как целые миллисекунды без float.",
+         "Расчёт выполнен без рекурсивных вызовов."],
+    )
 
 
 def solve_task22_file(path: str, target_ms: int = 7, sheet: str | None = None) -> Solution:
@@ -1041,91 +1122,106 @@ def solve_task22_file(path: str, target_ms: int = 7, sheet: str | None = None) -
 
 # ---------- №23. Взвешенный ориентированный DAG ----------
 def solve_weighted_dag_helper(edges: list[tuple[int, int, Any]], start: int = 1, finish: int = 100) -> Solution:
-    graph: dict[int, list[tuple[int, Decimal]]] = defaultdict(list)
+    """Находит кратчайший путь в DAG, сохраняя десятичные веса как точные дроби."""
+    graph: dict[int, list[tuple[int, Fraction]]] = defaultdict(list)
     nodes = {start, finish}
     clean_edges = []
     for a, b, raw_weight in edges:
         try:
-            weight = Decimal(str(raw_weight).replace(",", "."))
-        except InvalidOperation as exc:
+            weight = Fraction(str(raw_weight).replace(",", "."))
+        except (ValueError, ZeroDivisionError) as exc:
             raise ValueError(f"Некорректный вес ребра {raw_weight!r}") from exc
-        if not weight.is_finite() or weight <= 0:
-            raise ValueError("По условию веса рёбер должны быть положительными конечными числами")
+        if weight <= 0:
+            raise ValueError("По условию веса рёбер должны быть положительными")
         graph[a].append((b, weight))
         clean_edges.append((a, b, str(weight)))
         nodes.update((a, b))
-    indeg = {v: 0 for v in nodes}
+    indeg = {vertex: 0 for vertex in nodes}
     for a, b, _ in clean_edges:
         indeg[b] += 1
-    queue = [v for v in nodes if indeg[v] == 0]
+    queue = [vertex for vertex in nodes if indeg[vertex] == 0]
     topo = []
     while queue:
-        u = queue.pop()
-        topo.append(u)
-        for v, _ in graph.get(u, []):
-            indeg[v] -= 1
-            if indeg[v] == 0:
-                queue.append(v)
+        vertex = queue.pop()
+        topo.append(vertex)
+        for neighbor, _ in graph.get(vertex, []):
+            indeg[neighbor] -= 1
+            if indeg[neighbor] == 0:
+                queue.append(neighbor)
     if len(topo) != len(nodes):
         raise ValueError("Граф не является ациклическим")
-    dist = {v: Decimal("Infinity") for v in nodes}
-    dist[start] = Decimal(0)
-    prev = {}
-    for u in topo:
-        if not dist[u].is_finite():
+
+    distances: dict[int, Fraction | None] = {vertex: None for vertex in nodes}
+    distances[start] = Fraction(0)
+    previous: dict[int, int] = {}
+    for vertex in topo:
+        current_distance = distances[vertex]
+        if current_distance is None:
             continue
-        for v, weight in graph.get(u, []):
-            candidate = dist[u] + weight
-            if candidate < dist[v]:
-                dist[v] = candidate
-                prev[v] = u
-    if not dist[finish].is_finite():
+        for neighbor, weight in graph.get(vertex, []):
+            candidate = current_distance + weight
+            old_distance = distances[neighbor]
+            if old_distance is None or candidate < old_distance:
+                distances[neighbor] = candidate
+                previous[neighbor] = vertex
+    final_distance = distances[finish]
+    if final_distance is None:
         raise ValueError("Путь от источника к финишу не найден")
+
     path = [finish]
-    cur = finish
-    while cur != start:
-        cur = prev[cur]
-        path.append(cur)
+    current = finish
+    while current != start:
+        current = previous[current]
+        path.append(current)
     path.reverse()
-    answer = int(dist[finish])
-    code = f'''from decimal import Decimal
+    answer = final_distance.numerator // final_distance.denominator
+    code = f'''from fractions import Fraction
+# Decimal weights from the source table are represented as exact fractions.
 edges = {clean_edges!r}
 start, finish = {start}, {finish}
 graph = {{}}
 indeg = {{}}
 for a, b, raw_weight in edges:
-    graph.setdefault(a, []).append((b, Decimal(str(raw_weight))))
+    graph.setdefault(a, []).append((b, Fraction(str(raw_weight))))
     indeg[b] = indeg.get(b, 0) + 1
     indeg.setdefault(a, indeg.get(a, 0))
-queue = [v for v in indeg if indeg[v] == 0]
+queue = [vertex for vertex in indeg if indeg[vertex] == 0]
 topo = []
 while queue:
-    u = queue.pop()
-    topo.append(u)
-    for v, weight in graph.get(u, []):
-        indeg[v] -= 1
-        if indeg[v] == 0:
-            queue.append(v)
-dist = {{v: Decimal("Infinity") for v in indeg}}
-dist[start] = Decimal(0)
-for u in topo:
-    if not dist[u].is_finite():
+    vertex = queue.pop()
+    topo.append(vertex)
+    for neighbor, weight in graph.get(vertex, []):
+        indeg[neighbor] -= 1
+        if indeg[neighbor] == 0:
+            queue.append(neighbor)
+dist = {{vertex: None for vertex in indeg}}
+dist[start] = Fraction(0)
+for vertex in topo:
+    if dist[vertex] is None:
         continue
-    for v, weight in graph.get(u, []):
-        dist[v] = min(dist[v], dist[u] + weight)
-print(int(dist[finish]))'''
-    return _solved(None, "weighted_dag_helper", "shortest_path_floor", answer,
-                   {"edges": len(clean_edges), "start": start, "finish": finish,
-                    "distance": str(dist[finish]), "path": path},
-                   [f"Граф содержит вершин: {len(nodes)}, рёбер: {len(clean_edges)}.",
-                    "Проверена ацикличность топологической сортировкой.",
-                    "Кратчайшие расстояния рассчитаны динамикой в топологическом порядке.",
-                    f"Кратчайший маршрут: {path}.", f"Длина: {dist[finish]}; целая часть: {answer}."],
-                   ["dist[v] = min(dist[v], dist[u] + weight(u,v)).", "Для DAG используется топологическая сортировка.",
-                    "Десятичные веса суммируются через Decimal без погрешности float."],
-                   code,
-                   ["Граф ациклический.", "Рёбра ориентированные.", "Использованы только положительные веса.",
-                    "Для суммы десятичных весов не используется двоичный float."])
+    for neighbor, weight in graph.get(vertex, []):
+        candidate = dist[vertex] + weight
+        if dist[neighbor] is None or candidate < dist[neighbor]:
+            dist[neighbor] = candidate
+value = dist[finish]
+print(value.numerator // value.denominator)'''
+    return _solved(
+        None, "weighted_dag_helper", "shortest_path_floor", answer,
+        {"edges": len(clean_edges), "start": start, "finish": finish,
+         "distance": str(final_distance), "path": path},
+        [f"Граф содержит вершин: {len(nodes)}, рёбер: {len(clean_edges)}.",
+         "Проверена ацикличность топологической сортировкой.",
+         "Кратчайшие расстояния рассчитаны динамикой в топологическом порядке.",
+         f"Кратчайший маршрут: {path}.",
+         f"Длина: {final_distance}; целая часть: {answer}."],
+        ["dist[v] = min(dist[v], dist[u] + weight(u,v)).",
+         "Для DAG используется топологическая сортировка.",
+         "Десятичные значения переводятся в Fraction без погрешности float."],
+        code,
+        ["Граф ациклический.", "Рёбра ориентированные.",
+         "Использованы только положительные веса.",
+         "Десятичные веса представлены точными рациональными числами."],
+    )
 
 
 def solve_weighted_dag_file_helper(path: str, start: int = 1, finish: int = 100) -> Solution:
@@ -1422,7 +1518,7 @@ def solve_task27_particles(rows: list[list[Any]], k: int = 4, radius: float = 2.
     for row in rows:
         if len(row) < 6: continue
         try:
-            x, y, vx, vy, mass = [float(str(v).replace(",", ".")) for v in row[:5]]
+            x, y, vx, vy, mass = [to_finite_float(v) for v in row[:5]]
         except (ValueError, TypeError):
             continue
         tag = str(row[5]).strip().upper()

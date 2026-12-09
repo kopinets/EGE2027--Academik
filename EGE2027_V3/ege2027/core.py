@@ -1,10 +1,13 @@
 """Безопасные общие инструменты EGE2027. Не исполняет произвольный Python-код из условия."""
 from __future__ import annotations
 import ast
+import base64
+import json
 import math
-import operator
 import re
-from typing import Any
+import subprocess
+import sys
+from fractions import Fraction
 
 DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
@@ -213,36 +216,291 @@ def explain_code(code: str) -> list[str]:
     return result
 
 
-def verify_code(code: str, expected: str | int) -> tuple[bool, str]:
-    """Проверяет учебный код в ограниченном окружении.
+def safe_fraction_expression(source: str, *, max_power: int = 100_000,
+                             max_bits: int = 2_000_000) -> Fraction:
+    """Точно вычисляет рациональное выражение из ограниченного набора AST-операций."""
+    try:
+        tree = ast.parse(source, mode="eval")
+    except SyntaxError as exc:
+        raise ValueError("Не удалось разобрать рациональное выражение") from exc
 
-    Разрешены только безопасные стандартные модули, которые используются
-    сгенерированными решениями. Сетевые, файловые, системные и динамические
-    модули не импортируются.
+    def visit(node: ast.AST) -> Fraction:
+        if isinstance(node, ast.Expression):
+            return visit(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, int) and not isinstance(node.value, bool):
+            return Fraction(node.value)
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+            value = visit(node.operand)
+            return value if isinstance(node.op, ast.UAdd) else -value
+        if isinstance(node, ast.BinOp) and isinstance(
+            node.op, (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod, ast.Pow)
+        ):
+            left = visit(node.left)
+            right = visit(node.right)
+            if isinstance(node.op, ast.Add):
+                result = left + right
+            elif isinstance(node.op, ast.Sub):
+                result = left - right
+            elif isinstance(node.op, ast.Mult):
+                result = left * right
+            elif isinstance(node.op, ast.Div):
+                if right == 0:
+                    raise ValueError("Деление на ноль")
+                result = left / right
+            elif isinstance(node.op, ast.FloorDiv):
+                if right == 0:
+                    raise ValueError("Деление на ноль")
+                result = Fraction(left // right)
+            elif isinstance(node.op, ast.Mod):
+                if right == 0:
+                    raise ValueError("Деление на ноль")
+                result = left - (left // right) * right
+            else:
+                if right.denominator != 1 or right < 0 or right > max_power:
+                    raise ValueError("Степень должна быть целым числом в безопасном диапазоне")
+                result = left ** int(right)
+            if result.numerator.bit_length() > max_bits or result.denominator.bit_length() > max_bits:
+                raise ValueError("Рациональный результат превышает безопасный размер")
+            return result
+        raise ValueError(f"Недопустимая конструкция в рациональном выражении: {type(node).__name__}")
+
+    return visit(tree)
+
+
+def floor_exact(value: int | Fraction) -> int:
+    """Возвращает математическую целую часть, включая отрицательные значения."""
+    return math.floor(value)
+
+
+_ALLOWED_CODE_IMPORTS = {
+    "math", "fractions", "functools", "itertools", "collections", "sys",
+}
+_FORBIDDEN_CODE_NAMES = {
+    "exec", "eval", "compile", "__import__", "input",
+    "getattr", "setattr", "globals", "locals", "vars",
+}
+_ALLOWED_CODE_NODES = (
+    ast.Module, ast.Import, ast.ImportFrom, ast.alias, ast.Expr,
+    ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Name, ast.Load, ast.Store,
+    ast.Constant, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.Call,
+    ast.Attribute, ast.Subscript, ast.Slice, ast.List, ast.Tuple, ast.Set,
+    ast.Dict, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp,
+    ast.comprehension, ast.For, ast.While, ast.If, ast.IfExp, ast.With, ast.withitem,
+    ast.FunctionDef, ast.arguments, ast.arg, ast.Return, ast.Lambda,
+    ast.keyword, ast.Starred, ast.JoinedStr, ast.FormattedValue,
+    ast.Pass, ast.Break, ast.Continue, ast.Raise, ast.Delete, ast.Del,
+    ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod, ast.Pow,
+    ast.BitAnd, ast.BitOr, ast.BitXor, ast.LShift, ast.RShift,
+    ast.UAdd, ast.USub, ast.Invert, ast.Not, ast.And, ast.Or,
+    ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE,
+    ast.Is, ast.IsNot, ast.In, ast.NotIn,
+)
+
+
+def _validate_generated_code(
+    code: str, *, allow_readonly_files: bool = False
+) -> tuple[bool, str]:
+    """Проверяет AST собственного учебного кода проекта.
+
+    Чтение файлов разрешается только для verify_code с виртуальной картой файлов;
+    запись и доступ к реальной файловой системе не предоставляются.
     """
     try:
-        import importlib
-        allowed_modules = {"itertools", "functools", "math", "collections", "re", "bisect", "decimal"}
+        tree = ast.parse(code, mode="exec")
+    except SyntaxError as exc:
+        return False, f"Синтаксическая ошибка учебного кода: {exc}"
 
-        def safe_import(name, globals=None, locals=None, fromlist=(), level=0):
-            root = name.split(".", 1)[0]
-            if level != 0 or root not in allowed_modules:
-                raise ImportError(f"Импорт модуля {name!r} запрещён проверяющей средой")
-            return importlib.import_module(name)
+    for node in ast.walk(tree):
+        if not isinstance(node, _ALLOWED_CODE_NODES):
+            return False, f"Запрещённый AST-узел: {type(node).__name__}"
+        if isinstance(node, ast.Name):
+            readonly_open = allow_readonly_files and node.id == "open"
+            if ((node.id in _FORBIDDEN_CODE_NAMES and not readonly_open)
+                    or (node.id == "open" and not allow_readonly_files)
+                    or node.id.startswith("__")):
+                return False, f"Запрещённое имя в учебном коде: {node.id}"
+        elif isinstance(node, ast.Attribute):
+            if node.attr.startswith("__"):
+                return False, f"Запрещённый dunder-атрибут: {node.attr}"
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name not in _ALLOWED_CODE_IMPORTS:
+                    return False, f"Импорт {alias.name!r} не разрешён"
+                if alias.asname and alias.asname.startswith("__"):
+                    return False, "Dunder-псевдонимы импортов запрещены"
+        elif isinstance(node, ast.ImportFrom):
+            if node.level != 0 or node.module not in _ALLOWED_CODE_IMPORTS:
+                return False, f"Импорт из {node.module!r} не разрешён"
+            if any(alias.name == "*" or (alias.asname or "").startswith("__") for alias in node.names):
+                return False, "Wildcard и dunder-импорты запрещены"
+    if allow_readonly_files:
+        calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
+        open_names = [node for node in ast.walk(tree)
+                      if isinstance(node, ast.Name) and node.id == "open"]
+        if any(not any(call.func is name for call in calls) for name in open_names):
+            return False, "Имя open разрешено только как вызов виртуального read-only файла"
+    return True, "AST учебного кода прошёл allowlist"
 
-        captured: list[str] = []
-        safe_builtins = {
-            "__import__": safe_import, "range": range, "len": len, "int": int,
-            "str": str, "float": float, "bool": bool, "sum": sum, "min": min,
-            "max": max, "abs": abs, "round": round, "enumerate": enumerate,
-            "zip": zip, "set": set, "sorted": sorted, "list": list, "dict": dict,
-            "tuple": tuple, "all": all, "any": any, "divmod": divmod,
-            "bytearray": bytearray, "next": next, "print": lambda *args: captured.append(" ".join(map(str, args))),
-        }
-        compiled = compile(code, "<ege-solution>", "exec")
-        namespace: dict[str, Any] = {"__builtins__": safe_builtins}
-        exec(compiled, namespace, namespace)
-        actual = captured[-1] if captured else None
-        return actual == str(expected), f"Вывод учебного кода: {actual!r}; ожидается: {str(expected)!r}"
-    except Exception as exc:
-        return False, f"Учебный код не прошёл проверку: {type(exc).__name__}: {exc}"
+
+def verify_code(code: str, expected: str | int, *, timeout_seconds: float = 10.0,
+                max_output_bytes: int = 1_000_000,
+                input_files: dict[str, str] | None = None) -> tuple[bool, str]:
+    """Исполняет только собственный сгенерированный код в отдельном Python-процессе.
+
+    Это регрессионная проверка шаблонов проекта, а не песочница для произвольного
+    недоверенного кода. Перед запуском проверяется AST, дочерний Python стартует
+    с -I -S, время и объём вывода ограничены.
+    """
+    if input_files is not None:
+        if (not isinstance(input_files, dict)
+                or any(not isinstance(path, str) or not path or len(path) > 1024 or "\x00" in path
+                       for path in input_files)
+                or any(not isinstance(content, str) for content in input_files.values())):
+            return False, "Виртуальные файлы должны быть словарём непустых путей и текстового содержимого"
+        input_bytes = sum(
+            len(path.encode("utf-8")) + len(content.encode("utf-8"))
+            for path, content in input_files.items()
+        )
+        if input_bytes > 1_000_000 or len(input_files) > 100:
+            return False, "Виртуальный набор файлов превышает безопасный предел"
+    else:
+        input_files = {}
+
+    valid, validation_message = _validate_generated_code(
+        code, allow_readonly_files=bool(input_files)
+    )
+    if not valid:
+        return False, validation_message
+
+    timeout = min(max(float(timeout_seconds), 0.05), 10.0)
+    output_limit = min(max(int(max_output_bytes), 1), 1_000_000)
+    runner = r'''
+import base64
+import builtins
+import io
+import json
+import sys
+import traceback
+
+MODULES = {"math", "fractions", "functools", "itertools", "collections", "sys"}
+LIMIT = __LIMIT__
+TOTAL_OUTPUT_BYTES = 0
+
+class LimitedTextIO(io.StringIO):
+    def write(self, value):
+        global TOTAL_OUTPUT_BYTES
+        size = len(value.encode("utf-8"))
+        if TOTAL_OUTPUT_BYTES + size > LIMIT:
+            raise RuntimeError("превышен общий лимит вывода учебного кода")
+        TOTAL_OUTPUT_BYTES += size
+        return super().write(value)
+
+def safe_import(name, globals=None, locals=None, fromlist=(), level=0):
+    if level != 0 or name not in MODULES:
+        raise ImportError("импорт запрещён проверяющей конфигурацией")
+    return builtins.__import__(name, globals, locals, fromlist, level)
+
+payload = json.loads(base64.b64decode(sys.stdin.buffer.read()).decode("utf-8"))
+source = payload["code"]
+VIRTUAL_FILES = payload.get("input_files", {})
+
+def safe_open(file, mode="r", buffering=-1, encoding=None, errors=None,
+              newline=None, closefd=True, opener=None):
+    if mode not in ("r", "rt") or opener is not None or not closefd:
+        raise PermissionError("доступны только виртуальные файлы в режиме чтения")
+    if not isinstance(file, str) or file not in VIRTUAL_FILES:
+        raise FileNotFoundError("файл отсутствует в виртуальном наборе verify_code")
+    if encoding not in (None, "utf-8", "utf-8-sig"):
+        raise ValueError("кодировка виртуального файла не поддерживается")
+    content = VIRTUAL_FILES[file]
+    if encoding == "utf-8-sig" and content.startswith("\ufeff"):
+        content = content[1:]
+    return io.StringIO(content, newline=newline)
+
+for stream in (sys.stdout, sys.stderr):
+    if hasattr(stream, "reconfigure"):
+        stream.reconfigure(encoding="utf-8", errors="replace")
+original_stdout = sys.stdout
+original_stderr = sys.stderr
+captured_stdout = LimitedTextIO()
+captured_stderr = LimitedTextIO()
+sys.stdout = captured_stdout
+sys.stderr = captured_stderr
+safe_builtins = {
+    "__import__": safe_import,
+    "abs": abs, "all": all, "any": any, "bool": bool,
+    "chr": chr, "dict": dict, "divmod": divmod, "enumerate": enumerate,
+    "filter": filter, "float": float, "int": int, "iter": iter,
+    "len": len, "list": list, "map": map, "max": max, "min": min,
+    "next": next, "ord": ord, "pow": pow, "print": print, "range": range,
+    "reversed": reversed, "round": round, "set": set, "sorted": sorted,
+    "str": str, "sum": sum, "tuple": tuple, "zip": zip, "bytearray": bytearray,
+    "format": format,
+    "Exception": Exception, "ValueError": ValueError, "TypeError": TypeError,
+    "KeyError": KeyError, "IndexError": IndexError, "RuntimeError": RuntimeError,
+    "PermissionError": PermissionError, "FileNotFoundError": FileNotFoundError,
+    "StopIteration": StopIteration, "AssertionError": AssertionError,
+    "OverflowError": OverflowError, "ZeroDivisionError": ZeroDivisionError,
+}
+if VIRTUAL_FILES:
+    safe_builtins["open"] = safe_open
+failed = False
+error_text = ""
+try:
+    namespace = {"__builtins__": safe_builtins}
+    exec(compile(source, "<ege2027-generated>", "exec"), namespace, namespace)
+except BaseException:
+    failed = True
+    error_text = traceback.format_exc()
+finally:
+    sys.stdout = original_stdout
+    sys.stderr = original_stderr
+
+output = captured_stdout.getvalue()
+error_output = captured_stderr.getvalue()
+if failed:
+    error_output += error_text
+original_stdout.write(output)
+if error_output:
+    original_stderr.write(error_output[:LIMIT])
+if failed:
+    raise SystemExit(1)
+'''
+    runner = runner.replace("__LIMIT__", str(output_limit))
+    try:
+        process = subprocess.run(
+            [sys.executable, "-I", "-S", "-c", runner],
+            input=base64.b64encode(
+                json.dumps({"code": code, "input_files": input_files}, ensure_ascii=False).encode("utf-8")
+            ).decode("ascii"),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=timeout,
+            check=False,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+    except subprocess.TimeoutExpired:
+        return False, f"Проверка учебного кода превысила лимит времени {timeout:.2f} с"
+    except OSError as exc:
+        return False, f"Не удалось запустить изолированный проверочный процесс: {exc}"
+
+    stdout = process.stdout
+    stderr = process.stderr
+    output_size = len(stdout.encode("utf-8")) + len(stderr.encode("utf-8"))
+    if output_size > output_limit:
+        return False, f"Проверочный процесс превысил лимит вывода {output_limit} байт"
+    if process.returncode != 0:
+        detail = stderr.strip()[:4000] or f"код завершения {process.returncode}"
+        return False, f"Учебный код завершился с ошибкой: {detail}"
+    if stdout.endswith("\r\n"):
+        actual = stdout[:-2]
+    elif stdout.endswith("\n"):
+        actual = stdout[:-1]
+    else:
+        actual = stdout
+    expected_text = str(expected)
+    if actual != expected_text:
+        return False, f"Вывод учебного кода не совпал: получено {actual!r}; ожидается {expected_text!r}"
+    return True, f"Вывод учебного кода совпал: {actual!r}; {validation_message}"

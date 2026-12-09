@@ -1,49 +1,67 @@
-CATALOG = {
-    1: ("Сопоставление схемы и таблицы графа", "not_ready"),
-    2: ("Логические выражения и таблицы истинности", "partial"),
-    3: ("Реляционные базы данных", "not_ready"),
-    4: ("Двоичное кодирование и условие Фано", "partial"),
-    5: ("Преобразование двоичной записи", "not_ready"),
-    6: ("Исполнитель Черепаха и геометрия", "not_ready"),
-    7: ("Кодирование изображений и звука", "partial"),
-    8: ("Комбинаторика и нумерация слов", "partial"),
-    9: ("Обработка строк электронной таблицы", "file_partial"),
-    10: ("Подсчёт отдельного слова в главе II ODT-документа", "file_partial"),
-    11: ("Информационный объём и мощность алфавита", "partial"),
-    12: ("Машина Тьюринга", "not_ready"),
-    13: ("IPv4-адрес и маска сети", "partial"),
-    14: ("Позиционные системы счисления", "partial"),
-    15: ("Логические выражения с делимостью", "partial"),
-    16: ("Рекурсивные функции", "partial"),
-    17: ("Последовательности и соседние пары", "helper_only"),
-    18: ("Робот на клеточном поле с внутренними стенами", "helper_only"),
-    19: ("Теория игр: выигрыш за один ход", "partial"),
-    20: ("Теория игр: гарантированная победа за два хода", "partial"),
-    21: ("Теория игр: стратегия при любой игре соперника", "partial"),
-    22: ("Планирование параллельных процессов", "file_partial"),
-    23: ("Подсчёт программ исполнителя «Прибавь 1 / Поменяй местами»", "partial"),
-    24: ("Анализ непрерывных фрагментов символьной строки", "file_partial"),
-    25: ("Перебор делителей и масок чисел", "partial"),
-    26: ("Обработка журнала запросов сервера", "file_partial"),
-    27: ("Кластеризация частиц по кинетической энергии", "file_partial"),
-}
+"""Каталог семейства и проверенного статуса покрытия по выбранной карте."""
+from __future__ import annotations
+
+from .exam_map import get_exam_map, normalize_exam
+
 
 LABELS = {
-    "partial": "реализован проверенный подтип; полное покрытие номера не заявляется",
-    "file_partial": "решатель реализован для описанного формата; требуется исходный файл с данными",
-    "helper_only": "есть отдельный вычислитель, но не полный парсер всех формулировок и входов",
-    "not_ready": "не реализовано",
+    "supported": "проверенный подтип: extraction, E2E, codegen и verifier; не весь номер",
+    "partial": "реализован отдельный подтип; полный E2E-контракт не подтверждён",
+    "file_partial": "решатель/загрузчик работает для описанного формата; требуется файл",
+    "helper_only": "есть вычислительное ядро, но нет полного извлечения условия и E2E-конвейера",
+    "not_ready": "решатель отсутствует; номер не заявлен как поддерживаемый",
+}
+
+_STATUS_APPROVED_2027 = {
+    1: "helper_only", 2: "partial", 3: "supported", 4: "partial",
+    5: "helper_only", 6: "helper_only", 7: "supported", 8: "partial",
+    9: "supported", 10: "supported", 11: "supported", 12: "helper_only",
+    13: "supported", 14: "supported", 15: "supported", 16: "helper_only",
+    17: "helper_only", 18: "helper_only", 19: "partial", 20: "partial",
+    21: "partial", 22: "file_partial", 23: "supported", 24: "file_partial",
+    25: "partial", 26: "not_ready", 27: "supported",
+}
+_STATUS_2027 = _STATUS_APPROVED_2027  # compatibility alias
+_STATUS_LEGACY_2026 = {**_STATUS_APPROVED_2027, 27: "not_ready"}
+_STATUS_PERSPECTIVE = {
+    1: "helper_only", 2: "partial", 3: "helper_only", 4: "partial",
+    5: "helper_only", 6: "helper_only", 7: "partial", 8: "partial",
+    9: "file_partial", 10: "partial", 11: "partial", 12: "helper_only",
+    13: "partial", 14: "partial", 15: "partial", 16: "helper_only",
+    17: "helper_only", 18: "helper_only", 19: "partial", 20: "partial",
+    21: "partial", 22: "file_partial", 23: "not_ready", 24: "file_partial",
+    25: "partial", 26: "file_partial", 27: "file_partial",
 }
 
 
-def render_catalog() -> str:
-    lines = ["КАТАЛОГ ПОДДЕРЖКИ ЕГЭ-2027", ""]
-    for number, (name, status) in CATALOG.items():
+def catalog_for_exam(exam: str = "2027") -> dict[int, tuple[str, str]]:
+    """Строит каталог из карты, не дублируя названия заданий вручную."""
+    normalized = normalize_exam(exam)
+    resolved = "2027" if normalized == "auto" else normalized
+    specs = get_exam_map(resolved)
+    statuses = (
+        _STATUS_PERSPECTIVE if resolved == "perspective"
+        else _STATUS_LEGACY_2026 if resolved == "legacy2026"
+        else _STATUS_APPROVED_2027
+    )
+    return {number: (spec.title, statuses[number]) for number, spec in specs.items()}
+
+
+CATALOG = catalog_for_exam("approved2027")
+
+
+def render_catalog(exam: str = "2027") -> str:
+    """Рендерит честный каталог для конкретной экзаменационной редакции."""
+    normalized = normalize_exam(exam)
+    mapping = catalog_for_exam(normalized)
+    lines = [f"КАТАЛОГ ЕГЭ ({normalized})", ""]
+    for number, (name, status) in mapping.items():
         lines.append(f"{number:02d}. {name}: {LABELS[status]}")
     lines += [
         "",
-        "Статус относится к проверенным подтипам и форматам входных данных, а не ко всем вариантам номера.",
-        "Для файловых заданий нужны соответствующие исходные таблицы/журналы. Без файла программа не может восстановить отсутствующие данные.",
-        "ФИПИ отдельно указывает, что демонстрационные примеры не охватывают все формулировки заданий.",
+        "Статус относится к перечисленным подтипам и форматам входа, а не ко всем вариантам номера.",
+        "Вход программы: текст условия и прикреплённые текстовые/табличные файлы.",
+        "Для файловых заданий программа не восстанавливает отсутствующие строки или ячейки.",
+        "Если требуются данные схемы или таблицы, они должны быть представлены структурированным текстом либо файлом.",
     ]
     return "\n".join(lines)
