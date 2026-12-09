@@ -1,1 +1,0 @@
-"""Local project tooling package."""
