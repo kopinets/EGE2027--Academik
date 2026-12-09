@@ -237,6 +237,7 @@ def _extract_boolean_table_rows(text: str) -> list[list[int | None]]:
     """Extract four input columns and F from common plain-text table layouts."""
     unknown = {"", "_", "?", "-", "—", "–"}
     rows: list[list[int | None]] = []
+    aligned_lines: list[list[re.Match[str]]] = []
 
     for raw_line in text.splitlines():
         line = raw_line.strip()
@@ -268,6 +269,14 @@ def _extract_boolean_table_rows(text: str) -> list[list[int | None]]:
             if len(whitespace_cells) == 5:
                 cells = whitespace_cells
 
+            # Keep raw positions for aligned grids whose empty cells are
+            # represented only by spacing rather than an explicit marker.
+            positioned = list(re.finditer(r"\S+", raw_line.rstrip()))
+            if positioned and all(
+                match.group() in unknown | {"0", "1"} for match in positioned
+            ):
+                aligned_lines.append(positioned)
+
         if cells is None or len(cells) != 5:
             continue
 
@@ -287,6 +296,39 @@ def _extract_boolean_table_rows(text: str) -> list[list[int | None]]:
             value is not None for value in values[:-1]
         ):
             rows.append(values)
+
+    if aligned_lines:
+        starts = sorted({match.start() for line in aligned_lines for match in line})
+        step = 0
+        for left, right in zip(starts, starts[1:]):
+            step = math.gcd(step, right - left)
+        if step and starts[-1] - starts[0] == 4 * step:
+            for positioned in aligned_lines:
+                if len(positioned) == 5:
+                    continue
+                values: list[int | None] = [None] * 5
+                valid = True
+                for match in positioned:
+                    offset = match.start() - starts[0]
+                    if offset % step:
+                        valid = False
+                        break
+                    column = offset // step
+                    if not 0 <= column < 5 or values[column] is not None:
+                        valid = False
+                        break
+                    cell = match.group()
+                    if cell in unknown:
+                        values[column] = None
+                    elif cell in {"0", "1"}:
+                        values[column] = int(cell)
+                    else:
+                        valid = False
+                        break
+                if valid and values[-1] is not None and any(
+                    value is not None for value in values[:-1]
+                ):
+                    rows.append(values)
 
     return rows
 

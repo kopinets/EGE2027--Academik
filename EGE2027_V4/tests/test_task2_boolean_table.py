@@ -69,6 +69,14 @@ class BooleanTableFragmentParsingTests(unittest.TestCase):
         )
         self._assert_real_fragment_is_parsed(table)
 
+    def test_whitespace_grid_without_header_and_blank_spacing(self):
+        table = (
+            "    0           0\n"
+            "0   1       0   0\n"
+            "            1   0\n"
+        )
+        self._assert_real_fragment_is_parsed(table)
+
     def test_existing_pipe_delimited_format_is_preserved(self):
         table = (
             "| _ | 0 | _ | _ | 0 |\n"
