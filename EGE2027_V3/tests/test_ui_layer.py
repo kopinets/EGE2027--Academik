@@ -15,7 +15,7 @@ from ege2027.ui import (
     render_menu, render_menu_rich, render_plain, render_rich,
     render_runtime_sparkline, render_selftest_progress, should_render_rich,
     SCREEN_MODE_CONTENT, SCREEN_MODE_MENU, should_clear_screen,
-    wrap_text, wrap_words, wait_for_action_or_resize, write_rich_screen,
+    wrap_text, wrap_words, write_rich_screen,
     show_screen, _STATUS_ROLE,
 )
 
