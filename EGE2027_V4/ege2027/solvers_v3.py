@@ -233,6 +233,64 @@ for order in permutations(variables):
                    ["Все строки фрагмента согласованы с одной перестановкой.", "Наборы строк попарно различны."])
 
 
+def _extract_boolean_table_rows(text: str) -> list[list[int | None]]:
+    """Extract four input columns and F from common plain-text table layouts."""
+    unknown = {"", "_", "?", "-", "—", "–"}
+    rows: list[list[int | None]] = []
+
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+
+        cells: list[str] | None = None
+        if ";" in line:
+            cells = line.split(";")
+        elif "," in line:
+            comma_cells = line.split(",")
+            if len(comma_cells) == 5:
+                cells = comma_cells
+        elif "|" in line:
+            pipe_cells = line.strip("|").split("|")
+            if len(pipe_cells) == 5:
+                cells = pipe_cells
+            elif len(pipe_cells) == 2:
+                left = pipe_cells[0].split()
+                right = pipe_cells[1].split()
+                if len(left) == 4 and len(right) == 1:
+                    cells = left + right
+            if cells is None:
+                whitespace_cells = line.replace("|", " ").split()
+                if len(whitespace_cells) == 5:
+                    cells = whitespace_cells
+        else:
+            whitespace_cells = line.split()
+            if len(whitespace_cells) == 5:
+                cells = whitespace_cells
+
+        if cells is None or len(cells) != 5:
+            continue
+
+        values: list[int | None] = []
+        valid = True
+        for cell in cells:
+            value = cell.strip()
+            if value in unknown:
+                values.append(None)
+            elif value in {"0", "1"}:
+                values.append(int(value))
+            else:
+                valid = False
+                break
+
+        if valid and values[-1] is not None and any(
+            value is not None for value in values[:-1]
+        ):
+            rows.append(values)
+
+    return rows
+
+
 def parse_task2(text: str) -> Solution:
     # Формулу обычно задают после «функции F» или «F =».
     m = re.search(
@@ -243,26 +301,7 @@ def parse_task2(text: str) -> Solution:
     if not m:
         return Solution(2, "boolean_table", "column_mapping", "needs_input", missing=["Логическое выражение F"], confidence=30)
     expr = m.group(1).strip().strip(" ,;\n")
-    # Извлекаем строки таблицы Markdown/скопированной таблицы: четыре значения и F.
-    rows = []
-    for line in text.splitlines():
-        if "|" not in line:
-            continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) != 5:
-            continue
-        vals = []
-        good = True
-        for c in cells:
-            if c in ("", "?", "-", "—", "–"):
-                vals.append(None)
-            elif c in ("0", "1"):
-                vals.append(int(c))
-            else:
-                good = False
-                break
-        if good and vals[-1] is not None and any(v is not None for v in vals[:-1]):
-            rows.append(vals)
+    rows = _extract_boolean_table_rows(text)
     if not rows:
         return Solution(2, "boolean_table", "column_mapping", "needs_input", missing=["Фрагмент таблицы с четырьмя столбцами и F"], confidence=45)
     try:
