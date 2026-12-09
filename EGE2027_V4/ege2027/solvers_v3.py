@@ -17,6 +17,7 @@ from .model import Solution, SolutionStatus
 from .core import explain_code, verify_code
 from .ioformats import first_sheet_rows, read_odt_paragraphs
 from .numeric_coercion import to_finite_float
+from .semantics import semantic_mismatch_solution, semantic_mismatches
 
 
 # ---------- Общие средства ----------
@@ -453,9 +454,24 @@ def parse_task4(text: str) -> Solution:
 
 
 # ---------- №8. Перебор слов по алфавиту ----------
-def solve_task8_words(alphabet: list[str], length: int, forbidden_first: set[str], required_any: set[str], even_index: bool = True) -> Solution:
+def solve_task8_words(
+    alphabet: list[str],
+    length: int,
+    forbidden_first: set[str],
+    required_any: set[str],
+    even_index: bool = True,
+    forbidden_last: set[str] | None = None,
+    required_count: dict[str, int] | None = None,
+    parity: str | None = None,
+) -> Solution:
     if not alphabet or length <= 0 or len(set(alphabet)) != len(alphabet):
         raise ValueError("Алфавит должен содержать уникальные символы, длина — положительное число")
+    if parity not in (None, "odd", "even"):
+        raise ValueError("parity должен быть odd, even или None")
+    forbidden_last = forbidden_last or set()
+    required_count = required_count or {}
+    if any(count < 1 for count in required_count.values()):
+        raise ValueError("Количество обязательных букв должно быть положительным")
     russian_order = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
     if all(ch in russian_order for ch in alphabet):
         alphabet = sorted(alphabet, key=russian_order.index)
@@ -463,17 +479,20 @@ def solve_task8_words(alphabet: list[str], length: int, forbidden_first: set[str
     if total > 5_000_000:
         raise ValueError("Прямой перебор слишком велик; для этой длины нужен отдельный DP-решатель ограничений")
     found = None
-    index = 0
-    for chars in itertools.product(alphabet, repeat=length):
-        index += 1
-        word = "".join(chars)
-        if chars[0] in forbidden_first:
+    for index, chars in enumerate(itertools.product(alphabet, repeat=length), 1):
+        if chars[0] in forbidden_first or chars[-1] in forbidden_last:
             continue
         if required_any and not any(ch in required_any for ch in chars):
             continue
-        if even_index and index % 2:
+        if any(chars.count(ch) < count for ch, count in required_count.items()):
             continue
-        found = (index, word)
+        if parity == "odd" and index % 2 == 0:
+            continue
+        if parity == "even" and index % 2 != 0:
+            continue
+        if parity is None and even_index and index % 2:
+            continue
+        found = (index, "".join(chars))
         break
     if found is None:
         raise ValueError("В заданном алфавите нет слова, удовлетворяющего ограничениям")
@@ -482,31 +501,121 @@ def solve_task8_words(alphabet: list[str], length: int, forbidden_first: set[str
 alphabet = {alphabet!r}
 length = {length}
 forbidden_first = {sorted(forbidden_first)!r}
+forbidden_last = {sorted(forbidden_last)!r}
 required_any = {sorted(required_any)!r}
+required_count = {required_count!r}
+parity = {parity!r}
+even_index = {even_index!r}
 for index, chars in enumerate(product(alphabet, repeat=length), 1):
-    word = ''.join(chars)
-    if chars[0] in forbidden_first:
+    if chars[0] in forbidden_first or chars[-1] in forbidden_last:
         continue
     if required_any and not any(ch in required_any for ch in chars):
         continue
-    if index % 2 == 0:
-        print(index)
-        break'''
-    return _solved(8, "word_combinatorics", "first_word_index", answer,
-                   {"word": word, "alphabet": alphabet, "length": length},
-                   [f"Алфавит в порядке сортировки: {''.join(alphabet)}.",
-                    f"Проверены слова длины {length} в лексикографическом порядке.",
-                    f"Первое подходящее слово: {word}; его номер: {answer}."],
-                   ["Номер слова — позиция в декартовом произведении символов алфавита.",
-                    "Условия фильтра применяются до принятия первого подходящего слова."],
-                   code,
-                   ["Порядок генерации совпадает с лексикографическим порядком.", "Номер проверяется до фильтрации — исходная нумерация не сдвигается."])
+    if any(chars.count(ch) < count for ch, count in required_count.items()):
+        continue
+    if parity == "odd" and index % 2 == 0:
+        continue
+    if parity == "even" and index % 2 != 0:
+        continue
+    if parity is None and even_index and index % 2:
+        continue
+    print(index)
+    break'''
+    return _solved(
+        8,
+        "word_combinatorics",
+        "first_word_index",
+        answer,
+        {
+            "word": word,
+            "alphabet": alphabet,
+            "length": length,
+            "forbidden_first": sorted(forbidden_first),
+            "forbidden_last": sorted(forbidden_last),
+            "required_any": sorted(required_any),
+            "required_count": dict(required_count),
+            "parity": parity,
+        },
+        [
+            f"Алфавит в порядке сортировки: {''.join(alphabet)}.",
+            f"Проверены слова длины {length} в лексикографическом порядке.",
+            f"Ограничения: first={sorted(forbidden_first)}, last={sorted(forbidden_last)}, "
+            f"count={required_count}, parity={parity}.",
+            f"Первое подходящее слово: {word}; его номер: {answer}.",
+        ],
+        [
+            "Номер слова — позиция в декартовом произведении символов алфавита.",
+            "Фильтры начала, окончания, кратности букв и чётности номера применяются независимо.",
+        ],
+        code,
+        [
+            "Порядок генерации совпадает с лексикографическим порядком.",
+            "Номер проверяется до фильтрации — исходная нумерация не сдвигается.",
+        ],
+    )
+
+
+def _task8_expected_semantics(text: str) -> dict[str, Any]:
+    source = _normal(text).upper()
+    result: dict[str, Any] = {}
+    same_boundary = re.search(
+        r"НЕ\\s+НАЧИНАЕТСЯ\\s+И\\s+НЕ\\s+ЗАКАНЧИВАЕТСЯ\\s+БУКВОЙ\\s+([А-ЯЁ])",
+        source,
+        re.I,
+    )
+    if same_boundary:
+        letter = same_boundary.group(1)
+        result["forbidden_first"] = [letter]
+        result["forbidden_last"] = [letter]
+    first = re.search(
+        r"НЕ\\s+НАЧИНАЕТСЯ\\s+(?:С\\s+|НА\\s+)?БУКВ(?:ОЙ|У|Ы|А)?\\s*(.*?)"
+        r"(?=\\s+И\\s+(?:НЕ\\s+ЗАКАНЧИВАЕТСЯ|ПРИ\\s+ЭТОМ|СОДЕРЖИТ)|\\s+НО\\s+|[.;]|$)",
+        source,
+        re.I,
+    )
+    last = re.search(
+        r"НЕ\\s+ЗАКАНЧИВАЕТСЯ\\s+(?:НА\\s+)?БУКВ(?:ОЙ|У|Ы|А)?\\s*(.*?)"
+        r"(?=\\s+И\\s+(?:НЕ\\s+НАЧИНАЕТСЯ|ПРИ\\s+ЭТОМ|СОДЕРЖИТ)|\\s+НО\\s+|[.;]|$)",
+        source,
+        re.I,
+    )
+    if first and "forbidden_first" not in result:
+        letters = [token for token in re.findall(r"[А-ЯЁ]+", first.group(1)) if len(token) == 1]
+        if letters:
+            result["forbidden_first"] = list(dict.fromkeys(letters))
+    if last and "forbidden_last" not in result:
+        letters = [token for token in re.findall(r"[А-ЯЁ]+", last.group(1)) if len(token) == 1]
+        if letters:
+            result["forbidden_last"] = list(dict.fromkeys(letters))
+
+    number_words = {
+        "ОДНОЙ": 1, "ОДНУ": 1, "ОДНА": 1,
+        "ДВУХ": 2, "ДВЕ": 2,
+        "ТРЁХ": 3, "ТРЕХ": 3, "ТРИ": 3,
+        "ЧЕТЫРЁХ": 4, "ЧЕТЫРЕХ": 4, "ЧЕТЫРЕ": 4,
+        "ПЯТИ": 5, "ПЯТЬ": 5,
+        "ШЕСТИ": 6, "ШЕСТЬ": 6,
+    }
+    count_match = re.search(
+        r"НЕ\\s+МЕНЕЕ\\s+(\\d+|ОДНОЙ|ОДНУ|ОДНА|ДВУХ|ДВЕ|ТРЁХ|ТРЕХ|ТРИ|ЧЕТЫРЁХ|ЧЕТЫРЕХ|ЧЕТЫРЕ|ПЯТИ|ПЯТЬ|ШЕСТИ|ШЕСТЬ)\\s+БУКВ[АОЫ]?\\s+([А-ЯЁ])",
+        source,
+        re.I,
+    )
+    if count_match:
+        token = count_match.group(1)
+        result["required_count"] = {
+            count_match.group(2): int(token) if token.isdigit() else number_words[token]
+        }
+
+    if re.search(r"НЕЧЁТНЫМ\\s+НОМЕРОМ|НЕЧЕТНЫМ\\s+НОМЕРОМ|НОМЕР\\s+НЕЧЁТНЫЙ|НОМЕР\\s+НЕЧЕТНЫЙ", source, re.I):
+        result["parity"] = "odd"
+    elif re.search(r"ЧЁТНЫМ\\s+НОМЕРОМ|ЧЕТНЫМ\\s+НОМЕРОМ|НОМЕР\\s+ЧЁТНЫЙ|НОМЕР\\s+ЧЕТНЫЙ", source, re.I):
+        result["parity"] = "even"
+    return result
 
 
 def parse_task8(text: str) -> Solution:
     t = _normal(text).upper()
-    # Алфавит извлекается только из перечисления до глагола «записаны» /
-    # «составлены», иначе первая буква следующего слова могла попасть в набор.
     m = re.search(r"ИЗ\s+БУКВ\s+(.+?)\s*,?\s*(?:ЗАПИСАНЫ|СОСТАВЛЕНЫ|ПЕРЕЧИСЛЕНЫ)", t, re.I | re.S)
     if not m:
         m = re.search(r"ИЗ\s+БУКВ\s+(.+?)(?=[.;\n]|$)", t, re.I | re.S)
@@ -529,28 +638,63 @@ def parse_task8(text: str) -> Solution:
         length = int(lm.group(1)) if lm else None
     if not length:
         return Solution(8, "word_combinatorics", "first_word_index", "needs_input", missing=["Длина слова"], confidence=40)
-    forb = set()
-    fm = re.search(
-        r"НЕ\s+НАЧИНАЕТСЯ\s+(?:С\s+)?БУКВ\s+(.+?)"
-        r"(?=\s+И\s+(?:ПРИ\s+ЭТОМ|СОДЕРЖИТ|ПРИСУТСТВУЕТ)|\s+НО\s+|[.;]|$)",
-        t, re.I
-    )
-    if fm:
-        forb = set(re.findall(r"[А-ЯЁ]", fm.group(1)))
-    req = set()
-    rm = re.search(
-        r"(?:НЕ\s+МЕНЕЕ\s+ОДНОЙ|ХОТЯ\s+БЫ\s+ОДНУ?|СОДЕРЖИТ\s+(?:В\s+ЗАПИСИ\s+)?НЕ\s+МЕНЕЕ\s+ОДНОЙ)"
-        r"\s+БУКВ[АУЫ]?\s+([А-ЯЁ])", t, re.I
-    )
-    if rm:
-        req = {rm.group(1)}
-    elif "СОДЕРЖИТ" in t and "БУКВ" in t:
-        rm = re.search(r"БУКВ[АУЫ]?\s+([А-ЯЁ])", t, re.I)
-        if rm:
-            req = {rm.group(1)}
-    even = bool(re.search(r"ЧЁТНЫМ\s+НОМЕРОМ|ЧЕТНЫМ\s+НОМЕРОМ", t, re.I))
+
+    expected = _task8_expected_semantics(text)
+    forbidden_first = set(expected.get("forbidden_first", []))
+    forbidden_last = set(expected.get("forbidden_last", []))
+    required_count = dict(expected.get("required_count", {}))
+    parity = expected.get("parity")
+    required_any: set[str] = set()
+    if not required_count:
+        old_req = re.search(
+            r"(?:НЕ\s+МЕНЕЕ\s+ОДНОЙ|ХОТЯ\s+БЫ\s+ОДНУ?|СОДЕРЖИТ\s+(?:В\s+ЗАПИСИ\s+)?НЕ\s+МЕНЕЕ\s+ОДНОЙ)\s+БУКВ[АУЫ]?\s+([А-ЯЁ])",
+            t,
+            re.I,
+        )
+        if old_req:
+            required_any = {old_req.group(1)}
+        elif "СОДЕРЖИТ" in t and "БУКВ" in t:
+            old_req = re.search(r"БУКВ[АУЫ]?\s+([А-ЯЁ])", t, re.I)
+            if old_req:
+                required_any = {old_req.group(1)}
+
+    # Fail closed when the source has a constraint marker that did not become a slot.
+    markers = {
+        "forbidden_first": r"НЕ\s+НАЧИНАЕТСЯ",
+        "forbidden_last": r"НЕ\s+ЗАКАНЧИВАЕТСЯ",
+        "required_count": r"НЕ\s+МЕНЕЕ\s+(?:\d+|ОДНОЙ|ОДНУ|ОДНА|ДВУХ|ДВЕ|ТРЁХ|ТРЕХ|ТРИ|ЧЕТЫРЁХ|ЧЕТЫРЕХ|ЧЕТЫРЕ|ПЯТИ|ПЯТЬ|ШЕСТИ|ШЕСТЬ)\s+БУКВ",
+        "parity": r"(?:НЕЧЁТНЫМ|НЕЧЕТНЫМ|ЧЁТНЫМ|ЧЕТНЫМ)\s+НОМЕРОМ|НОМЕР\s+(?:НЕЧЁТНЫЙ|НЕЧЕТНЫЙ|ЧЁТНЫЙ|ЧЕТНЫЙ)",
+    }
+    expected_slots: dict[str, Any] = {}
+    for key, marker in markers.items():
+        if re.search(marker, t, re.I):
+            expected_slots[key] = expected.get(key)
+    extracted_slots = {
+        "forbidden_first": sorted(forbidden_first),
+        "forbidden_last": sorted(forbidden_last),
+        "required_count": required_count,
+        "parity": parity,
+    }
+    issues = semantic_mismatches(expected_slots, extracted_slots)
+    if issues:
+        return semantic_mismatch_solution(
+            8, "word_combinatorics", "first_word_index",
+            expected=expected_slots, extracted=extracted_slots,
+        )
     try:
-        return solve_task8_words(alphabet, length, forb, req, even)
+        result = solve_task8_words(
+            alphabet, length, forbidden_first, required_any,
+            even_index=False, forbidden_last=forbidden_last,
+            required_count=required_count, parity=parity,
+        )
+        if result.status == "solved":
+            post_issues = semantic_mismatches(expected_slots, result.parameters)
+            if post_issues:
+                return semantic_mismatch_solution(
+                    8, "word_combinatorics", "first_word_index",
+                    expected=expected_slots, extracted=result.parameters,
+                )
+        return result
     except Exception as exc:
         return Solution(8, "word_combinatorics", "first_word_index", "needs_input", warnings=[str(exc)], confidence=50)
 
@@ -608,9 +752,9 @@ def solve_task9_file(path: str, sheet: str | None = None) -> Solution:
 
 
 
-# ---------- №10. Подсчёт отдельного слова в главе II файла ODT ----------
+# ---------- №10. Подсчёт слова в заданных главах ODT ----------
 def _roman_to_int(value: str) -> int | None:
-    table = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100}
+    table = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
     total = 0
     previous = 0
     for char in reversed(value.upper()):
@@ -624,9 +768,7 @@ def _roman_to_int(value: str) -> int | None:
 
 def _chapter_heading_number(paragraph: str) -> int | None:
     cleaned = re.sub(r"[.։:]+$", "", paragraph.strip()).upper().replace("Ё", "Е")
-    match = re.fullmatch(r"(?:ГЛАВА\s*)?(II|III|IV|V|VI|VII|VIII|IX|X|[1-9]\d*)", cleaned)
-    if not match:
-        match = re.fullmatch(r"ГЛАВА\s+(II|III|IV|V|VI|VII|VIII|IX|X|[1-9]\d*)", cleaned)
+    match = re.fullmatch(r"(?:ГЛАВА\s*)?([IVXLCDM]+|[1-9]\d*)", cleaned)
     if not match:
         return None
     token = match.group(1)
@@ -640,7 +782,7 @@ def _chapter_text(paragraphs: list[str], number: int) -> str:
             start = index + 1
             break
     if start is None:
-        raise ValueError(f"В документе не найден заголовок главы {number} (например, 'ГЛАВА II')")
+        raise ValueError(f"В документе не найден заголовок главы {number}")
     end = len(paragraphs)
     for index in range(start, len(paragraphs)):
         chapter_number = _chapter_heading_number(paragraphs[index])
@@ -650,42 +792,161 @@ def _chapter_text(paragraphs: list[str], number: int) -> str:
     return "\n".join(paragraphs[start:end])
 
 
-def solve_task10_odt(path: str) -> Solution:
-    """Считает отдельное слово «и» в главе II ODT-документа."""
-    paragraphs = read_odt_paragraphs(path)
-    chapter = _chapter_text(paragraphs, 2)
-    answer = len(re.findall(r"(?<![А-ЯЁа-яё])и(?![А-ЯЁа-яё])", chapter, re.I))
-    filename = Path(path).name
-    code = f"""# Из исходного ODT был прочитан content.xml; текст главы II встроен ниже.
-chapter = {chapter!r}
-text = chapter.lower()
-letters = "абвгдежзийклмнопрстуфхцчшщъыьэюяё"
-count = sum(
-    1 for index, character in enumerate(text)
-    if character == "и"
-    and (index == 0 or text[index - 1] not in letters)
-    and (index + 1 == len(text) or text[index + 1] not in letters)
-)
-print(count)"""
+def _extract_task10_document_semantics(text: str) -> dict[str, Any]:
+    quoted = re.search(
+        r"(?:ОТДЕЛЬНОЕ\s+)?СЛОВО\s*[«\"']([А-ЯЁа-яё]+)[»\"']",
+        text,
+        re.I,
+    )
+    if not quoted:
+        quoted = re.search(r"ОТДЕЛЬНОЕ\s+СЛОВО\s+([А-ЯЁа-яё]+)", text, re.I)
+    target_words = [quoted.group(1).casefold()] if quoted else []
 
+    roman = r"(?:[IVXLCDM]+|[1-9]\d*)"
+    chapters: list[int] = []
+    for match in re.finditer(
+        rf"ГЛАВ(?:А|Ы)?\s+({roman})(?:\s*(?:И|,)\s*(?:ГЛАВ(?:А|Ы)?\s*)?({roman}))?",
+        text,
+        re.I,
+    ):
+        for token in match.groups():
+            if token:
+                number = int(token) if token.isdigit() else _roman_to_int(token)
+                if number is not None and number not in chapters:
+                    chapters.append(number)
+    exclude_hyphenated = bool(
+        re.search(r"ДЕФИС", text, re.I)
+        and re.search(r"(?:НЕ\s+(?:СЛЕДУЕТ\s+)?УЧИТЫВАТЬ|УЧИТЫВАТЬ\s+НЕ\s+СЛЕДУЕТ)", text, re.I)
+    )
+    return {
+        "target_words": target_words,
+        "chapters": chapters,
+        "exclude_hyphenated": exclude_hyphenated,
+    }
+
+
+def solve_task10_document(
+    path: str,
+    target_words: list[str],
+    chapters: list[int],
+    exclude_hyphenated: bool,
+) -> Solution:
+    paragraphs = read_odt_paragraphs(path)
+    chapter_texts = {number: _chapter_text(paragraphs, number) for number in chapters}
+    letters = r"А-ЯЁа-яё"
+    total = 0
+    per_chapter: dict[str, int] = {}
+    for number, chapter in chapter_texts.items():
+        count = 0
+        for word in target_words:
+            left = r"(?<![" + letters + (r"-" if exclude_hyphenated else "") + r"])"
+            right = r"(?![" + letters + (r"-" if exclude_hyphenated else "") + r"])"
+            count += len(re.findall(left + re.escape(word) + right, chapter, re.I))
+        per_chapter[str(number)] = count
+        total += count
+    filename = Path(path).name
+    code = f"""import re
+chapters = {chapter_texts!r}
+target_words = {target_words!r}
+exclude_hyphenated = {exclude_hyphenated!r}
+letters = r"А-ЯЁа-яё" + (r"-" if exclude_hyphenated else "")
+total = 0
+for chapter in chapters.values():
+    for word in target_words:
+        total += len(re.findall(r"(?<![" + letters + r"])" + re.escape(word) + r"(?![" + letters + r"])", chapter, re.I))
+print(total)"""
     return _solved(
-        10, "document_text", "count_word_in_chapter", answer,
-        {"file": filename, "chapter": 2, "word": "и", "occurrences": answer},
-        [f"Из ODT извлечено абзацев: {len(paragraphs)}.",
-         f"Выделена глава II: {len(chapter)} символов.",
-         f"Найдено отдельных употреблений слова «и»: {answer}."],
-        ["Слово определяется как отдельная последовательность букв.",
-         "Глава II начинается после заголовка 'ГЛАВА II' и заканчивается перед следующим заголовком главы."],
+        10,
+        "document_text",
+        "count_words_in_requested_chapters",
+        total,
+        {
+            "file": filename,
+            "chapters": chapters,
+            "target_words": target_words,
+            "exclude_hyphenated": exclude_hyphenated,
+            "occurrences_by_chapter": per_chapter,
+        },
+        [
+            f"Из ODT извлечено абзацев: {len(paragraphs)}.",
+            f"Найдены и прочитаны главы: {chapters}.",
+            f"Подсчитываются отдельные слова: {target_words}.",
+            f"Вхождения с дефисным соединением исключены: {exclude_hyphenated}.",
+            f"Всего найдено: {total}.",
+        ],
+        [
+            "Слово сопоставляется без учёта регистра.",
+            "Соседние буквы кириллицы исключают совпадение внутри другого слова.",
+            "При exclude_hyphenated дефис также считается символом соединения слова.",
+        ],
         code,
-        ["ODT прочитан из content.xml стандартными средствами Python.",
-         "Служебные вхождения буквы «и» внутри других слов не учитываются.",
-         "Текст главы встроен в копируемый фрагмент, поэтому код не обращается к файлам."],
-        confidence=96,
+        [
+            "Все запрошенные главы найдены; при отсутствии любой главы возникает ValueError.",
+            "Не выполняется fallback на первую найденную главу.",
+            "В коде сохранены именно извлечённые target_words и chapters.",
+        ],
     )
 
 
-# ---------- №13. IPv4-адрес и маска сети (финальная нумерация ЕГЭ-2027) ----------
-def solve_task13_ip_mask(address: str, mask: str) -> Solution:
+def parse_task10_document(text: str, path: str) -> Solution:
+    expected = _extract_task10_document_semantics(text)
+    extracted = {
+        "target_words": list(expected["target_words"]),
+        "chapters": list(expected["chapters"]),
+        "exclude_hyphenated": expected["exclude_hyphenated"],
+    }
+    markers_present = {
+        "target_words": bool(re.search(r"СЛОВО", text, re.I)),
+        "chapters": bool(re.search(r"ГЛАВ(?:А|Ы)?", text, re.I)),
+        "exclude_hyphenated": bool(re.search(r"ДЕФИС", text, re.I)),
+    }
+    required_expected = {
+        key: value for key, value in expected.items() if markers_present.get(key, False)
+    }
+    missing = [key for key, value in required_expected.items() if not value and key != "exclude_hyphenated"]
+    if missing:
+        return Solution(10, "document_text", "count_words_in_requested_chapters", "needs_input",
+                        missing=[f"Не извлечено обязательное поле {key}" for key in missing], confidence=35)
+    if not expected["target_words"] or not expected["chapters"]:
+        return Solution(10, "document_text", "count_words_in_requested_chapters", "needs_input",
+                        missing=["Искомое слово в кавычках", "Номера глав"], confidence=40)
+    issues = semantic_mismatches(required_expected, extracted)
+    if issues:
+        return semantic_mismatch_solution(
+            10, "document_text", "count_words_in_requested_chapters",
+            expected=required_expected, extracted=extracted,
+        )
+    try:
+        result = solve_task10_document(
+            path,
+            extracted["target_words"],
+            extracted["chapters"],
+            extracted["exclude_hyphenated"],
+        )
+        if result.status == "solved":
+            post_issues = semantic_mismatches(required_expected, result.parameters)
+            if post_issues:
+                return semantic_mismatch_solution(
+                    10, "document_text", "count_words_in_requested_chapters",
+                    expected=required_expected, extracted=result.parameters,
+                )
+        return result
+    except (OSError, ValueError, KeyError) as exc:
+        return Solution(10, "document_text", "count_words_in_requested_chapters", "needs_input",
+                        warnings=[str(exc)], missing=["Проверьте наличие запрошенных глав в ODT"], confidence=35)
+
+
+def solve_task10_odt(path: str) -> Solution:
+    """Совместимость со старым контрактом: отдельное слово «и» в главе II."""
+    return solve_task10_document(path, ["и"], [2], False)
+
+
+# ---------- №13. IPv4-адрес и маска сети / broadcast ----------
+def solve_task13_ip_mask(
+    address: str,
+    mask: str,
+    query_type: str = "network",
+) -> Solution:
     def parse_ip(value: str) -> list[int]:
         parts = value.split(".")
         if len(parts) != 4 or any(not part.isdigit() for part in parts):
@@ -695,40 +956,113 @@ def solve_task13_ip_mask(address: str, mask: str) -> Solution:
             raise ValueError(f"Октет IPv4 должен быть в диапазоне 0..255: {value}")
         return octets
 
+    if query_type not in {"network", "broadcast"}:
+        raise ValueError("Тип IPv4-запроса должен быть network или broadcast")
     ip = parse_ip(address)
     mask_octets = parse_ip(mask)
     mask_bits = "".join(f"{octet:08b}" for octet in mask_octets)
     if "01" in mask_bits:
         raise ValueError("Маска сети должна состоять из непрерывных единиц, затем нулей")
-    network = [a & m for a, m in zip(ip, mask_octets)]
-    answer = sum(network)
+    if query_type == "broadcast":
+        result_octets = [a | (m ^ 255) for a, m in zip(ip, mask_octets)]
+        address_name = "широковещательный адрес"
+        operation = "broadcast_address_octet_sum"
+        formula = "Broadcast = IP OR (255 XOR mask) поразрядно."
+    else:
+        result_octets = [a & m for a, m in zip(ip, mask_octets)]
+        address_name = "адрес сети"
+        operation = "network_address_octet_sum"
+        formula = "Network = IP AND mask поразрядно."
+    answer = sum(result_octets)
+    result_address = ".".join(map(str, result_octets))
     code = f"""ip = {ip!r}
 mask = {mask_octets!r}
-network = [address_octet & mask_octet for address_octet, mask_octet in zip(ip, mask)]
-print(sum(network))"""
-    return _solved(13, "ip_mask", "network_address_octet_sum", answer,
-                   {"ip": address, "mask": mask, "network": ".".join(map(str, network)),
-                    "network_octets": network},
-                   [f"IP-адрес: {address}.", f"Маска: {mask}.",
-                    "Для каждого октета выполнена побитовая операция AND.",
-                    f"Адрес сети: {'.'.join(map(str, network))}.",
-                    f"Сумма октетов: {' + '.join(map(str, network))} = {answer}."],
-                   ["Адрес сети = IP AND маска поразрядно.", "Итоговый ответ — сумма четырёх октетов адреса сети."],
-                   code,
-                   ["Все октеты находятся в диапазоне 0..255.", "Маска проверена на непрерывную последовательность единичных битов.",
-                    "Копируемый учебный код воспроизводит сумму октетов."], confidence=99)
+query_type = {query_type!r}
+if query_type == "broadcast":
+    result = [address_octet | (mask_octet ^ 255) for address_octet, mask_octet in zip(ip, mask)]
+else:
+    result = [address_octet & mask_octet for address_octet, mask_octet in zip(ip, mask)]
+print(sum(result))"""
+    return _solved(
+        13,
+        "ip_mask",
+        operation,
+        answer,
+        {
+            "ip": address,
+            "mask": mask,
+            "query_type": query_type,
+            "result_address": result_address,
+            "result_octets": result_octets,
+        },
+        [
+            f"IP-адрес: {address}.",
+            f"Маска: {mask}.",
+            formula,
+            f"{address_name.capitalize()}: {result_address}.",
+            f"Сумма октетов: {' + '.join(map(str, result_octets))} = {answer}.",
+        ],
+        [
+            "Маска проверена на непрерывную последовательность единичных битов.",
+            "Тип результата выбирается по формулировке запроса, не по определению из условия.",
+        ],
+        code,
+        [
+            "Все октеты находятся в диапазоне 0..255.",
+            "Внутренний учебный код использует тот же query_type, что и параметры решения.",
+            "Копируемый учебный код воспроизводит сумму октетов.",
+        ],
+        confidence=99,
+    )
+
+
+def _task13_query_type(text: str) -> str | None:
+    action = re.search(
+        r"(?:ОПРЕДЕЛИТЕ|НАЙДИТЕ|УКАЖИТЕ|ВЫЧИСЛИТЕ)[^.!?\n]*",
+        text,
+        re.I,
+    )
+    question = action.group(0) if action else text
+    value = question.casefold().replace("ё", "е")
+    if "широковещательн" in value or "broadcast" in value:
+        return "broadcast"
+    if "адрес сети" in value or "сетевой адрес" in value:
+        return "network"
+    return None
 
 
 def parse_task13(text: str) -> Solution:
     pattern = r"(?<!\d)(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}(?!\d)"
     values = re.findall(pattern, text)
     if len(values) < 2:
-        return Solution(13, "ip_mask", "network_address_octet_sum", "needs_input",
+        return Solution(13, "ip_mask", "ipv4_address_octet_sum", "needs_input",
                         missing=["IPv4-адрес узла и маска сети"], confidence=40)
+    expected_type = _task13_query_type(text)
+    if expected_type is None:
+        return Solution(13, "ip_mask", "ipv4_address_octet_sum", "needs_input",
+                        missing=["Какой адрес требуется: адрес сети или широковещательный адрес?"], confidence=40)
+    extracted_type = _task13_query_type(text)
+    issues = semantic_mismatches({"query_type": expected_type}, {"query_type": extracted_type})
+    if issues:
+        return semantic_mismatch_solution(
+            13, "ip_mask", "ipv4_address_octet_sum",
+            expected={"query_type": expected_type}, extracted={"query_type": extracted_type},
+        )
     try:
-        return solve_task13_ip_mask(values[0], values[1])
+        result = solve_task13_ip_mask(values[0], values[1], extracted_type)
+        if result.status == "solved":
+            post_issues = semantic_mismatches(
+                {"query_type": expected_type}, result.parameters
+            )
+            if post_issues:
+                return semantic_mismatch_solution(
+                    13, "ip_mask", "ipv4_address_octet_sum",
+                    expected={"query_type": expected_type},
+                    extracted=result.parameters,
+                )
+        return result
     except ValueError as exc:
-        return Solution(13, "ip_mask", "network_address_octet_sum", "needs_input",
+        return Solution(13, "ip_mask", "ipv4_address_octet_sum", "needs_input",
                         warnings=[str(exc)], confidence=55)
 
 

@@ -16,7 +16,7 @@ from .task3_pipeline import solve_task3_from_text
 from .solvers_714 import (parse_task7, parse_task11, parse_task14, solve_task7_audio,
                           solve_task7_image_saving, solve_task7_transfer, solve_task11_alphabet)
 from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, parse_task15, parse_task16,
-                         parse_task23, parse_game, solve_task9_file, solve_task10_odt, solve_task22_file,
+                         parse_task23, parse_game, solve_task9_file, parse_task10_document, solve_task22_file,
                          solve_task24_file, solve_task25_mask, solve_task25_semiprimes,
                          solve_task26_file, parse_task27)
 
@@ -485,7 +485,7 @@ def solve_text(
                 warnings=["Для legacy2026 №10 требуется файл ODT; другой формат не читается как ODT."],
                 missing=["Файл .odt"], confidence=55)
         try:
-            return solve_task10_odt(data_file)
+            return parse_task10_document(text, data_file)
         except (OSError, ValueError, KeyError) as exc:
             return Solution(10, "document_text", "count_word_in_chapter", "needs_input",
                 warnings=[str(exc)], confidence=40)
