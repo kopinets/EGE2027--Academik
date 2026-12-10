@@ -91,7 +91,7 @@ class Task13AddressTypeTests(unittest.TestCase):
         self.assertEqual(result.operation, "broadcast_address_octet_sum")
         self.assertEqual(result.parameters["query_type"], "broadcast")
         self.assertEqual(result.answer, 537)
-        self.assertEqual(result.parameters["broadcast"], "17.234.31.255")
+        self.assertEqual(result.parameters["result_address"], "17.234.31.255")
         self.assertTrue(result.code_verified)
 
     def test_network_request_still_uses_network_operation(self):
