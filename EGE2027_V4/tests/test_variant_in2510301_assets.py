@@ -5,6 +5,7 @@ from pathlib import Path
 
 from ege2027.core import verify_code
 from ege2027.engine import solve_text
+from ege2027.ioformats import read_odt_paragraphs, read_workbook
 
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "variant_IN2510301"
@@ -22,7 +23,12 @@ class Variant301AvailableAssetsTests(unittest.TestCase):
             exam="approved2027",
             data_file=str(path),
         )
-        self.assertEqual(result.status, "solved", result.warnings)
+        workbook = read_workbook(path)
+        workbook_probe = {
+            name: rows[:5]
+            for name, rows in workbook.items()
+        }
+        self.assertEqual(result.status, "solved", f"{result.warnings!r}; workbook_probe={workbook_probe!r}")
         self.assertEqual(result.answer, "11400")
         self.assertTrue(result.code_verified)
 
@@ -37,7 +43,17 @@ class Variant301AvailableAssetsTests(unittest.TestCase):
             exam="approved2027",
             data_file=str(path),
         )
-        self.assertEqual(result.status, "solved", result.warnings)
+        paragraphs = read_odt_paragraphs(path)
+        import re
+        relevant = [
+            value for value in paragraphs
+            if re.search(r"отцы|дети|турген|глав|^ix$|^xiv$", value, re.I)
+        ]
+        self.assertEqual(
+            result.status, "solved",
+            f"{result.warnings!r}; paragraph_count={len(paragraphs)}; "
+            f"first={paragraphs[:12]!r}; relevant={relevant[:30]!r}; last={paragraphs[-8:]!r}"
+        )
         self.assertEqual(result.answer, 10)
         ok, detail = verify_code(result.code, str(result.answer))
         self.assertTrue(ok, detail)
