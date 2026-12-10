@@ -1371,14 +1371,21 @@ def solve_task10_document(
     paragraphs = read_odt_paragraphs(path)
     document_text = " ".join(paragraphs).casefold().replace("ё", "е")
     identity_markers = []
-    if expected_title and expected_title.casefold().replace("ё", "е") in document_text:
-        identity_markers.append("title")
-    if expected_author and expected_author.casefold().replace("ё", "е") in document_text:
-        identity_markers.append("author")
-    if (expected_title or expected_author) and not identity_markers:
+    missing_identity = []
+    if expected_title:
+        if expected_title.casefold().replace("ё", "е") in document_text:
+            identity_markers.append("title")
+        else:
+            missing_identity.append(f"название {expected_title!r}")
+    if expected_author:
+        if expected_author.casefold().replace("ё", "е") in document_text:
+            identity_markers.append("author")
+        else:
+            missing_identity.append(f"автор {expected_author!r}")
+    if missing_identity:
         raise ValueError(
-            "В ODT не найден ни один маркер запрошенного произведения/автора: "
-            f"{expected_title!r}, {expected_author!r}"
+            "В ODT не подтверждены все идентификаторы запрошенного произведения: "
+            + ", ".join(missing_identity)
         )
     chapter_texts = {number: _chapter_text(paragraphs, number) for number in chapters}
     letters = r"А-ЯЁа-яё"

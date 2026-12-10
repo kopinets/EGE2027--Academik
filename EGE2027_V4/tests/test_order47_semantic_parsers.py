@@ -199,5 +199,36 @@ class SolverOutputMutationTests(unittest.TestCase):
         self.assertEqual(result.code, "")
 
 
+class Task10ExactDocumentIdentityTests(unittest.TestCase):
+    CONDITION = (
+        "С помощью текстового редактора определите, сколько раз встречается "
+        "отдельное слово «Да» в главах IX и XIV романа И.С. Тургенева "
+        "«Отцы и дети». Слова, соединённые дефисом, учитывать не следует."
+    )
+
+    def test_same_author_but_different_novel_is_rejected(self):
+        paragraphs = [
+            "И.С. Тургенев", "Дым",
+            "ГЛАВА IX", "Да",
+            "ГЛАВА XIV", "да",
+        ]
+        with patch("ege2027.solvers_v3.read_odt_paragraphs", return_value=paragraphs):
+            result = parse_task10_document(self.CONDITION, "wrong_novel.odt")
+        self.assertEqual(result.status, SolutionStatus.NEEDS_INPUT)
+        self.assertTrue(any("название" in warning.lower() for warning in result.warnings))
+
+    def test_all_requested_identity_markers_must_be_present(self):
+        paragraphs = [
+            "И.С. Тургенев", "Отцы и дети",
+            "ГЛАВА IX", "Да",
+            "ГЛАВА XIV", "да",
+        ]
+        with patch("ege2027.solvers_v3.read_odt_paragraphs", return_value=paragraphs):
+            result = parse_task10_document(self.CONDITION, "fathers_and_sons.odt")
+        self.assertEqual(result.status, SolutionStatus.SOLVED, result.warnings)
+        self.assertEqual(result.parameters["expected_title"], "Отцы и дети")
+        self.assertEqual(result.parameters["identity_markers_found"], ["title", "author"])
+
+
 if __name__ == "__main__":
     unittest.main()
