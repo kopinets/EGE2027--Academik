@@ -408,6 +408,140 @@ def optimal_prefix_assignment(weights: dict[str, int], fixed: dict[str, str], ma
     return dict(mapping)
 
 
+
+def optimal_additional_prefix_codes(
+    fixed_codes: list[str] | tuple[str, ...], additional_count: int
+) -> tuple[int, tuple[str, ...]]:
+    """Return a minimum-cost prefix-free extension of the fixed binary code."""
+    if additional_count < 1:
+        raise ValueError("Количество дополнительных кодов должно быть положительным")
+    codes = tuple(sorted(fixed_codes))
+    if not codes:
+        raise ValueError("Нужен хотя бы один фиксированный код")
+    if len(set(codes)) != len(codes):
+        raise ValueError("Фиксированные кодовые слова должны быть различными")
+    if any(not code or set(code) - {"0", "1"} for code in codes):
+        raise ValueError("Фиксированные коды должны быть непустыми двоичными строками")
+    if any(
+        first != second and second.startswith(first)
+        for first in codes
+        for second in codes
+    ):
+        raise ValueError("Фиксированные кодовые слова нарушают условие Фано")
+
+    max_depth = max(map(len, codes)) + additional_count + 1
+    infinity = math.inf
+
+    @functools.lru_cache(maxsize=None)
+    def best(prefix: str, remaining: int) -> tuple[float, tuple[str, ...]]:
+        if remaining == 0:
+            return 0, ()
+        if any(prefix.startswith(code) for code in codes):
+            return infinity, ()
+        fixed_below = any(code.startswith(prefix) for code in codes)
+        if not fixed_below and remaining == 1:
+            return len(prefix), (prefix,)
+        if len(prefix) >= max_depth:
+            return infinity, ()
+
+        best_cost = infinity
+        best_codes: tuple[str, ...] = ()
+        for left_count in range(remaining + 1):
+            if not fixed_below and remaining > 1 and left_count in (0, remaining):
+                continue
+            left_cost, left_codes = best(prefix + "0", left_count)
+            right_cost, right_codes = best(prefix + "1", remaining - left_count)
+            cost = left_cost + right_cost
+            candidate = tuple(sorted(left_codes + right_codes))
+            if cost < best_cost or (cost == best_cost and candidate < best_codes):
+                best_cost = cost
+                best_codes = candidate
+        return best_cost, best_codes
+
+    cost, selected = best("", additional_count)
+    if not math.isfinite(cost) or len(selected) != additional_count:
+        raise ValueError("Невозможно достроить префиксный код в допустимой глубине")
+    return int(cost), selected
+
+
+def solve_task4_fano_complete(
+    fixed_codes: dict[str, str], additional_count: int
+) -> Solution:
+    if not fixed_codes:
+        raise ValueError("Не заданы фиксированные кодовые слова")
+    total_length, additional_codes = optimal_additional_prefix_codes(
+        list(fixed_codes.values()), additional_count
+    )
+    all_codes = list(fixed_codes.values()) + list(additional_codes)
+    if any(
+        first != second and second.startswith(first)
+        for first in all_codes
+        for second in all_codes
+    ):
+        raise ValueError("Достроенный код нарушает условие Фано")
+
+    code = f'''from functools import lru_cache
+fixed = {tuple(sorted(fixed_codes.values()))!r}
+count = {additional_count}
+max_depth = max(map(len, fixed)) + count + 1
+infinity = float("inf")
+
+@lru_cache(maxsize=None)
+def best(prefix, remaining):
+    if remaining == 0:
+        return 0, ()
+    if any(prefix.startswith(item) for item in fixed):
+        return infinity, ()
+    fixed_below = any(item.startswith(prefix) for item in fixed)
+    if not fixed_below and remaining == 1:
+        return len(prefix), (prefix,)
+    if len(prefix) >= max_depth:
+        return infinity, ()
+    best_cost, best_codes = infinity, ()
+    for left_count in range(remaining + 1):
+        if not fixed_below and remaining > 1 and left_count in (0, remaining):
+            continue
+        left_cost, left_codes = best(prefix + "0", left_count)
+        right_cost, right_codes = best(prefix + "1", remaining - left_count)
+        cost = left_cost + right_cost
+        candidate = tuple(sorted(left_codes + right_codes))
+        if cost < best_cost or (cost == best_cost and candidate < best_codes):
+            best_cost, best_codes = cost, candidate
+    return best_cost, best_codes
+
+answer, selected = best("", count)
+if not selected or len(selected) != count:
+    raise SystemExit("No prefix-free completion")
+print(int(answer))'''
+    return _solved(
+        4,
+        "fano",
+        "minimum_additional_prefix_code_length",
+        total_length,
+        {
+            "fixed_codes": dict(fixed_codes),
+            "additional_count": additional_count,
+            "additional_codes": list(additional_codes),
+            "all_codes": all_codes,
+        },
+        [
+            f"Построено префиксное дерево по {len(fixed_codes)} фиксированным кодам.",
+            f"Найдено {additional_count} дополнительных префиксно-свободных кодов: {list(additional_codes)}.",
+            f"Минимальная сумма длин дополнительных кодов равна {total_length}.",
+        ],
+        [
+            "Узел, являющийся префиксом фиксированного кода, не может быть выбран.",
+            "Узел внутри уже занятого кодового слова также исключён.",
+            "Динамическое программирование перебирает распределение новых листьев по двум поддеревьям.",
+        ],
+        code,
+        [
+            "Все фиксированные и дополнительные слова попарно префиксно-свободны.",
+            "Динамика минимизирует сумму глубин ровно заданного числа новых листьев.",
+        ],
+    )
+
+
 def solve_task4_fano(word: str, fixed: dict[str, str]) -> Solution:
     word = word.upper()
     if not word or any(not ch.isalpha() for ch in word):
@@ -440,6 +574,22 @@ def parse_task4(text: str) -> Solution:
     fixed = {}
     for m in re.finditer(r"(?:букв[аы]?\s*)?([А-ЯЁ])\s*[—–-]\s*([01]+)\b", text, re.I):
         fixed[m.group(1).upper()] = m.group(2)
+    numeric_fixed = {
+        m.group(1): m.group(2)
+        for m in re.finditer(r"(?<![\w])([0-9]+)\s*=\s*([01]+)\b", text)
+    }
+    additional_match = re.search(
+        r"(?:добавить|добавляются|добавьте|дополнить|достроить)\s+"
+        r"(\d+)\s+(?:нов\w+\s+)?код\w*",
+        text,
+        re.I,
+    )
+    if numeric_fixed and additional_match:
+        try:
+            return solve_task4_fano_complete(numeric_fixed, int(additional_match.group(1)))
+        except Exception as exc:
+            return Solution(4, "fano", "minimum_additional_prefix_code_length", "needs_input",
+                            warnings=[str(exc)], confidence=50)
     m = re.search(r"кодирован(?:ия|ие)\s+слова\s+[«\"']?([А-ЯЁ]{2,})", text, re.I)
     if not m:
         m = re.search(r"(?:закодируй\w*|кодируй\w*)\s+слово\s+[«\"']?([А-ЯЁ]{2,})", text, re.I)
@@ -1535,6 +1685,70 @@ def parse_task23(text: str) -> Solution:
 
 
 # ---------- №15. Логика с делимостью и отрезком ----------
+
+def solve_task15_logic_inequality(
+    coefficient_y: int, coefficient_x: int, threshold: int
+) -> Solution:
+    """Find the smallest positive integer A making the inequality formula tautological."""
+    if coefficient_x <= 0 or coefficient_y <= 0 or threshold < 0:
+        raise ValueError("Коэффициенты должны быть положительными, порог — неотрицательным")
+
+    candidate = 1
+    while True:
+        minimum_counterexample_value = min(
+            coefficient_x * candidate + coefficient_y,
+            coefficient_y * candidate + coefficient_x,
+        )
+        if minimum_counterexample_value > threshold:
+            break
+        candidate += 1
+
+    answer = candidate
+    code = f"""coefficient_y = {coefficient_y}
+coefficient_x = {coefficient_x}
+threshold = {threshold}
+A = 1
+while min(coefficient_x * A + coefficient_y,
+          coefficient_y * A + coefficient_x) <= threshold:
+    A += 1
+print(A)"""
+    return _solved(
+        15,
+        "logic_inequality",
+        "minimum_parameter_for_tautology",
+        answer,
+        {
+            "coefficient_y": coefficient_y,
+            "coefficient_x": coefficient_x,
+            "threshold": threshold,
+            "domain": "positive_integers",
+            "minimum_counterexample_value": min(
+                coefficient_x * answer + coefficient_y,
+                coefficient_y * answer + coefficient_x,
+            ),
+        },
+        [
+            "Отрицание первого конъюнкта: y >= A ИЛИ x >= A.",
+            "Контрпример также требует coefficient_y*y + coefficient_x*x <= threshold.",
+            "Минимум при x >= A достигается на x=A, y=1.",
+            "Минимум при y >= A достигается на y=A, x=1.",
+            f"Минимальная стоимость контрпримера для A={answer}: "
+            f"{min(coefficient_x * answer + coefficient_y, coefficient_y * answer + coefficient_x)}.",
+            f"Для A={answer - 1} существует контрпример, поэтому минимум равен {answer}.",
+        ],
+        [
+            "Проверены обе ветви дизъюнкции x >= A ИЛИ y >= A.",
+            "При найденном A минимальная левая часть строго больше порога.",
+            "Предыдущее целое A допускает контрпример.",
+        ],
+        code,
+        [
+            "Сгенерированный код независимо воспроизводит минимальное A.",
+            "Использованы положительные целые x и y; строгое неравенство сохранено.",
+        ],
+    )
+
+
 def solve_task15_divisibility_interval(left: int, right: int, fixed_divisor: int, search: str = "max") -> Solution:
     if left < 1 or right < left or fixed_divisor < 1:
         raise ValueError("Некорректный интервал или делитель")
@@ -1565,6 +1779,31 @@ print({"max" if search == "max" else "min"}(valid))'''
 
 def parse_task15(text: str) -> Solution:
     t = _normal(text)
+
+    # Task 15 logic_inequality: (y < A) AND (x < A) OR (K < cy*y + cx*x).
+    has_y_bound = bool(re.search(r"\by\s*<\s*A\b", t, re.I))
+    has_x_bound = bool(re.search(r"\bx\s*<\s*A\b", t, re.I))
+    has_and = bool(re.search(r"∧|&&|\bAND\b", t, re.I))
+    has_or = bool(re.search(r"∨|\|\||\bOR\b", t, re.I))
+    linear_bound = re.search(
+        r"(?P<threshold>\d+)\s*<\s*(?P<cy>\d*)\s*y\s*\+\s*(?P<cx>\d*)\s*x",
+        t,
+        re.I,
+    )
+    positive_domain = bool(re.search(r"положительн\w*|натуральн\w*", t, re.I))
+    minimum_query = bool(re.search(r"наименьш\w*|минимальн\w*", t, re.I))
+    if (
+        has_y_bound and has_x_bound and has_and and has_or
+        and linear_bound and positive_domain and minimum_query
+    ):
+        coefficient_y = int(linear_bound.group("cy") or "1")
+        coefficient_x = int(linear_bound.group("cx") or "1")
+        return solve_task15_logic_inequality(
+            coefficient_y,
+            coefficient_x,
+            int(linear_bound.group("threshold")),
+        )
+
     interval = re.search(r"(?:отрезок\s+\w+\s*=\s*)?\[\s*(\d+)\s*;\s*(\d+)\s*\]", t)
     divisor = re.search(r"ДЕЛ\s*\(\s*x\s*,\s*(\d+)\s*\)", t, re.I)
     direction = "max" if re.search(r"(?:наибольш|максимальн)", t, re.I) else "min" if re.search(r"(?:наименьш|минимальн)", t, re.I) else None
