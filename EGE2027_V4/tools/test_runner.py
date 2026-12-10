@@ -6,11 +6,23 @@ import sys
 import time
 import unittest
 
-_CHILD = """import io,sys,unittest
+_CHILD = """import importlib.util,io,sys,unittest
 from pathlib import Path
 root=Path(sys.argv[2]).resolve()
-sys.path.insert(0,str(root))
-sys.path.insert(0,str(root / "tests"))
+tests_root=root/"tests"
+sys.path[:]=[str(tests_root),str(root)]+[
+    entry for entry in sys.path
+    if Path(entry or ".").resolve() not in {root,tests_root}
+]
+package_init=root/"ege2027"/"__init__.py"
+if package_init.is_file():
+    spec=importlib.util.spec_from_file_location(
+        "ege2027",package_init,submodule_search_locations=[str(package_init.parent)]
+    )
+    if spec is None or spec.loader is None: sys.exit(4)
+    package=importlib.util.module_from_spec(spec)
+    sys.modules["ege2027"]=package
+    spec.loader.exec_module(package)
 s=unittest.defaultTestLoader.loadTestsFromName(sys.argv[1])
 if s.countTestCases()!=1: sys.exit(3)
 o=io.StringIO()
@@ -36,7 +48,7 @@ def run_one(test_id, root, timeout, progress_callback=None):
     start = time.monotonic()
     try:
         p = subprocess.run(
-            [sys.executable, "-I", "-S", "-c", _CHILD, test_id, str(root)],
+            [sys.executable, "-I", "-c", _CHILD, test_id, str(root)],
             cwd=root, capture_output=True, text=True, encoding="utf-8",
             errors="replace", timeout=timeout)
         status = {0: "PASS", 1: "FAIL", 2: "ERROR"}.get(p.returncode, "ERROR")

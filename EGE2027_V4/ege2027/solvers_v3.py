@@ -1319,12 +1319,17 @@ def _chapter_text(paragraphs: list[str], number: int) -> str:
 
 def _extract_task10_document_semantics(text: str) -> dict[str, Any]:
     quoted = re.search(
-        r"(?:ОТДЕЛЬНОЕ\s+)?СЛОВО\s*[«\"']([А-ЯЁа-яё]+)[»\"']",
+        r"(?:ОТДЕЛЬН\w*\s+)?СЛОВ\w*\s*[«\"']([А-ЯЁа-яё]+)[»\"']",
         text,
         re.I,
     )
     if not quoted:
-        quoted = re.search(r"ОТДЕЛЬНОЕ\s+СЛОВО\s+([А-ЯЁа-яё]+)", text, re.I)
+        quoted = re.search(
+            r"ОТДЕЛЬН\w*\s+СЛОВ\w*\s+([А-ЯЁа-яё]+)"
+            r"(?=\s+(?:В|ИЗ|ПО|ДЛЯ|НА|ПРИ|О|ОБ)\b|[,.!?;:]|$)",
+            text,
+            re.I,
+        )
     target_words = [quoted.group(1).casefold()] if quoted else []
 
     roman = r"(?:[IVXLCDM]+|[1-9]\d*)"
@@ -1548,6 +1553,7 @@ print(sum(result))"""
             "mask": mask,
             "query_type": query_type,
             "result_address": result_address,
+            **({"network": result_address} if query_type == "network" else {}),
             "result_octets": result_octets,
         },
         [
