@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, v4]
+    branches: [main, v4, v4-success]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: EGE2027_V3
+        working-directory: EGE2027_V4
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -51,7 +51,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: logs-lint-py3.12-ubuntu
-          path: EGE2027_V3/logs-lint.txt
+          path: EGE2027_V4/logs-lint.txt
           if-no-files-found: warn
           retention-days: 14
 
@@ -66,7 +66,7 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     defaults:
       run:
-        working-directory: EGE2027_V3
+        working-directory: EGE2027_V4
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -80,9 +80,9 @@ jobs:
           set +e
           python -m compileall -q . > logs-tests.txt 2>&1
           compile_rc=$?
-          python EGE2027.py --selftest >> logs-tests.txt 2>&1
+          python tools/test_runner.py >> logs-tests.txt 2>&1
           selftest_rc=$?
-          python tools/test_inventory.py tests --minimum 400 --strict >> logs-tests.txt 2>&1
+          python tools/test_inventory.py tests --minimum 480 --strict >> logs-tests.txt 2>&1
           inventory_rc=$?
           cat logs-tests.txt
           printf '\ncompile_rc=%s\nselftest_rc=%s\ninventory_rc=%s\n' "$compile_rc" "$selftest_rc" "$inventory_rc" >> logs-tests.txt
@@ -94,7 +94,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: logs-tests-${{ matrix.os }}-py${{ matrix.python-version }}
-          path: EGE2027_V3/logs-tests.txt
+          path: EGE2027_V4/logs-tests.txt
           if-no-files-found: warn
           retention-days: 14
 
@@ -108,7 +108,7 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     defaults:
       run:
-        working-directory: EGE2027_V3
+        working-directory: EGE2027_V4
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -138,6 +138,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: logs-smoke-${{ matrix.os }}-py3.12
-          path: EGE2027_V3/logs-smoke.txt
+          path: EGE2027_V4/logs-smoke.txt
           if-no-files-found: warn
           retention-days: 14
