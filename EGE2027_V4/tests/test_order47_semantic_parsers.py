@@ -9,7 +9,7 @@ from ege2027.solvers_v3 import parse_task8, parse_task10_document, parse_task13
 class Task8NaturalConditionTests(unittest.TestCase):
     def test_variant_filters_are_extracted_without_substitution(self):
         text = (
-            "Все 4-буквенные слова, составленные из букв О, Д, С, А, Ц, Л, Ф, Ш, "
+            "Все 4-буквенные слова, составленные из букв О, Д, С, А, Ц, Л, Ф, Щ, "
             "записаны в алфавитном порядке и пронумерованы. "
             "Определите первое слово с нечётным номером, которое не начинается "
             "и не заканчивается буквой А, при этом содержит не менее трёх букв Л."
@@ -21,6 +21,8 @@ class Task8NaturalConditionTests(unittest.TestCase):
         self.assertEqual(result.parameters["required_count"], {"Л": 3})
         self.assertEqual(result.parameters["parity"], "odd")
         self.assertNotIn("О", result.parameters["required_any"])
+        self.assertEqual(result.answer, 659)
+        self.assertEqual(result.parameters["word"], "ДЛЛЛ")
 
     def test_multiple_forbidden_first_letters_are_preserved(self):
         text = (
@@ -88,6 +90,9 @@ class Task13AddressTypeTests(unittest.TestCase):
         self.assertEqual(result.status, SolutionStatus.SOLVED)
         self.assertEqual(result.operation, "broadcast_address_octet_sum")
         self.assertEqual(result.parameters["query_type"], "broadcast")
+        self.assertEqual(result.answer, 537)
+        self.assertEqual(result.parameters["broadcast"], "17.234.31.255")
+        self.assertTrue(result.code_verified)
 
     def test_network_request_still_uses_network_operation(self):
         text = (

@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from ege2027.model import Solution, SolutionStatus
-from ege2027.solvers_v3 import parse_task2
+from ege2027.solvers_v3 import parse_task2, solve_task2_truth_table
 
 
 EXPECTED_ROWS = [
@@ -35,6 +35,16 @@ class BooleanTableFragmentParsingTests(unittest.TestCase):
         solve.assert_called_once()
         self.assertEqual(solve.call_args.args[1], EXPECTED_ROWS)
         self.assertEqual(result.parameters["rows"], EXPECTED_ROWS)
+
+
+    def test_variant_fragment_solves_yxwz(self):
+        result = solve_task2_truth_table(
+            "¬w ∨ ((z → x) → y)",
+            EXPECTED_ROWS,
+        )
+        self.assertEqual(result.status, SolutionStatus.SOLVED)
+        self.assertEqual(result.answer, "yxwz")
+        self.assertTrue(result.code_verified)
 
     def test_whitespace_grid_with_header_and_underscore(self):
         table = (
