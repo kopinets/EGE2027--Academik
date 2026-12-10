@@ -49,7 +49,10 @@ def _is_thick_border(raw: str | None) -> bool:
         "px": 0.75,
         "in": 72.0,
     }[unit]
-    return points >= 1.0
+    # Explicit non-empty ODS cell borders are wall segments in this task.
+    # The source workbook serializes its visible thick walls as 0.0576pt;
+    # default spreadsheet gridlines are not stored as cell border attributes.
+    return points > 0.0
 
 
 def _style_border_definitions(roots: list[ET.Element]) -> dict[str, dict[str, bool]]:
@@ -278,25 +281,9 @@ def read_robot_grid_ods(path: str | Path, sheet: str | None = None) -> RobotGrid
                     blocked_edges.add(((r, c), (r + 1, c)))
 
     if not starts:
-        used_styles = sorted(set(cell_styles.values()))
-        style_details = {
-            name: borders_by_style.get(name, {})
-            for name in used_styles
-        }
-        raw_border_styles = []
-        for root in roots:
-            for node in root.findall(".//style:style", NS):
-                props = node.find("style:table-cell-properties", NS)
-                if props is not None and any("border" in key for key in props.attrib):
-                    raw_border_styles.append({
-                        "name": node.attrib.get(STYLE + "name"),
-                        "family": node.attrib.get(STYLE + "family"),
-                        "properties": dict(props.attrib),
-                    })
         raise ValueError(
-            "Не обнаружены стартовые клетки: нужны утолщённые стены сверху и слева; "
-            f"использованные стили={used_styles!r}; распознанные границы={style_details!r}; "
-            f"сырые стили границ={raw_border_styles[:40]!r}"
+            "Не обнаружены стартовые клетки: в таблице не найдено ни одной клетки "
+            "с явными границами сверху и слева"
         )
     return RobotGridWorkbook(weights, tuple(starts), frozenset(blocked_edges), selected_name)
 
