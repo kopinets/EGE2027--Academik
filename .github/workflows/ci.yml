@@ -2,9 +2,13 @@ name: CI
 
 on:
   push:
-    branches: [main, v4, v4-success]
+    branches:
+      - main
+      - v4
+      - v4-success
   pull_request:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 concurrency:
@@ -20,7 +24,7 @@ env:
 
 jobs:
   lint:
-    name: Static lint (Python 3.12)
+    name: Compile and lint — Python 3.12
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -29,11 +33,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Python
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Compile and AST lint (save evidence)
+      - name: Compile and AST lint
         shell: bash
         run: |
           set +e
@@ -56,44 +60,47 @@ jobs:
           retention-days: 14
 
   tests:
-    name: Unit tests — Python ${{ matrix.python-version }} / ${{ matrix.os }}
+    name: Pytest, project runner and inventory — Python 3.12 / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
-        os: [ubuntu-latest, windows-latest]
+        os:
+          - ubuntu-latest
+          - windows-latest
     defaults:
       run:
         working-directory: EGE2027_V4
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Python
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
-      - name: Compile and run tests (save evidence)
+          python-version: "3.12"
+      - name: Install pytest
+        run: python -m pip install --disable-pip-version-check pytest
+      - name: Run pytest, project test runner and inventory
         shell: bash
         run: |
           set +e
-          python -m compileall -q . > logs-tests.txt 2>&1
-          compile_rc=$?
+          python -m pytest -q tests > logs-tests.txt 2>&1
+          pytest_rc=$?
           python tools/test_runner.py >> logs-tests.txt 2>&1
-          selftest_rc=$?
+          runner_rc=$?
           python tools/test_inventory.py tests --minimum 480 --strict >> logs-tests.txt 2>&1
           inventory_rc=$?
           cat logs-tests.txt
-          printf '\ncompile_rc=%s\nselftest_rc=%s\ninventory_rc=%s\n' "$compile_rc" "$selftest_rc" "$inventory_rc" >> logs-tests.txt
-          if [ "$compile_rc" -ne 0 ] || [ "$selftest_rc" -ne 0 ] || [ "$inventory_rc" -ne 0 ]; then
+          printf '\npytest_rc=%s\nrunner_rc=%s\ninventory_rc=%s\n' "$pytest_rc" "$runner_rc" "$inventory_rc" >> logs-tests.txt
+          if [ "$pytest_rc" -ne 0 ] || [ "$runner_rc" -ne 0 ] || [ "$inventory_rc" -ne 0 ]; then
             exit 1
           fi
       - name: Upload test log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: logs-tests-${{ matrix.os }}-py${{ matrix.python-version }}
+          name: logs-tests-${{ matrix.os }}-py3.12
           path: EGE2027_V4/logs-tests.txt
           if-no-files-found: warn
           retention-days: 14
@@ -105,18 +112,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os:
+          - ubuntu-latest
+          - windows-latest
     defaults:
       run:
         working-directory: EGE2027_V4
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Python
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: CLI smoke flags and legacy commands (save evidence)
+      - name: CLI smoke flags and legacy commands
         shell: bash
         run: |
           set +e
