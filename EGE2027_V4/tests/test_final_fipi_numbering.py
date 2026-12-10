@@ -1,4 +1,5 @@
 """Regression tests for approved2027, legacy2026 and perspective maps."""
+import os
 import subprocess
 import sys
 import tempfile
@@ -120,10 +121,15 @@ class FinalFipiNumberingTests(unittest.TestCase):
                     )
                     self.assertEqual(result.status, "solved")
                     self.assertEqual(result.answer, 5)
-                    self.assertIn("content.xml", result.code)
+                    self.assertIn("chapters = {", result.code)
+                    self.assertIn("И слово и книга.", result.code)
+                    env = os.environ.copy()
+                    env["PYTHONUTF8"] = "1"
+                    env["PYTHONIOENCODING"] = "utf-8"
                     executed = subprocess.run(
                         [sys.executable, "-c", result.code], cwd=tmp,
-                        capture_output=True, text=True, check=True,
+                        capture_output=True, text=True, encoding="utf-8",
+                        errors="replace", env=env, check=True,
                     )
                     self.assertEqual(executed.stdout.strip(), "5")
 

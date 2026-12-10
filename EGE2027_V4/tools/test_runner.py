@@ -71,10 +71,12 @@ def _ids(suite):
 def run_all(root=None, timeout=25.0, workers=4, progress_callback=None):
     root = Path(root or Path(__file__).resolve().parents[1]).resolve()
     default_root = Path(__file__).resolve().parents[1]
-    if root != default_root:
+    custom_root = root != default_root
+    saved_project_modules = {}
+    if custom_root:
         for module_name in tuple(sys.modules):
             if module_name == "ege2027" or module_name.startswith("ege2027."):
-                sys.modules.pop(module_name, None)
+                saved_project_modules[module_name] = sys.modules.pop(module_name)
     loader = unittest.TestLoader()
     original_sys_path = list(sys.path)
     try:
@@ -86,6 +88,11 @@ def run_all(root=None, timeout=25.0, workers=4, progress_callback=None):
             top_level_dir=str(root / "tests"))
     finally:
         sys.path[:] = original_sys_path
+        if custom_root:
+            for module_name in tuple(sys.modules):
+                if module_name == "ege2027" or module_name.startswith("ege2027."):
+                    sys.modules.pop(module_name, None)
+            sys.modules.update(saved_project_modules)
 
     if loader.errors:
         print(f"Test discovery/import errors: {len(loader.errors)}")
