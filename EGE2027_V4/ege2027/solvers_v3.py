@@ -1689,15 +1689,16 @@ def parse_task23(text: str) -> Solution:
 def solve_task15_logic_inequality(
     coefficient_y: int, coefficient_x: int, threshold: int
 ) -> Solution:
-    """Find the smallest positive integer A making the inequality formula tautological."""
+    """Find the smallest nonnegative A for the positive-integer x,y domain."""
     if coefficient_x <= 0 or coefficient_y <= 0 or threshold < 0:
         raise ValueError("Коэффициенты должны быть положительными, порог — неотрицательным")
 
-    candidate = 1
+    candidate = 0
     while True:
+        positive_boundary = max(candidate, 1)
         minimum_counterexample_value = min(
-            coefficient_x * candidate + coefficient_y,
-            coefficient_y * candidate + coefficient_x,
+            coefficient_x * positive_boundary + coefficient_y,
+            coefficient_y * positive_boundary + coefficient_x,
         )
         if minimum_counterexample_value > threshold:
             break
@@ -1707,9 +1708,9 @@ def solve_task15_logic_inequality(
     code = f"""coefficient_y = {coefficient_y}
 coefficient_x = {coefficient_x}
 threshold = {threshold}
-A = 1
-while min(coefficient_x * A + coefficient_y,
-          coefficient_y * A + coefficient_x) <= threshold:
+A = 0
+while min(coefficient_x * max(A, 1) + coefficient_y,
+          coefficient_y * max(A, 1) + coefficient_x) <= threshold:
     A += 1
 print(A)"""
     return _solved(
@@ -1721,10 +1722,11 @@ print(A)"""
             "coefficient_y": coefficient_y,
             "coefficient_x": coefficient_x,
             "threshold": threshold,
-            "domain": "positive_integers",
+            "variable_domain": "positive_integers",
+            "parameter_domain": "nonnegative_integers",
             "minimum_counterexample_value": min(
-                coefficient_x * answer + coefficient_y,
-                coefficient_y * answer + coefficient_x,
+                coefficient_x * max(answer, 1) + coefficient_y,
+                coefficient_y * max(answer, 1) + coefficient_x,
             ),
         },
         [

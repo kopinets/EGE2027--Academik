@@ -30,6 +30,7 @@ class LogicInequalityTask15Tests(unittest.TestCase):
         result = solve_task15_logic_inequality(5, 1, 89241)
         self.assertEqual(result.answer, 89237)
         self.assertTrue(result.code_verified)
+        self.assertIn("A = 0", result.code)
 
 
 if __name__ == "__main__":
