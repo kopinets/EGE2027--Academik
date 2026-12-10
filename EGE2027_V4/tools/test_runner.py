@@ -70,6 +70,11 @@ def _ids(suite):
 
 def run_all(root=None, timeout=25.0, workers=4, progress_callback=None):
     root = Path(root or Path(__file__).resolve().parents[1]).resolve()
+    default_root = Path(__file__).resolve().parents[1]
+    if root != default_root:
+        for module_name in tuple(sys.modules):
+            if module_name == "ege2027" or module_name.startswith("ege2027."):
+                sys.modules.pop(module_name, None)
     loader = unittest.TestLoader()
     original_sys_path = list(sys.path)
     try:

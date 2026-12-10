@@ -1,6 +1,7 @@
 """Дополнительные содержательные регрессии EGE2027 V4 по Ордеру №25."""
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import unittest
@@ -487,9 +488,13 @@ class ExpandedNegativeClassificationTests(unittest.TestCase):
 
 class ExpandedCliTests(unittest.TestCase):
     def _run_cli(self, args, stdin=None):
+        env = os.environ.copy()
+        env["PYTHONUTF8"] = "1"
+        env["PYTHONIOENCODING"] = "utf-8"
         return subprocess.run(
             [sys.executable, str(ROOT / "EGE2027.py"), *args],
-            cwd=ROOT, input=stdin, capture_output=True, text=True, timeout=15,
+            cwd=ROOT, input=stdin, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", env=env, timeout=15,
         )
 
     def test_cli_help_exits_successfully(self):
