@@ -1788,7 +1788,7 @@ def parse_task15(text: str) -> Solution:
     has_and = bool(re.search(r"∧|&&|\bAND\b", t, re.I))
     has_or = bool(re.search(r"∨|\|\||\bOR\b", t, re.I))
     linear_bound = re.search(
-        r"(?P<threshold>\d+)\s*<\s*(?P<cy>\d*)\s*y\s*\+\s*(?P<cx>\d*)\s*x",
+        r"(?P<threshold>\d+(?:[\s\u00a0\u202f]+\d+)*)\s*<\s*(?P<cy>\d*)\s*y\s*\+\s*(?P<cx>\d*)\s*x",
         t,
         re.I,
     )
@@ -1803,7 +1803,7 @@ def parse_task15(text: str) -> Solution:
         return solve_task15_logic_inequality(
             coefficient_y,
             coefficient_x,
-            int(linear_bound.group("threshold")),
+            int(re.sub(r"[\s\u00a0\u202f]+", "", linear_bound.group("threshold"))),
         )
 
     interval = re.search(r"(?:отрезок\s+\w+\s*=\s*)?\[\s*(\d+)\s*;\s*(\d+)\s*\]", t)
