@@ -17,7 +17,11 @@ from .model import Solution, SolutionStatus
 from .core import explain_code, verify_code
 from .ioformats import first_sheet_rows, read_odt_paragraphs
 from .numeric_coercion import to_finite_float
-from .semantics import semantic_mismatch_solution, semantic_mismatches
+from .semantics import (
+    enforce_semantic_result,
+    semantic_mismatch_solution,
+    semantic_mismatches,
+)
 
 
 # ---------- Общие средства ----------
@@ -1212,14 +1216,7 @@ def parse_task8(text: str) -> Solution:
             even_index=False, forbidden_last=forbidden_last,
             required_count=required_count, parity=parity,
         )
-        if result.status == "solved":
-            post_issues = semantic_mismatches(expected_slots, result.parameters)
-            if post_issues:
-                return semantic_mismatch_solution(
-                    8, "word_combinatorics", "first_word_index",
-                    expected=expected_slots, extracted=result.parameters,
-                )
-        return result
+        return enforce_semantic_result(result, expected_slots)
     except Exception as exc:
         return Solution(8, "word_combinatorics", "first_word_index", "needs_input", warnings=[str(exc)], confidence=50)
 
@@ -1483,14 +1480,7 @@ def parse_task10_document(text: str, path: str) -> Solution:
             extracted.get("expected_title"),
             extracted.get("expected_author"),
         )
-        if result.status == "solved":
-            post_issues = semantic_mismatches(required_expected, result.parameters)
-            if post_issues:
-                return semantic_mismatch_solution(
-                    10, "document_text", "count_words_in_requested_chapters",
-                    expected=required_expected, extracted=result.parameters,
-                )
-        return result
+        return enforce_semantic_result(result, required_expected)
     except (OSError, ValueError, KeyError) as exc:
         return Solution(10, "document_text", "count_words_in_requested_chapters", "needs_input",
                         warnings=[str(exc)], missing=["Проверьте наличие запрошенных глав в ODT"], confidence=35)
@@ -1611,17 +1601,7 @@ def parse_task13(text: str) -> Solution:
         )
     try:
         result = solve_task13_ip_mask(values[0], values[1], extracted_type)
-        if result.status == "solved":
-            post_issues = semantic_mismatches(
-                {"query_type": expected_type}, result.parameters
-            )
-            if post_issues:
-                return semantic_mismatch_solution(
-                    13, "ip_mask", "ipv4_address_octet_sum",
-                    expected={"query_type": expected_type},
-                    extracted=result.parameters,
-                )
-        return result
+        return enforce_semantic_result(result, {"query_type": expected_type})
     except ValueError as exc:
         return Solution(13, "ip_mask", "ipv4_address_octet_sum", "needs_input",
                         warnings=[str(exc)], confidence=55)

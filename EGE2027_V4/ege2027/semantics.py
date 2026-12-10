@@ -47,3 +47,40 @@ def semantic_mismatch_solution(
         warnings=issues,
         confidence=0,
     )
+
+
+def enforce_semantic_result(
+    solution: Solution,
+    expected: Mapping[str, Any],
+) -> Solution:
+    """Fail closed if a solved result does not preserve the source contract.
+
+    The expected mapping must be extracted from the task wording before calling
+    the solver. This postcondition validates the values actually retained by
+    the solver result, rather than only the parser's intended arguments.
+    """
+    if solution.status != SolutionStatus.SOLVED:
+        return solution
+
+    issues = semantic_mismatches(expected, solution.parameters)
+    if issues:
+        rejected = semantic_mismatch_solution(
+            solution.task,
+            solution.family,
+            solution.operation,
+            expected=expected,
+            extracted=solution.parameters,
+        )
+        rejected.provenance["semantic_contract"] = {
+            "stage": "solver_result",
+            "verified": False,
+            "fields": list(expected),
+        }
+        return rejected
+
+    solution.provenance["semantic_contract"] = {
+        "stage": "solver_result",
+        "verified": True,
+        "fields": list(expected),
+    }
+    return solution
