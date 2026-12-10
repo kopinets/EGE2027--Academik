@@ -122,11 +122,17 @@ def read_robot_grid_ods(path: str | Path, sheet: str | None = None) -> RobotGrid
         # Variant workbooks can contain instruction/reference tabs beside the
         # styled grid. Select the unique sheet with at least five legal starts.
         candidates = []
+        diagnostics = []
         for candidate_name in workbook:
             try:
                 candidate = read_robot_grid_ods(file_path, candidate_name)
-            except (OSError, ValueError, KeyError, ET.ParseError, IndexError):
+            except (OSError, ValueError, KeyError, ET.ParseError, IndexError) as exc:
+                diagnostics.append(f"{candidate_name}: {exc}")
                 continue
+            diagnostics.append(
+                f"{candidate_name}: {len(candidate.weights)}x{len(candidate.weights[0])}, "
+                f"starts={len(candidate.starts)}, walls={len(candidate.blocked_edges)}"
+            )
             if len(candidate.starts) >= 5:
                 candidates.append(candidate)
         if len(candidates) == 1:
@@ -136,7 +142,7 @@ def read_robot_grid_ods(path: str | Path, sheet: str | None = None) -> RobotGrid
             raise ValueError("В ODS несколько листов с подходящими роботами; укажите лист явно: " + names)
         raise ValueError(
             "Не найден единственный лист с таблицей робота и минимум пятью стартами; "
-            "доступные листы: " + ", ".join(workbook)
+            "диагностика: " + " | ".join(diagnostics)
         )
     rows = workbook[selected_name]
     non_empty = [
