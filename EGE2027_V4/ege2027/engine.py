@@ -15,7 +15,7 @@ from .task1_classifier import classify_task1_subtype
 from .task3_pipeline import solve_task3_from_text
 from .solvers_714 import (parse_task7, parse_task11, parse_task14, solve_task7_audio,
                           solve_task7_image_saving, solve_task7_transfer, solve_task11_alphabet)
-from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, parse_task15,
+from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, parse_task15, parse_task16,
                          parse_task23, parse_game, solve_task9_file, parse_task10_document, solve_task22_file,
                          solve_task24_file, solve_task25_mask, solve_task25_semiprimes,
                          solve_task26_file, parse_task27, parse_task5_ternary_transform, parse_task6_turtle_perimeter)
@@ -540,7 +540,11 @@ def solve_text(
         return result
     if chosen == 14: return parse_task14(text)
     if chosen == 15: return parse_task15(text)
-    if chosen == 16: return parse_task16_recurrence_system(text)
+    if chosen == 16:
+        coupled_result = parse_task16_recurrence_system(text)
+        if coupled_result.status != "needs_input":
+            return coupled_result
+        return parse_task16(text)
     if chosen == 18:
         if not data_file:
             return Solution(18, "robot_grid", "five_distinct_starts_to_bottom_right", "needs_input",

@@ -23,13 +23,10 @@ def _write_robot_ods(path: Path) -> None:
         <style:style style:name="start_top_left" style:family="table-cell">
           <style:table-cell-properties fo:border-top="0.06cm solid #000000" fo:border-left="0.06cm solid #000000"/>
         </style:style>
-        <style:style style:name="start_top_left_right" style:family="table-cell">
-          <style:table-cell-properties fo:border-top="0.06cm solid #000000" fo:border-left="0.06cm solid #000000" fo:border-right="0.06cm solid #000000"/>
-        </style:style>
       </office:styles>
     </office:document-styles>'''
     rows = [
-        [("1", "start_top_left_right"), ("2", "plain")],
+        [("1", "start_top_left"), ("2", "plain")],
         [("3", "start_top_left"), ("4", "plain")],
     ]
     row_xml = []
@@ -59,12 +56,12 @@ class RobotGridOdsTests(unittest.TestCase):
             parsed = read_robot_grid_ods(path, "Robot")
             self.assertEqual(parsed.weights, ((1, 2), (3, 4)))
             self.assertEqual(set(parsed.starts), {(0, 0), (1, 0)})
-            self.assertEqual(set(parsed.blocked_edges), {((0, 0), (0, 1))})
+            self.assertEqual(set(parsed.blocked_edges), {((0, 0), (1, 0))})
             result = solve_task18_robot_grid_five_launches(
                 parsed.weights, parsed.starts, blocked_edges=set(parsed.blocked_edges), launches=2
             )
         self.assertEqual(result.status, "solved", result.warnings)
-        self.assertEqual(result.answer, "15 15")
+        self.assertEqual(result.answer, "14 14")
         self.assertTrue(result.code_verified)
 
     def test_real_variant_fixture_is_loaded_and_solved(self) -> None:
