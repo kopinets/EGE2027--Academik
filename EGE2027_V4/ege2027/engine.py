@@ -15,10 +15,12 @@ from .task1_classifier import classify_task1_subtype
 from .task3_pipeline import solve_task3_from_text
 from .solvers_714 import (parse_task7, parse_task11, parse_task14, solve_task7_audio,
                           solve_task7_image_saving, solve_task7_transfer, solve_task11_alphabet)
-from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, parse_task15, parse_task16,
+from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, parse_task15,
                          parse_task23, parse_game, solve_task9_file, parse_task10_document, solve_task22_file,
                          solve_task24_file, solve_task25_mask, solve_task25_semiprimes,
                          solve_task26_file, parse_task27, parse_task5_ternary_transform, parse_task6_turtle_perimeter)
+from .task16_recurrence_system import parse_task16_recurrence_system
+from .robot_grid_ods import solve_task18_from_ods
 
 
 def _detect_task_legacy(text: str, exam: str = "2027") -> int | None:
@@ -320,6 +322,11 @@ def _classify_subtype(
         if "f(n)" in value or "рекуррент" in value or "функци" in value and "базов" in value:
             subtype, confidence = "recurrence_evaluation", 86
             features.extend(("recurrence", "exact_integer_arithmetic"))
+    elif task_number == 18:
+        if "робот" in value and any(token in value for token in ("клет", "стен", "вправо", "вниз")):
+            subtype, confidence = "robot_grid_five_distinct_starts", 92
+            features.extend(("grid_dynamic_programming", "ods_cell_borders", "five_distinct_launches"))
+            missing.append("Файл ODS с весами клеток и утолщёнными линиями стен")
     elif task_number in (19, 20, 21):
         if "куч" in value or "камн" in value or "игр" in value:
             subtype = {19: "game_win_one_move", 20: "game_win_two_moves", 21: "game_strategy_any_reply"}[task_number]
@@ -533,7 +540,12 @@ def solve_text(
         return result
     if chosen == 14: return parse_task14(text)
     if chosen == 15: return parse_task15(text)
-    if chosen == 16: return parse_task16(text)
+    if chosen == 16: return parse_task16_recurrence_system(text)
+    if chosen == 18:
+        if not data_file:
+            return Solution(18, "robot_grid", "five_distinct_starts_to_bottom_right", "needs_input",
+                missing=["Путь к файлу ODS с таблицей монет и утолщёнными линиями стен"], confidence=70)
+        return solve_task18_from_ods(data_file, sheet=sheet, launches=5)
     if chosen in (19, 20, 21): return parse_game(text, chosen)
     if chosen == 22:
         target = re.search(r"на\s+(\d+)\s*-?й\s+(?:мс|миллисекунд\w*)", text, re.I)

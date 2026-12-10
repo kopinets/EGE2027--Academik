@@ -1,0 +1,287 @@
+"""ODS cell-border extraction for the five-launch Robot task."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from fractions import Fraction
+from pathlib import Path
+import re
+import xml.etree.ElementTree as ET
+
+from .ioformats import _open_limited_archive, read_workbook
+from .robot_grid import Cell, Edge, solve_task18_robot_grid_five_launches
+
+
+OFFICE_NS = "urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+TABLE_NS = "urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+STYLE_NS = "urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+FO_NS = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+NS = {"office": OFFICE_NS, "table": TABLE_NS, "style": STYLE_NS, "fo": FO_NS}
+TABLE = "{" + TABLE_NS + "}"
+STYLE = "{" + STYLE_NS + "}"
+FO = "{" + FO_NS + "}"
+
+
+@dataclass(frozen=True)
+class RobotGridWorkbook:
+    weights: tuple[tuple[int, ...], ...]
+    starts: tuple[Cell, ...]
+    blocked_edges: frozenset[Edge]
+    sheet_name: str
+
+
+def _is_thick_border(raw: str | None) -> bool:
+    if not raw:
+        return False
+    value = raw.strip().lower()
+    if not value or "none" in value or "hidden" in value:
+        return False
+    if "thick" in value or "double" in value:
+        return True
+    match = re.search(r"(\d+(?:\.\d+)?)\s*(cm|mm|pt|px|in)\b", value)
+    if not match:
+        return False
+    amount = float(match.group(1))
+    unit = match.group(2)
+    points = amount * {
+        "cm": 72.0 / 2.54,
+        "mm": 72.0 / 25.4,
+        "pt": 1.0,
+        "px": 0.75,
+        "in": 72.0,
+    }[unit]
+    return points >= 1.0
+
+
+def _style_border_definitions(roots: list[ET.Element]) -> dict[str, dict[str, bool]]:
+    raw_styles: dict[str, tuple[str | None, dict[str, str]]] = {}
+    default_raw: dict[str, str] = {}
+    for root in roots:
+        for node in root.findall(".//style:default-style", NS):
+            if node.attrib.get(STYLE + "family") != "table-cell":
+                continue
+            props = node.find("style:table-cell-properties", NS)
+            if props is not None:
+                general = props.attrib.get(FO + "border")
+                for side in ("left", "right", "top", "bottom"):
+                    default_raw[side] = props.attrib.get(FO + "border-" + side, general or "")
+        for node in root.findall(".//style:style", NS):
+            if node.attrib.get(STYLE + "family") != "table-cell":
+                continue
+            name = node.attrib.get(STYLE + "name")
+            if not name:
+                continue
+            props = node.find("style:table-cell-properties", NS)
+            own: dict[str, str] = {}
+            if props is not None:
+                general = props.attrib.get(FO + "border")
+                for side in ("left", "right", "top", "bottom"):
+                    raw = props.attrib.get(FO + "border-" + side, general)
+                    if raw is not None:
+                        own[side] = raw
+            raw_styles[name] = (node.attrib.get(STYLE + "parent-style-name"), own)
+
+    resolved: dict[str, dict[str, bool]] = {}
+    visiting: set[str] = set()
+
+    def resolve(name: str) -> dict[str, bool]:
+        if name in resolved:
+            return resolved[name]
+        if name in visiting:
+            return {side: False for side in ("left", "right", "top", "bottom")}
+        visiting.add(name)
+        parent, own = raw_styles.get(name, (None, {}))
+        inherited = resolve(parent) if parent and parent in raw_styles else {
+            side: _is_thick_border(default_raw.get(side))
+            for side in ("left", "right", "top", "bottom")
+        }
+        merged = dict(inherited)
+        for side, raw in own.items():
+            merged[side] = _is_thick_border(raw)
+        visiting.remove(name)
+        resolved[name] = merged
+        return merged
+
+    for name in raw_styles:
+        resolve(name)
+    return resolved
+
+
+def read_robot_grid_ods(path: str | Path, sheet: str | None = None) -> RobotGridWorkbook:
+    """Reads coin values and interprets thick ODS cell borders as walls."""
+    file_path = Path(path)
+    if file_path.suffix.lower() != ".ods":
+        raise ValueError("Для автоматического извлечения стен требуется файл ODS")
+    workbook = read_workbook(file_path)
+    if sheet:
+        if sheet not in workbook:
+            raise ValueError(f"Лист {sheet!r} не найден; доступны: {', '.join(workbook)}")
+        selected_name = sheet
+    elif len(workbook) == 1:
+        selected_name = next(iter(workbook))
+    else:
+        raise ValueError("В ODS несколько листов; укажите лист явно: " + ", ".join(workbook))
+    rows = workbook[selected_name]
+    non_empty = [
+        (r, c, value)
+        for r, row in enumerate(rows)
+        for c, value in enumerate(row)
+        if value is not None
+    ]
+    if not non_empty:
+        raise ValueError("В выбранном листе нет значений монет")
+    row_min = min(item[0] for item in non_empty)
+    row_max = max(item[0] for item in non_empty)
+    col_min = min(item[1] for item in non_empty)
+    col_max = max(item[1] for item in non_empty)
+    size = row_max - row_min + 1
+    if size != col_max - col_min + 1 or not 2 <= size <= 29:
+        raise ValueError(
+            f"Ожидалась квадратная таблица N×N, 2≤N≤29; найден диапазон "
+            f"{size}×{col_max - col_min + 1}"
+        )
+
+    weights_list: list[tuple[int, ...]] = []
+    for r in range(row_min, row_max + 1):
+        row_values: list[int] = []
+        for c in range(col_min, col_max + 1):
+            value = rows[r][c] if c < len(rows[r]) else None
+            if isinstance(value, Fraction) and value.denominator == 1:
+                value = value.numerator
+            if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 100:
+                raise ValueError(
+                    f"Ячейка таблицы ({r + 1},{c + 1}) должна содержать целую монету 1..100; получено {value!r}"
+                )
+            row_values.append(value)
+        weights_list.append(tuple(row_values))
+    weights = tuple(weights_list)
+
+    with _open_limited_archive(file_path) as archive:
+        if "content.xml" not in archive.namelist():
+            raise ValueError("ODS не содержит content.xml")
+        content_root = ET.fromstring(archive.read("content.xml"))
+        roots = [content_root]
+        if "styles.xml" in archive.namelist():
+            roots.append(ET.fromstring(archive.read("styles.xml")))
+
+    tables = content_root.findall(".//table:table", NS)
+    selected_tables = [
+        node for node in tables
+        if node.attrib.get(TABLE + "name", "Лист") == selected_name
+    ]
+    if len(selected_tables) != 1:
+        raise ValueError(f"Не удалось однозначно найти таблицу ODS {selected_name!r}")
+    table = selected_tables[0]
+    borders_by_style = _style_border_definitions(roots)
+
+    # Read default styles only for the used rectangle: ODS files often repeat
+    # thousands of empty trailing columns/rows.
+    column_defaults: list[str | None] = []
+    for column in table.findall("table:table-column", NS):
+        count = int(column.attrib.get(TABLE + "number-columns-repeated", "1"))
+        if count < 1 or count > 1_000_000:
+            raise ValueError("Некорректный повтор столбцов ODS")
+        style_name = column.attrib.get(TABLE + "default-cell-style-name")
+        take = min(count, col_max + 1 - len(column_defaults))
+        if take > 0:
+            column_defaults.extend([style_name] * take)
+        if len(column_defaults) >= col_max + 1:
+            break
+
+    cell_styles: dict[tuple[int, int], str] = {}
+    row_index = 0
+    for row_node in table.findall("table:table-row", NS):
+        if row_index > row_max:
+            break
+        row_repeat = int(row_node.attrib.get(TABLE + "number-rows-repeated", "1"))
+        if row_repeat < 1 or row_repeat > 1_000_000:
+            raise ValueError("Некорректный повтор строк ODS")
+        rows_to_map = min(row_repeat, row_max - row_index + 1)
+        row_default = row_node.attrib.get(TABLE + "default-cell-style-name")
+        column_index = 0
+        for cell in list(row_node):
+            if cell.tag not in (TABLE + "table-cell", TABLE + "covered-table-cell"):
+                continue
+            repeat = int(cell.attrib.get(TABLE + "number-columns-repeated", "1"))
+            if repeat < 1 or repeat > 1_000_000:
+                raise ValueError("Некорректный повтор ячеек ODS")
+            style_name = cell.attrib.get(TABLE + "style-name") or row_default
+            for offset in range(min(repeat, max(0, col_max + 1 - column_index))):
+                absolute_col = column_index + offset
+                active_style = style_name or (
+                    column_defaults[absolute_col]
+                    if absolute_col < len(column_defaults) else None
+                )
+                if active_style:
+                    for row_offset in range(rows_to_map):
+                        cell_styles[(row_index + row_offset, absolute_col)] = active_style
+            column_index += repeat
+            if column_index > col_max:
+                break
+        row_index += rows_to_map
+
+    def has_wall(row: int, column: int, side: str) -> bool:
+        style_name = cell_styles.get((row, column))
+        if style_name is None:
+            return False
+        return borders_by_style.get(style_name, {}).get(side, False)
+
+    starts: list[Cell] = []
+    blocked_edges: set[Edge] = set()
+    for r in range(size):
+        for c in range(size):
+            absolute_r, absolute_c = row_min + r, col_min + c
+            top_wall = has_wall(absolute_r, absolute_c, "top")
+            if r > 0:
+                top_wall = top_wall or has_wall(absolute_r - 1, absolute_c, "bottom")
+            left_wall = has_wall(absolute_r, absolute_c, "left")
+            if c > 0:
+                left_wall = left_wall or has_wall(absolute_r, absolute_c - 1, "right")
+            if top_wall and left_wall:
+                starts.append((r, c))
+            if c + 1 < size:
+                right_wall = (
+                    has_wall(absolute_r, absolute_c, "right")
+                    or has_wall(absolute_r, absolute_c + 1, "left")
+                )
+                if right_wall:
+                    blocked_edges.add(((r, c), (r, c + 1)))
+            if r + 1 < size:
+                bottom_wall = (
+                    has_wall(absolute_r, absolute_c, "bottom")
+                    or has_wall(absolute_r + 1, absolute_c, "top")
+                )
+                if bottom_wall:
+                    blocked_edges.add(((r, c), (r + 1, c)))
+
+    if not starts:
+        raise ValueError("Не обнаружены стартовые клетки: нужны утолщённые стены сверху и слева")
+    return RobotGridWorkbook(weights, tuple(starts), frozenset(blocked_edges), selected_name)
+
+
+def solve_task18_from_ods(
+    path: str | Path,
+    sheet: str | None = None,
+    launches: int = 5,
+):
+    """Loads ODS wall geometry and solves the five-distinct-start variant."""
+    from .model import Solution
+
+    try:
+        grid = read_robot_grid_ods(path, sheet)
+        result = solve_task18_robot_grid_five_launches(
+            grid.weights, grid.starts, blocked_edges=set(grid.blocked_edges),
+            launches=launches,
+        )
+        result.parameters["source_file"] = str(path)
+        result.parameters["sheet"] = grid.sheet_name
+        result.parameters["grid_size"] = len(grid.weights)
+        result.parameters["candidate_start_count"] = len(grid.starts)
+        result.parameters["blocked_edge_count"] = len(grid.blocked_edges)
+        return result
+    except (OSError, ValueError, KeyError, ET.ParseError, IndexError) as exc:
+        return Solution(
+            18, "robot_grid", "five_distinct_starts_to_bottom_right", "needs_input",
+            warnings=[str(exc)],
+            missing=["ODS с квадратной таблицей монет и сохранённым форматированием толстых стен."],
+            confidence=20,
+        )
