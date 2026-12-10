@@ -273,7 +273,7 @@ def floor_exact(value: int | Fraction) -> int:
 
 
 _ALLOWED_CODE_IMPORTS = {
-    "math", "fractions", "functools", "itertools", "collections", "sys",
+    "math", "fractions", "functools", "itertools", "collections", "sys", "re",
 }
 _FORBIDDEN_CODE_NAMES = {
     "exec", "eval", "compile", "__import__", "input",
@@ -382,7 +382,7 @@ import json
 import sys
 import traceback
 
-MODULES = {"math", "fractions", "functools", "itertools", "collections", "sys"}
+MODULES = {"math", "fractions", "functools", "itertools", "collections", "sys", "re"}
 LIMIT = __LIMIT__
 TOTAL_OUTPUT_BYTES = 0
 

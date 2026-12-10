@@ -578,7 +578,7 @@ def parse_task11(text: str) -> Solution:
         return solve_task11_storage(clean_int(length_m.group(1)),clean_int(count_m.group(1)),alphabet,unit,rounding)
 
     # Минимальная длина серийного номера при известном алфавите и пороге памяти.
-    if memory_m and alphabet and count_m and not length_m and re.search(r"минимальн\w*\s+длин", t):
+    if memory_m and alphabet and count_m and not length_m and re.search(r"минимальн\w*(?:\s+\w+){0,2}\s+длин", t):
         relation_text = memory_m.group(1)
         if relation_text in ("более", "больше", "строго больше"):
             relation = "strictly_more"

@@ -36,7 +36,7 @@ def run_one(test_id, root, timeout, progress_callback=None):
     start = time.monotonic()
     try:
         p = subprocess.run(
-            [sys.executable, "-c", _CHILD, test_id, str(root)],
+            [sys.executable, "-I", "-S", "-c", _CHILD, test_id, str(root)],
             cwd=root, capture_output=True, text=True, encoding="utf-8",
             errors="replace", timeout=timeout)
         status = {0: "PASS", 1: "FAIL", 2: "ERROR"}.get(p.returncode, "ERROR")

@@ -1443,11 +1443,15 @@ def parse_task10_document(text: str, path: str) -> Solution:
         "target_words": list(expected["target_words"]),
         "chapters": list(expected["chapters"]),
         "exclude_hyphenated": expected["exclude_hyphenated"],
+        "expected_title": expected["expected_title"],
+        "expected_author": expected["expected_author"],
     }
     markers_present = {
         "target_words": bool(re.search(r"СЛОВО", text, re.I)),
         "chapters": bool(re.search(r"ГЛАВ(?:А|Ы)?", text, re.I)),
         "exclude_hyphenated": bool(re.search(r"ДЕФИС", text, re.I)),
+        "expected_title": expected["expected_title"] is not None,
+        "expected_author": expected["expected_author"] is not None,
     }
     required_expected = {
         key: value for key, value in expected.items() if markers_present.get(key, False)
@@ -1577,7 +1581,7 @@ def _task13_query_type(text: str) -> str | None:
     value = question.casefold().replace("ё", "е")
     if "широковещательн" in value or "broadcast" in value:
         return "broadcast"
-    if "адрес сети" in value or "сетевой адрес" in value:
+    if re.search(r"\b(?:адрес(?:а)?\s+(?:под)?сети|(?:сетевой|подсетевой)\s+адрес)\b", value):
         return "network"
     return None
 

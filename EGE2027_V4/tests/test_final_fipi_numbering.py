@@ -51,7 +51,7 @@ class FinalFipiNumberingTests(unittest.TestCase):
         editor = solve_text("Задание №12. Редактор: ПОКА нашлось(00) ЗАМЕНИТЬ(00, 1).", 12, exam="approved2027")
         self.assertEqual(editor.status, "needs_input")
         self.assertEqual(editor.family, "string_editor")
-        ip = solve_text("Задание №13. IP-адрес узла 95.106.135.150, маска 255.255.255.0.", 13, exam="approved2027")
+        ip = solve_text("Задание №13. IP-адрес узла 95.106.135.150, маска 255.255.255.0. Найдите адрес сети.", 13, exam="approved2027")
         self.assertEqual(ip.status, "solved")
         self.assertEqual(ip.answer, 336)
         executor = solve_text("Задание №23. Исполнитель: Прибавь 1 и Поменяй местами цифры десятков и единиц. Сколько программ переводят 100 в 141?", 23, exam="approved2027")
@@ -76,7 +76,7 @@ class FinalFipiNumberingTests(unittest.TestCase):
         self.assertIn("Начальная строка", " ".join(result.missing))
 
     def test_legacy_task13_remains_ipv4(self):
-        text = "Задание №13. Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0."
+        text = "Задание №13. Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Определите адрес сети."
         result = solve_text(text, 13, exam="legacy2026")
         self.assertEqual(result.status, "solved")
         self.assertEqual(result.answer, 336)

@@ -83,7 +83,7 @@ class Task13AddressTypeTests(unittest.TestCase):
 
     def test_broadcast_request_does_not_return_network_operation(self):
         text = (
-            f"Сеть задана IP-адресом узла {ADDRESS} и сетевой маской {MASK}. "
+            f"Сеть задана IP-адресом узла {self.ADDRESS} и сетевой маской {self.MASK}. "
             "Определите широковещательный адрес данной сети."
         )
         result = parse_task13(text)
@@ -96,7 +96,7 @@ class Task13AddressTypeTests(unittest.TestCase):
 
     def test_network_request_still_uses_network_operation(self):
         text = (
-            f"Сеть задана IP-адресом узла {ADDRESS} и сетевой маской {MASK}. "
+            f"Сеть задана IP-адресом узла {self.ADDRESS} и сетевой маской {self.MASK}. "
             "Определите адрес сети."
         )
         result = parse_task13(text)
