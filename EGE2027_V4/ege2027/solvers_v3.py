@@ -1332,7 +1332,7 @@ def _extract_task10_document_semantics(text: str) -> dict[str, Any]:
     roman = r"(?:[IVXLCDM]+|[1-9]\d*)"
     chapters: list[int] = []
     for match in re.finditer(
-        rf"ГЛАВ(?:А|Ы|Е|У)?\s+({roman})(?:\s*(?:И|,)\s*(?:ГЛАВ(?:А|Ы|Е|У)?\s*)?({roman}))?",
+        rf"ГЛАВ(?:А|Ы|Е|У|АХ)?\s+({roman})(?:\s*(?:И|,)\s*(?:ГЛАВ(?:А|Ы|Е|У|АХ)?\s*)?({roman}))?",
         text,
         re.I,
     ):
@@ -1457,7 +1457,7 @@ def parse_task10_document(text: str, path: str) -> Solution:
     }
     markers_present = {
         "target_words": bool(re.search(r"СЛОВ\w*", text, re.I)),
-        "chapters": bool(re.search(r"ГЛАВ(?:А|Ы|Е|У)?", text, re.I)),
+        "chapters": bool(re.search(r"ГЛАВ(?:А|Ы|Е|У|АХ)?", text, re.I)),
         "exclude_hyphenated": bool(re.search(r"ДЕФИС", text, re.I)),
         "expected_title": expected["expected_title"] is not None,
         "expected_author": expected["expected_author"] is not None,

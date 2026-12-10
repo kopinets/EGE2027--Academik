@@ -68,7 +68,7 @@ class Task10DocumentSemanticsTests(unittest.TestCase):
         with patch("ege2027.solvers_v3.read_odt_paragraphs", return_value=paragraphs):
             result = parse_task10_document(self.CONDITION, "wrong_book.odt")
         self.assertEqual(result.status, SolutionStatus.NEEDS_INPUT)
-        self.assertTrue(any("маркер" in warning.lower() for warning in result.warnings))
+        self.assertTrue(any("идентификаторы" in warning.lower() for warning in result.warnings))
 
     def test_missing_requested_chapter_is_needs_input(self):
         paragraphs = ["И.С. Тургенев", "Отцы и дети", "ГЛАВА IX", "Да", "ГЛАВА X", "other"]

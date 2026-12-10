@@ -52,7 +52,7 @@ class Variant301AssetAuditTests(unittest.TestCase):
         )
         self.assertEqual(result.status, "needs_input")
         self.assertTrue(
-            any("не найден ни один маркер" in warning.lower() for warning in result.warnings),
+            any("не подтверждены все идентификаторы" in warning.lower() for warning in result.warnings),
             ascii(result.warnings),
         )
 
