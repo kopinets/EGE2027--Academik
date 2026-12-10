@@ -16,8 +16,8 @@ _STATUS_APPROVED_2027 = {
     1: "helper_only", 2: "partial", 3: "supported", 4: "partial",
     5: "helper_only", 6: "helper_only", 7: "supported", 8: "partial",
     9: "supported", 10: "supported", 11: "supported", 12: "helper_only",
-    13: "supported", 14: "supported", 15: "supported", 16: "helper_only",
-    17: "helper_only", 18: "helper_only", 19: "partial", 20: "partial",
+    13: "supported", 14: "supported", 15: "supported", 16: "supported",
+    17: "helper_only", 18: "supported", 19: "partial", 20: "partial",
     21: "partial", 22: "file_partial", 23: "supported", 24: "file_partial",
     25: "partial", 26: "not_ready", 27: "supported",
 }

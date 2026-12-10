@@ -13,9 +13,9 @@ class CatalogTests(unittest.TestCase):
             {"supported", "partial", "file_partial", "helper_only", "not_ready"},
         )
 
-    def test_supported_approved2027_subset_is_exactly_ten_numbers(self):
+    def test_supported_approved2027_subset_includes_verified_tasks_16_and_18(self):
         supported = {number for number, (_, status) in CATALOG.items() if status == "supported"}
-        self.assertEqual(supported, {3, 7, 9, 10, 11, 13, 14, 15, 23, 27})
+        self.assertEqual(supported, {3, 7, 9, 10, 11, 13, 14, 15, 16, 18, 23, 27})
 
     def test_manual_number_mismatch_is_reported(self):
         text = "Значение арифметического выражения 3*27**10 записали в 27-ричной системе. Сколько цифр больше 9?"

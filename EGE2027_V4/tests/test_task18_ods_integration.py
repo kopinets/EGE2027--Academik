@@ -79,7 +79,20 @@ class RobotGridOdsTests(unittest.TestCase):
         self.assertEqual(result.status, "solved", result.warnings)
         self.assertTrue(result.code_verified)
         self.assertRegex(result.answer or "", r"^\d+ \d+$")
-        self.assertEqual(result.answer, "PENDING_EXPECTED", f"ACTUAL_VARIANT_18_RESULT={result.answer!r}; params={result.parameters!r}")
+        self.assertEqual(result.answer, "9440 5100")
+
+        from ege2027.engine import solve_text
+        engine_result = solve_text(
+            "Робот перемещается по клеткам квадратного поля только вправо и вниз. "
+            "Пять запусков начинаются в разных клетках, ограниченных стенами сверху и слева. "
+            "Найдите сначала максимальную, затем минимальную сумму монет.",
+            task=18,
+            exam="approved2027",
+            data_file=str(path),
+        )
+        self.assertEqual(engine_result.status, "solved", engine_result.warnings)
+        self.assertEqual(engine_result.answer, "9440 5100")
+        self.assertTrue(engine_result.code_verified)
 
 
 if __name__ == "__main__":
