@@ -12,7 +12,7 @@ EXAM_KEYS = ("approved2027", "legacy2026", "perspective")
 
 # Статусы перенесены из действующего каталога v4-success без изменения значений.
 _APPROVED = {
-    1: "helper_only", 2: "partial", 3: "supported", 4: "partial",
+    1: "partial", 2: "partial", 3: "supported", 4: "partial",
     5: "helper_only", 6: "helper_only", 7: "supported", 8: "partial",
     9: "supported", 10: "supported", 11: "supported", 12: "helper_only",
     13: "supported", 14: "supported", 15: "supported", 16: "supported",
@@ -22,7 +22,7 @@ _APPROVED = {
 }
 _LEGACY = {**_APPROVED, 27: "not_ready"}
 _PERSPECTIVE = {
-    1: "helper_only", 2: "partial", 3: "helper_only", 4: "partial",
+    1: "partial", 2: "partial", 3: "helper_only", 4: "partial",
     5: "helper_only", 6: "helper_only", 7: "partial", 8: "partial",
     9: "file_partial", 10: "partial", 11: "partial", 12: "helper_only",
     13: "partial", 14: "partial", 15: "partial", 16: "helper_only",
@@ -34,9 +34,11 @@ _PERSPECTIVE = {
 # number, description, subtypes, parser, solver, verifier, verifier_kind, formats, notes
 _TASK_DATA = (
     (1, "Сопоставление дорожного графа и таблицы расстояний", ["weighted_graph_mapping"],
-     "task1_classifier.classify_task1_subtype", "weighted_graph.solve_weighted_graph_from_text; graph_input.solve_task1_from_input",
-     "weighted_graph.verify_weighted_mapping", "runtime_independent", ["text", "edge_list", "distance_matrix"],
-     "Ввод схемы поддерживается структурированным текстом; полноценный графический импорт не заявлен."),
+     "task1_classifier.classify_task1_subtype; solvers_v4_tasks.parse_task1_question",
+     "solvers_v4_tasks.solve_task1_graph; weighted_graph.solve_weighted_graph_from_text; graph_input.solve_task1_from_input",
+     "solvers_v4_tasks.verify_task1_uniqueness", "runtime_independent",
+     ["text", "tui", "ods", "edge_list", "distance_matrix"],
+     "TUI вводит матрицу расстояний, степени буквенных вершин и вопрос; ODS поддерживает загрузку/сохранение. Сопоставление основано на степенях и наличии запрошенных дорог; OCR/извлечение полного исходного графа из рисунка не заявлено, неоднозначность не угадывается.");
     (2, "Логическая функция и фрагмент таблицы истинности", ["truth_table_column_order"],
      "solvers_v3.parse_task2", "solvers_v3.solve_task2_truth_table", "tests.test_task2_boolean_table",
      "test_oracle_only", ["text", "truth_table_fragment"], "Покрытие ограничено распознаваемыми логическими выражениями и фрагментами таблицы."),

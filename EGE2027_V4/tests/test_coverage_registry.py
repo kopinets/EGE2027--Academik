@@ -59,6 +59,14 @@ class CoverageRegistryTests(unittest.TestCase):
         self.assertEqual(record["status"], "not_ready")
         self.assertEqual(record["verifier_kind"], "not_implemented")
 
+    def test_task1_tui_ods_and_unique_verifier_are_registered(self):
+        record = TASK_REGISTRY[1]
+        self.assertIn("tui", record["input_formats"])
+        self.assertIn("ods", record["input_formats"])
+        self.assertIn("solvers_v4_tasks.solve_task1_graph", record["solver"])
+        self.assertEqual(record["verifier"], "solvers_v4_tasks.verify_task1_uniqueness")
+        self.assertEqual(record["status"], "partial")
+
 
 if __name__ == "__main__":
     unittest.main()

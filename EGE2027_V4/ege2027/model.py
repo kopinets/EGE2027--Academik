@@ -10,6 +10,8 @@ class SolutionStatus(str, Enum):
     """Нормализованные статусы конвейера решения."""
 
     SOLVED = "solved"
+    AMBIGUOUS = "ambiguous"
+    CONTRADICTION = "contradiction"
     NEEDS_INPUT = "needs_input"
     UNSUPPORTED = "unsupported"
     INTERNAL_ERROR = "internal_error"
