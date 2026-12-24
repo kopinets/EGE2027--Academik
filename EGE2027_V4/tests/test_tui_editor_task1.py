@@ -61,6 +61,66 @@ class Task1TUIStateTests(unittest.TestCase):
             self.assertEqual(run_tui(1, 7, None, None), 7)
             mocked.assert_called_once_with(task_number=1, size=7, load_file=None, save_file=None)
 
+    def test_ctrl_t_cycles_matrix_degrees_question_and_back(self):
+        from ege2027.tui_editor import handle_navigation
+        state = create_state()
+        self.assertTrue(handle_navigation(state, "\x14"))
+        self.assertEqual(state.focus_area, "degrees")
+        self.assertTrue(handle_navigation(state, "\t"))
+        self.assertEqual(state.focus_area, "question")
+        self.assertTrue(handle_navigation(state, 20))
+        self.assertEqual(state.focus_area, "matrix")
+
+    def test_matrix_arrow_navigation_is_clamped(self):
+        from ege2027.tui_editor import handle_navigation
+        state = create_state(4)
+        self.assertFalse(handle_navigation(state, "UP"))
+        self.assertTrue(handle_navigation(state, "RIGHT"))
+        self.assertEqual(state.cursor_pos, (0, 1))
+        handle_navigation(state, "DOWN")
+        handle_navigation(state, "DOWN")
+        handle_navigation(state, "DOWN")
+        handle_navigation(state, "DOWN")
+        self.assertEqual(state.cursor_pos, (3, 1))
+        handle_navigation(state, "LEFT")
+        self.assertEqual(state.cursor_pos, (3, 0))
+
+    def test_degree_navigation_uses_single_index(self):
+        from ege2027.tui_editor import handle_navigation, switch_focus
+        state = create_state(5)
+        switch_focus(state)
+        self.assertEqual(state.focus_area, "degrees")
+        handle_navigation(state, "DOWN")
+        handle_navigation(state, "RIGHT")
+        self.assertEqual(state.cursor_pos, (2, 0))
+        handle_navigation(state, "UP")
+        self.assertEqual(state.cursor_pos, (1, 0))
+
+    def test_question_navigation_moves_caret(self):
+        from ege2027.tui_editor import handle_navigation, switch_focus
+        state = create_state()
+        state.question = "найдите A-B"
+        switch_focus(state)
+        switch_focus(state)
+        state.cursor_pos = (0, len(state.question))
+        handle_navigation(state, "LEFT")
+        self.assertEqual(state.cursor_pos, (0, len(state.question) - 1))
+        handle_navigation(state, "RIGHT")
+        self.assertEqual(state.cursor_pos, (0, len(state.question)))
+
+    def test_unknown_key_does_not_change_cursor_or_focus(self):
+        from ege2027.tui_editor import handle_navigation
+        state = create_state()
+        before = (state.focus_area, state.cursor_pos)
+        self.assertFalse(handle_navigation(state, "x"))
+        self.assertEqual((state.focus_area, state.cursor_pos), before)
+
+    def test_navigation_reports_active_area(self):
+        from ege2027.tui_editor import handle_navigation
+        state = create_state()
+        handle_navigation(state, "\t")
+        self.assertIn("degrees", state.message)
+
 
 if __name__ == "__main__":
     unittest.main()

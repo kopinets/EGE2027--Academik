@@ -95,6 +95,93 @@ def render_screen_lines(state: TUIState) -> list[str]:
     ]
 
 
+def switch_focus(state: TUIState) -> str:
+    """Переключает активную область матрица → степени → вопрос."""
+    areas = ("matrix", "degrees", "question")
+    current = areas.index(state.focus_area) if state.focus_area in areas else 0
+    state.focus_area = areas[(current + 1) % len(areas)]
+    if state.focus_area == "matrix":
+        row, column = state.cursor_pos
+        state.cursor_pos = (min(max(row, 0), state.size - 1), min(max(column, 0), state.size - 1))
+    elif state.focus_area == "degrees":
+        index = state.cursor_pos[0]
+        state.cursor_pos = (min(max(index, 0), state.size - 1), 0)
+    else:
+        caret = state.cursor_pos[1]
+        state.cursor_pos = (0, min(max(caret, 0), len(state.question)))
+    state.message = f"Активная область: {state.focus_area}."
+    state.error = ""
+    return state.focus_area
+
+
+def _navigation_key_name(key: object) -> str | None:
+    """Нормализует символьные и curses-коды клавиш для чистого обработчика."""
+    if isinstance(key, str):
+        symbolic = key.upper()
+        if symbolic in {"UP", "DOWN", "LEFT", "RIGHT", "TAB"}:
+            return symbolic
+        if key == "\x14":
+            return "CTRL_T"
+        if key == "\t":
+            return "TAB"
+        return None
+    if isinstance(key, int):
+        if key == 20:
+            return "CTRL_T"
+        if key == 9:
+            return "TAB"
+        if curses is not None:
+            mapping = {
+                curses.KEY_UP: "UP",
+                curses.KEY_DOWN: "DOWN",
+                curses.KEY_LEFT: "LEFT",
+                curses.KEY_RIGHT: "RIGHT",
+            }
+            return mapping.get(key)
+    return None
+
+
+def handle_navigation(state: TUIState, key: object) -> bool:
+    """Обрабатывает стрелки и переключение области; True означает изменение состояния."""
+    name = _navigation_key_name(key)
+    if name in {"CTRL_T", "TAB"}:
+        switch_focus(state)
+        return True
+    if name is None:
+        return False
+
+    before_position = state.cursor_pos
+    if state.focus_area == "matrix":
+        row, column = state.cursor_pos
+        if name == "UP":
+            row = max(0, row - 1)
+        elif name == "DOWN":
+            row = min(state.size - 1, row + 1)
+        elif name == "LEFT":
+            column = max(0, column - 1)
+        elif name == "RIGHT":
+            column = min(state.size - 1, column + 1)
+        state.cursor_pos = (row, column)
+    elif state.focus_area == "degrees":
+        index = state.cursor_pos[0]
+        if name == "UP" or name == "LEFT":
+            index = max(0, index - 1)
+        elif name == "DOWN" or name == "RIGHT":
+            index = min(state.size - 1, index + 1)
+        state.cursor_pos = (index, 0)
+    else:
+        caret = state.cursor_pos[1]
+        if name == "LEFT":
+            caret = max(0, caret - 1)
+        elif name == "RIGHT":
+            caret = min(len(state.question), caret + 1)
+        state.cursor_pos = (0, caret)
+
+    state.message = f"Область: {state.focus_area}; позиция: {state.cursor_pos}."
+    state.error = ""
+    return state.cursor_pos != before_position
+
+
 def _draw_initial_screen(stdscr, state: TUIState) -> None:
     """Отрисовывает базовый экран; интерактивная навигация добавляется следующим этапом."""
     stdscr.erase()
@@ -136,11 +223,13 @@ def run_tui(
         stdscr.keypad(True)
         _draw_initial_screen(stdscr, state)
         while True:
+            _draw_initial_screen(stdscr, state)
             key = stdscr.getch()
             if key in (ord("q"), ord("Q"), 3):
                 return 0
             if key in (10, 13, 27):
-                return 0
+                continue
+            handle_navigation(state, key)
 
     try:
         return int(curses.wrapper(screen))
