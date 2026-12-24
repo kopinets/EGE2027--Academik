@@ -89,7 +89,8 @@ py -3.12 EGE2027.py solve --task 26 --file 26.txt --text "Задание №26. 
 
 **Дата:** 24.12.2026  
 **Коммит реализации:** c48590bb57b58d964bc957ea3c7f2bb005244cb5  
-**Коммит исправлений тестов и coverage-документа:** 6660f4a325d65c8f5b5dce3790e66d38e0cd0d15
+**Коммит исправлений тестов и coverage-документа:** 6660f4a325d65c8f5b5dce3790e66d38e0cd0d15  
+**Коммит граничного случая D=0:** 894a6eb9c990e9f1d529c04415d7d049450b177b
 
 ### 7.1. Разделение подтипов по картам
 
@@ -119,23 +120,23 @@ py -3.12 EGE2027.py solve --task 26 --file 26.txt --text "Задание №26. 
 
 ### 7.3. Тесты и метрики
 
-Добавлен tests/test_task26_integer_sorting.py — 7 тестов, включая маршрут CLI, все шесть шаблонов и проверку N=10 000.
+Добавлен tests/test_task26_integer_sorting.py — 8 тестов, включая маршрут CLI, все шесть шаблонов, граничное D=0 и проверку N=10 000.
 
-Оба итоговых CI-прогона на commit 6660f4a325d65c8f5b5dce3790e66d38e0cd0d15 завершились success:
+Итоговые CI-прогоны после исправления граничного случая D=0 на commit 894a6eb9c990e9f1d529c04415d7d049450b177b завершились success:
 
-- [Push CI — run #613](https://github.com/kopinets/EGE2027--Academik/actions/runs/51624584963)
-- [PR CI — run #614](https://github.com/kopinets/EGE2027--Academik/actions/runs/51624593970)
+- [Push CI — run #617](https://github.com/kopinets/EGE2027--Academik/actions/runs/51625398928)
+- [PR CI — run #618](https://github.com/kopinets/EGE2027--Academik/actions/runs/51625408194)
 
 На Ubuntu и Windows:
 - Compile and lint — Python 3.12: PASS;
 - CLI smoke: PASS;
-- pytest: 586 passed, 2 skipped, 227 subtests passed;
-- project runner: 588 тестов, failures=0, errors=0, timeouts=0;
-- inventory: 588, target 480, GAP 0;
-- все 7 новых тестов test_task26_integer_sorting.py прошли;
+- pytest: 587 passed, 2 skipped, 227 subtests passed;
+- project runner: 589 тестов, failures=0, errors=0, timeouts=0;
+- inventory: 589, target 480, GAP 0;
+- все 8 новых тестов test_task26_integer_sorting.py прошли, включая пару с D=0;
 - N=10 000 — менее 2 секунд.
 
-Первый цикл CI (#611/#612) выявил два несоответствия в тестовых ожиданиях и сгенерированном coverage Markdown. Они исправлены во втором коммите; повторные прогоны #613/#614 зелёные.
+Первый цикл CI (#611/#612) выявил два несоответствия в тестовых ожиданиях и сгенерированном coverage Markdown. Они исправлены во втором коммите; #613/#614 подтвердили исправление. Затем отдельным коммитом разрешён D=0 для разности пар и добавлен восьмой тест. Финальные прогоны #617/#618 зелёные.
 
 ### 7.4. Текущие границы поддержки
 
