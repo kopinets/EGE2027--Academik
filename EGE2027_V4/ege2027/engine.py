@@ -678,3 +678,10 @@ def demo_task14_zeros(exam: str = "approved2027"):
 
 def demo_task14_search_x(exam: str = "approved2027"):
     return solve_text("Значение арифметического выражения 7**170 + 7**100 - x, где x — целое положительное число, не превышающее 2030, записали в 7-ричной системе счисления. Определите наибольшее x, при котором в записи содержится ровно 71 нуль.",14, exam=exam)
+
+
+
+def run_tui(task_number: int = 1, size: int = 7, load_file: str | None = None, save_file: str | None = None) -> int:
+    """Lazy TUI entry point; curses is imported only for the dedicated command."""
+    from .tui_editor import run_tui as run_editor
+    return run_editor(task_number=task_number, size=size, load_file=load_file, save_file=save_file)

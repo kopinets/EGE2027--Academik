@@ -37,6 +37,7 @@ try:
         demo_task14_search_x,
         render_solution,
         solve_text,
+        run_tui,
     )
 except Exception as exc:
     print("ОШИБКА ЗАГРУЗКИ: не удалось импортировать модули EGE2027.", file=sys.stderr)
@@ -601,6 +602,11 @@ def main() -> int:
     catalog_parser = sub.add_parser("catalog", help="каталог заданий 1–27")
     catalog_parser.add_argument("--exam", choices=("2027", "approved2027", "legacy2026", "perspective"), default="2027")
     test_parser = sub.add_parser("test", help="запустить автоматические тесты")
+    tui_parser = sub.add_parser("tui", help="интерактивный редактор входных данных задания №1")
+    tui_parser.add_argument("--task", type=int, choices=(1,), default=1)
+    tui_parser.add_argument("--size", type=int, default=7)
+    tui_parser.add_argument("--load", help="загрузить ODS-файл")
+    tui_parser.add_argument("--save", help="сохранить результат в ODS-файл")
     for command_parser in (catalog_parser, test_parser):
         command_parser.add_argument("--color", choices=("auto", "always", "never"), default=argparse.SUPPRESS)
         command_parser.add_argument("--plain", action="store_true", default=argparse.SUPPRESS)
@@ -622,6 +628,10 @@ def main() -> int:
         return 0
     if args.command == "test":
         return run_tests(args)
+    if args.command == "tui":
+        if not 2 <= args.size <= 12:
+            parser.error("--size должен находиться в диапазоне 2..12")
+        return run_tui(args.task, args.size, args.load, args.save)
     if args.command == "solve":
         text = args.text if args.text is not None else sys.stdin.read()
         try:
