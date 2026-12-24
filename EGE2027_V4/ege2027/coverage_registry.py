@@ -38,7 +38,7 @@ _TASK_DATA = (
      "solvers_v4_tasks.solve_task1_graph; weighted_graph.solve_weighted_graph_from_text; graph_input.solve_task1_from_input",
      "solvers_v4_tasks.verify_task1_uniqueness", "runtime_independent",
      ["text", "tui", "ods", "edge_list", "distance_matrix"],
-     "TUI вводит матрицу расстояний, степени буквенных вершин и вопрос; ODS поддерживает загрузку/сохранение. Сопоставление основано на степенях и наличии запрошенных дорог; OCR/извлечение полного исходного графа из рисунка не заявлено, неоднозначность не угадывается.");
+     "TUI вводит матрицу расстояний, степени буквенных вершин и вопрос; ODS поддерживает загрузку/сохранение. Сопоставление основано на степенях и наличии запрошенных дорог; OCR/извлечение полного исходного графа из рисунка не заявлено, неоднозначность не угадывается."),
     (2, "Логическая функция и фрагмент таблицы истинности", ["truth_table_column_order"],
      "solvers_v3.parse_task2", "solvers_v3.solve_task2_truth_table", "tests.test_task2_boolean_table",
      "test_oracle_only", ["text", "truth_table_fragment"], "Покрытие ограничено распознаваемыми логическими выражениями и фрагментами таблицы."),
