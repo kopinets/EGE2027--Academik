@@ -51,17 +51,18 @@ _APPROVED_OVERRIDES: dict[int, TaskSpec] = {
     12: TaskSpec(12, "Исполнение алгоритма фиксированного исполнителя (строковый редактор — поддерживаемый подтип)", ("condition_text",), "итоговая строка или её характеристика", "string_editor"),
     13: TaskSpec(13, "IPv4: определение адреса сети по IP-адресу и маске подсети", ("condition_text",), "сумма октетов адреса сети", "ipv4_network_address"),
     23: TaskSpec(23, "Анализ выполнения алгоритма / числовой исполнитель", ("condition_text",), "количество программ или результат выполнения", "number_executor_count"),
-    26: TaskSpec(26, "Обработка целочисленной информации с использованием сортировки", ("condition_text", "txt_or_csv"), "результат обработки файла целых чисел", "integer_sorting"),
+    26: TaskSpec(26, "Журнал запросов сервера и резервные копии", ("condition_text", "txt"), "идентификатор и сумма двух копий", "server_backup_log"),
 }
 
-# approved2027 is the default KIM map. The former _BASE is preserved unchanged
-# as perspective because it contains Turing №12, number executor №13,
-# weighted DAG №23 and server backup log №26.
+# approved2027 is the default KIM map. legacy2026 retains its own integer-sorting
+# contract for №26; perspective remains a separate project map.
 TASKS_PERSPECTIVE: Mapping[int, TaskSpec] = dict(_BASE)
 TASKS_2027: Mapping[int, TaskSpec] = {**_BASE, **_APPROVED_OVERRIDES}
 TASKS_APPROVED_2027: Mapping[int, TaskSpec] = TASKS_2027
 TASKS_LEGACY_2026: Mapping[int, TaskSpec] = {
     **TASKS_2027,
+    26: TaskSpec(26, "Обработка целочисленной информации с использованием сортировки",
+                 ("condition_text", "txt_or_csv"), "результат обработки файла целых чисел", "integer_sorting"),
     27: TaskSpec(27, "Кластеризация частиц: legacy 2026", ("condition_text", "ods_or_xlsx_or_csv"),
                "ДВЕ строки, в каждой по два числа (legacy 2026)", "particle_clustering_legacy"),
 }
@@ -112,7 +113,7 @@ def _explicit_number(text: str, task_hint: int | None) -> int | None:
 
 
 def detect_exam_from_markers(text: str, task_hint: int | None = None) -> str | None:
-    """Определяет перспективную модель по уникальным семействам; approved/legacy совпадают по 1–26."""
+    """Определяет карту по уникальным семействам; legacy2026 отличается контрактами №26–27."""
     value = text.lower().replace("ё", "е")
     number = _explicit_number(text, task_hint)
 
@@ -142,6 +143,10 @@ def detect_exam_from_markers(text: str, task_hint: int | None = None) -> str | N
             return "2027"
         return "ambiguous"
 
+    server_log_marker = "журнал" in value and ("сервер" in value or "резервн" in value)
+    if server_log_marker and number == 26:
+        return "2027"
+
     approved_document = (
         bool(re.search(r"\.odt\b|\bodt\b|\bодт\b|глава\s+ii", value))
         or ("поединок" in value and any(x in value for x in ("отдельное слово", "подсчитать слово", "подсчитайте количество слов")))
@@ -167,6 +172,9 @@ def resolve_exam(
         return selected, None, marker
     if selected == "auto":
         return marker or "2027", None, marker
+    if (marker == "2027" and selected == "legacy2026" and number == 26
+            and "журнал" in text.lower() and ("сервер" in text.lower() or "резервн" in text.lower())):
+        return None, "Серверный журнал из демоверсии 2027 относится к карте approved2027; legacy2026 использует отдельный числовой подтип №26.", marker
     if marker == "perspective" and selected != "perspective":
         return None, "Условие содержит признаки perspective-модели (Тьюринг/IPv4-10/исполнитель-13/DAG-23); выберите --exam perspective.", marker
     if marker == "2027" and selected == "perspective":

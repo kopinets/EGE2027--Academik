@@ -30,7 +30,7 @@
 | 23 | Анализ выполнения алгоритма / числовой исполнитель | number_executor_count, weighted_dag_shortest_path | text, edge_list | supported | supported | not_ready | test_oracle_only | 2026, 2027 |
 | 24 | Максимальный корректный арифметический фрагмент строки | longest_valid_arithmetic_fragment | text, txt | file_partial | file_partial | file_partial | test_oracle_only | 2026, 2027 |
 | 25 | Поиск чисел по маске или простым множителям | numeric_mask_divisibility, semiprime_search | text | partial | partial | partial | test_oracle_only | 2026, 2027 |
-| 26 | Обработка целочисленной информации с использованием сортировки | integer_sorting, server_backup_log | text, txt, csv | not_ready | not_ready | file_partial | not_implemented | 2026, 2027 |
+| 26 | Журнал запросов сервера и резервные копии | server_backup_log | txt | supported | not_ready | file_partial | runtime_independent | 2026, 2027 |
 | 27 | Кластеризация частиц по кинетической энергии | particle_energy_clustering, particle_clustering_legacy | text, ods, xlsx, csv | supported | not_ready | file_partial | test_oracle_only | 2026, 2027 |
 
 ## Контракт проверок
@@ -71,7 +71,7 @@
 - №23: В approved2027 поддерживается числовой исполнитель. Weighted DAG — отдельный perspective-подтип без engine solver.
 - №24: Конечный автомат реализует описанную грамматику; не все виды арифметических выражений.
 - №25: Поддерживаются маски с делимостью и отдельный поиск полупростых чисел.
-- №26: В approved2027 решатель сортировки отсутствует. Серверный лог относится к perspective и не подменяет №26.
+- №26: approved2027 реализует серверный журнал из демоверсии ФИПИ-2027. В legacy2026 остаётся отдельный подтип сортировки без решателя; perspective сохраняет серверный журнал как отдельную карту.
 - №27: approved2027 использует однострочный контракт; legacy2026 — отдельный двухстрочный, пока unsupported.
 
 Сводка не заменяет полный T3 и доказательство решения каждого реального варианта.

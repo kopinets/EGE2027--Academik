@@ -18,9 +18,9 @@ _APPROVED = {
     13: "supported", 14: "supported", 15: "supported", 16: "supported",
     17: "helper_only", 18: "supported", 19: "partial", 20: "partial",
     21: "partial", 22: "file_partial", 23: "supported", 24: "file_partial",
-    25: "partial", 26: "not_ready", 27: "supported",
+    25: "partial", 26: "supported", 27: "supported",
 }
-_LEGACY = {**_APPROVED, 27: "not_ready"}
+_LEGACY = {**_APPROVED, 26: "not_ready", 27: "not_ready"}
 _PERSPECTIVE = {
     1: "partial", 2: "partial", 3: "helper_only", 4: "partial",
     5: "helper_only", 6: "helper_only", 7: "partial", 8: "partial",
@@ -125,9 +125,10 @@ _TASK_DATA = (
     (25, "Поиск чисел по маске или простым множителям", ["numeric_mask_divisibility", "semiprime_search"],
      "engine.solve_text (inline parameter extraction)", "solvers_v3.solve_task25_mask; solvers_v3.solve_task25_semiprimes",
      "tests.test_order25_expanded", "test_oracle_only", ["text"], "Поддерживаются маски с делимостью и отдельный поиск полупростых чисел."),
-    (26, "Обработка целочисленной информации с использованием сортировки", ["integer_sorting", "server_backup_log"],
-     "not_implemented", "not_implemented", "not_implemented", "not_implemented", ["text", "txt", "csv"],
-     "В approved2027 решатель сортировки отсутствует. Серверный лог относится к perspective и не подменяет №26."),
+    (26, "Журнал запросов сервера и резервные копии", ["server_backup_log"],
+     "task26_server_log.parse_task26_line", "task26_server_log.solve_task26",
+     "task26_server_log.verify_task26_bruteforce", "runtime_independent", ["txt"],
+     "approved2027 реализует серверный журнал из демоверсии ФИПИ-2027. В legacy2026 остаётся отдельный подтип сортировки без решателя; perspective сохраняет серверный журнал как отдельную карту."),
     (27, "Кластеризация частиц по кинетической энергии", ["particle_energy_clustering", "particle_clustering_legacy"],
      "solvers_v3.parse_task27", "solvers_v3.parse_task27; solvers_v3.solve_task27_particles",
      "tests.test_v3_new_tasks", "test_oracle_only", ["text", "ods", "xlsx", "csv"],
@@ -180,6 +181,17 @@ for _row in _TASK_DATA:
         },
         "notes": notes,
     }
+
+# В legacy2026 №26 остаётся отдельным неподдержанным контрактом сортировки.
+TASK_REGISTRY[26]["exam_variants"]["legacy2026"] = {
+    "subtypes": ["integer_sorting"],
+    "parser": "not_implemented",
+    "solver": "not_implemented",
+    "verifier": "not_implemented",
+    "verifier_kind": "not_implemented",
+    "input_formats": ["text", "txt", "csv"],
+    "description": "Обработка целочисленной информации с использованием сортировки",
+}
 
 # Отдельный legacy-контракт №27 отличается от approved2027.
 TASK_REGISTRY[27]["exam_variants"]["legacy2026"] = {

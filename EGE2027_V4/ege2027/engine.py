@@ -18,7 +18,8 @@ from .solvers_714 import (parse_task7, parse_task11, parse_task14, solve_task7_a
 from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, parse_task15, parse_task16,
                          parse_task23, parse_game, solve_task9_file, parse_task10_document, solve_task22_file,
                          solve_task24_file, solve_task25_mask, solve_task25_semiprimes,
-                         solve_task26_file, parse_task27, parse_task5_ternary_transform, parse_task6_turtle_perimeter)
+                         parse_task27, parse_task5_ternary_transform, parse_task6_turtle_perimeter)
+from .task26_server_log import solve_task26 as solve_task26_file
 from .task16_recurrence_system import parse_task16_recurrence_system
 from .robot_grid_ods import solve_task18_from_ods
 
