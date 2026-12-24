@@ -5,6 +5,18 @@ from ege2027.tui_editor import TUIState, create_state, render_matrix_lines, rend
 from ege2027.engine import run_tui
 
 
+TASK1_SAMPLE_MATRIX = [
+    ["-", "68", "9", "32", "-", "-"],
+    ["68", "-", "-", "-", "-", "-"],
+    ["9", "-", "-", "47", "4", "-"],
+    ["32", "-", "47", "-", "-", "-"],
+    ["-", "-", "4", "-", "-", "32"],
+    ["-", "-", "-", "-", "32", "-"],
+]
+TASK1_SAMPLE_DEGREES = ["3", "1", "3", "2", "2", "1"]
+TASK1_SAMPLE_QUESTION = "Найдите сумму длин дорог A-B и D-F"
+
+
 class Task1TUIStateTests(unittest.TestCase):
     def test_default_state_is_seven_by_seven(self):
         state = create_state()
@@ -259,6 +271,102 @@ class Task1TUIStateTests(unittest.TestCase):
         state.degrees = ["1", "2", "1"]
         state.question = "Найдите длину дороги A-B"
         self.assertEqual(validate_state(state), [])
+
+    def test_solver_finds_unique_degree_constrained_mapping(self):
+        from ege2027.solvers_v4_tasks import solve_task1_graph, verify_task1_uniqueness
+        result = solve_task1_graph(TASK1_SAMPLE_MATRIX, TASK1_SAMPLE_DEGREES, TASK1_SAMPLE_QUESTION)
+        self.assertEqual(str(result.status), "solved")
+        self.assertEqual(result.answer, "100")
+        self.assertEqual(tuple(result.parameters["mapping_indices"]), (0, 1, 2, 4, 3, 5))
+        self.assertTrue(verify_task1_uniqueness(
+            TASK1_SAMPLE_MATRIX, TASK1_SAMPLE_DEGREES, TASK1_SAMPLE_QUESTION,
+            result.parameters["mapping_indices"], result.answer,
+        ))
+
+    def test_solver_reports_ambiguous_mappings(self):
+        from ege2027.solvers_v4_tasks import solve_task1_graph
+        result = solve_task1_graph(
+            TASK1_SAMPLE_MATRIX, TASK1_SAMPLE_DEGREES, "Найдите длину дороги A-B"
+        )
+        self.assertEqual(str(result.status), "ambiguous")
+        self.assertIsNone(result.answer)
+        self.assertGreaterEqual(len(result.parameters["candidate_mappings"]), 2)
+        self.assertTrue(result.parameters["indistinguishable_pairs"])
+
+    def test_solver_reports_degree_contradiction(self):
+        from ege2027.solvers_v4_tasks import solve_task1_graph
+        result = solve_task1_graph(TASK1_SAMPLE_MATRIX, ["0"] * 6, TASK1_SAMPLE_QUESTION)
+        self.assertEqual(str(result.status), "contradiction")
+        self.assertTrue(result.warnings)
+
+    def test_solver_rejects_asymmetric_distance_matrix(self):
+        from ege2027.solvers_v4_tasks import solve_task1_graph
+        matrix = [row[:] for row in TASK1_SAMPLE_MATRIX]
+        matrix[0][1] = "67"
+        result = solve_task1_graph(matrix, TASK1_SAMPLE_DEGREES, TASK1_SAMPLE_QUESTION)
+        self.assertEqual(str(result.status), "needs_input")
+        self.assertTrue(any("несимметрична" in item for item in result.warnings))
+
+    def test_question_parser_supports_five_action_phrasings(self):
+        from ege2027.solvers_v4_tasks import parse_task1_question
+        phrases = ("Найти", "Найдите", "Определите", "Вычислите", "Укажите")
+        for phrase in phrases:
+            with self.subTest(phrase=phrase):
+                self.assertEqual(
+                    parse_task1_question(f"{phrase} длину дороги A-B", 6),
+                    (("A", "B"),),
+                )
+
+    def test_question_parser_rejects_missing_action_or_missing_edge(self):
+        from ege2027.solvers_v4_tasks import parse_task1_question
+        with self.assertRaises(ValueError):
+            parse_task1_question("Сумма длин дорог A-B и D-F", 6)
+        with self.assertRaises(ValueError):
+            parse_task1_question("Найдите длину дороги", 6)
+
+    def test_independent_verifier_rejects_non_unique_mapping(self):
+        from ege2027.solvers_v4_tasks import verify_task1_uniqueness
+        self.assertFalse(verify_task1_uniqueness(
+            TASK1_SAMPLE_MATRIX, TASK1_SAMPLE_DEGREES,
+            "Найдите длину дороги A-B", (0, 1, 2, 3, 4, 5), "68",
+        ))
+
+    def test_tui_runs_solver_directly_and_displays_unique_answer(self):
+        from ege2027.tui_editor import solve_current_state
+        state = create_state(6)
+        state.matrix = [row[:] for row in TASK1_SAMPLE_MATRIX]
+        state.degrees = TASK1_SAMPLE_DEGREES[:]
+        state.question = TASK1_SAMPLE_QUESTION
+        result = solve_current_state(state)
+        self.assertEqual(str(result.status), "solved")
+        self.assertIn("SOLVED", state.message)
+        self.assertIn("100", state.message)
+
+    def test_tui_displays_ambiguous_and_contradiction_details(self):
+        from ege2027.tui_editor import solve_current_state
+        ambiguous = create_state(6)
+        ambiguous.matrix = [row[:] for row in TASK1_SAMPLE_MATRIX]
+        ambiguous.degrees = TASK1_SAMPLE_DEGREES[:]
+        ambiguous.question = "Найдите длину дороги A-B"
+        result = solve_current_state(ambiguous)
+        self.assertEqual(str(result.status), "ambiguous")
+        self.assertIn("AMBIGUOUS", ambiguous.error)
+        self.assertIn("П", ambiguous.error)
+
+        contradiction = create_state(6)
+        contradiction.matrix = [row[:] for row in TASK1_SAMPLE_MATRIX]
+        contradiction.degrees = ["0"] * 6
+        contradiction.question = TASK1_SAMPLE_QUESTION
+        result = solve_current_state(contradiction)
+        self.assertEqual(str(result.status), "contradiction")
+        self.assertIn("CONTRADICTION", contradiction.error)
+
+    def test_tui_validation_blocks_solver_on_incomplete_data(self):
+        from ege2027.tui_editor import solve_current_state
+        state = create_state()
+        result = solve_current_state(state)
+        self.assertIsNone(result)
+        self.assertIn("Не заполнена ячейка", state.error)
 
 
 if __name__ == "__main__":

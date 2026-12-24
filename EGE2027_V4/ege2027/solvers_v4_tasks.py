@@ -7,6 +7,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+import itertools
+import re
 from typing import Mapping, Sequence
 
 from .model import Solution
@@ -149,6 +152,360 @@ def solve_task1_graph_mapping(
         confidence=96,
         why_algorithm="Изоморфизм графов проверяется биекцией вершин с сохранением смежности.",
         code_verified=None,
+    )
+
+
+Task1DistanceMatrix = Sequence[Sequence[object]]
+
+
+def parse_task1_question(question: str, size: int) -> tuple[tuple[str, str], ...]:
+    """Extracts one or two requested labelled roads from common EGE phrasings."""
+    normalized = question.lower().replace("ё", "е")
+    verbs = re.compile(
+        r"\b(?:найти|найдите|найди|определить|определите|определи|"
+        r"вычислить|вычислите|вычисли|указать|укажите|укажи)\b"
+    )
+    if not verbs.search(normalized):
+        raise ValueError("Вопрос должен содержать глагол действия: найти, найдите, определите, вычислите или укажите.")
+    matches = re.findall(r"(?<![A-Z])([A-Z])\s*[-–—]\s*([A-Z])(?![A-Z])", question.upper())
+    if not matches:
+        raise ValueError("В вопросе не найдены пары вершин вида A-B.")
+    if len(matches) > 2:
+        raise ValueError("Для задания №1 поддерживается запрос одной дороги или суммы двух дорог.")
+    labels = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[:size]
+    normalized_pairs: list[tuple[str, str]] = []
+    seen: set[frozenset[str]] = set()
+    for left, right in matches:
+        if left not in labels or right not in labels:
+            raise ValueError(f"Вершина {left if left not in labels else right} отсутствует: доступны {', '.join(labels)}.")
+        if left == right:
+            raise ValueError("В запросе указана петля; дорога должна соединять разные вершины.")
+        key = frozenset((left, right))
+        if key in seen:
+            raise ValueError(f"Ребро {left}-{right} указано повторно.")
+        seen.add(key)
+        normalized_pairs.append((left, right))
+    return tuple(normalized_pairs)
+
+
+def _normalise_task1_distance_matrix(matrix: Task1DistanceMatrix) -> tuple[tuple[Decimal | None, ...], ...]:
+    """Validates and converts the weighted undirected distance matrix."""
+    rows = [list(row) for row in matrix]
+    size = len(rows)
+    if not 2 <= size <= 12 or any(len(row) != size for row in rows):
+        raise ValueError("Матрица расстояний должна быть квадратной, размером от 2 до 12.")
+    parsed: list[list[Decimal | None]] = []
+    for row_index, row in enumerate(rows):
+        parsed_row: list[Decimal | None] = []
+        for column_index, raw in enumerate(row):
+            text = "" if raw is None else str(raw).strip().replace(",", ".")
+            if row_index == column_index:
+                if text not in {"", "-", "—", "–"}:
+                    raise ValueError(f"Диагональная ячейка П{row_index + 1} должна быть '-'.")
+                parsed_row.append(None)
+                continue
+            if text in {"", "-", "—", "–"}:
+                parsed_row.append(None)
+                continue
+            try:
+                value = Decimal(text)
+            except InvalidOperation as exc:
+                raise ValueError(
+                    f"Ячейка П{row_index + 1}–П{column_index + 1}: ожидалось число или '-'."
+                ) from exc
+            if not value.is_finite() or value < 0:
+                raise ValueError("Длина дороги должна быть конечным неотрицательным числом.")
+            parsed_row.append(value)
+        parsed.append(parsed_row)
+    for row_index in range(size):
+        for column_index in range(row_index + 1, size):
+            if parsed[row_index][column_index] != parsed[column_index][row_index]:
+                raise ValueError(
+                    f"Матрица расстояний несимметрична: П{row_index + 1}–П{column_index + 1}."
+                )
+    return tuple(tuple(row) for row in parsed)
+
+
+def _normalise_task1_degrees(degrees: Sequence[object] | Mapping[str, object], size: int) -> tuple[int, ...]:
+    """Converts the A..N degree vector and checks the handshake invariant."""
+    labels = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[:size]
+    raw_values = [degrees.get(label) for label in labels] if isinstance(degrees, Mapping) else list(degrees)
+    if len(raw_values) != size:
+        raise ValueError("Количество степеней должно совпадать с количеством пунктов матрицы.")
+    values: list[int] = []
+    for index, raw in enumerate(raw_values):
+        if raw is None or str(raw).strip() == "":
+            raise ValueError(f"Не заполнена степень вершины {labels[index]}.")
+        if isinstance(raw, bool) or not str(raw).strip().isdigit():
+            raise ValueError(f"Степень вершины {labels[index]} должна быть целым неотрицательным числом.")
+        degree = int(raw)
+        if not 0 <= degree < size:
+            raise ValueError(f"Степень вершины {labels[index]} должна быть в диапазоне 0..{size - 1}.")
+        values.append(degree)
+    if sum(values) % 2:
+        raise ValueError("Сумма степеней вершин нечётная; такой граф невозможен.")
+    return tuple(values)
+
+
+def _task1_matrix_degrees(matrix: tuple[tuple[Decimal | None, ...], ...]) -> tuple[int, ...]:
+    return tuple(sum(value is not None for value in row) for row in matrix)
+
+
+def _format_task1_decimal(value: Decimal) -> str:
+    if value == 0:
+        return "0"
+    return format(value.normalize(), "f")
+
+
+def _task1_mapping_is_valid(
+    matrix: tuple[tuple[Decimal | None, ...], ...],
+    degrees: tuple[int, ...],
+    requested: tuple[tuple[str, str], ...],
+    mapping: Sequence[int],
+) -> bool:
+    size = len(matrix)
+    if len(mapping) != size or sorted(mapping) != list(range(size)):
+        return False
+    table_degrees = _task1_matrix_degrees(matrix)
+    if any(degrees[index] != table_degrees[mapping[index]] for index in range(size)):
+        return False
+    positions = {letter: index for index, letter in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZ"[:size])}
+    return all(
+        matrix[mapping[positions[left]]][mapping[positions[right]]] is not None
+        for left, right in requested
+    )
+
+
+def verify_task1_uniqueness(
+    matrix: Task1DistanceMatrix,
+    degrees: Sequence[object] | Mapping[str, object],
+    question: str,
+    mapping: Sequence[int],
+    expected_answer: str | int,
+) -> bool:
+    """Independently verifies the mapping and that exactly one valid bijection exists.
+
+    Graphs of up to six vertices use a full permutation oracle. Larger inputs use
+    a natural-order search independent from the solver's degree-first search order.
+    """
+    try:
+        weights = _normalise_task1_distance_matrix(matrix)
+        degree_values = _normalise_task1_degrees(degrees, len(weights))
+        requested = parse_task1_question(question, len(weights))
+    except (ValueError, InvalidOperation):
+        return False
+    size = len(weights)
+    expected_mapping = tuple(mapping)
+    if not _task1_mapping_is_valid(weights, degree_values, requested, expected_mapping):
+        return False
+    positions = {letter: index for index, letter in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZ"[:size])}
+    selected_weights = [
+        weights[expected_mapping[positions[left]]][expected_mapping[positions[right]]]
+        for left, right in requested
+    ]
+    if any(value is None for value in selected_weights):
+        return False
+    calculated = sum((value for value in selected_weights if value is not None), Decimal(0))
+    if _format_task1_decimal(calculated) != str(expected_answer):
+        return False
+
+    count = 0
+    only_mapping: tuple[int, ...] | None = None
+    if size <= 6:
+        candidates = itertools.permutations(range(size))
+        for candidate in candidates:
+            if _task1_mapping_is_valid(weights, degree_values, requested, candidate):
+                count += 1
+                only_mapping = tuple(candidate)
+                if count > 1:
+                    return False
+    else:
+        matrix_degrees = _task1_matrix_degrees(weights)
+        assigned = [-1] * size
+        used: set[int] = set()
+
+        def visit(letter_index: int) -> None:
+            nonlocal count, only_mapping
+            if count > 1:
+                return
+            if letter_index == size:
+                candidate = tuple(assigned)
+                if _task1_mapping_is_valid(weights, degree_values, requested, candidate):
+                    count += 1
+                    only_mapping = candidate
+                return
+            for point_index in range(size):
+                if point_index in used or matrix_degrees[point_index] != degree_values[letter_index]:
+                    continue
+                assigned[letter_index] = point_index
+                used.add(point_index)
+                visit(letter_index + 1)
+                used.remove(point_index)
+                assigned[letter_index] = -1
+                if count > 1:
+                    return
+
+        visit(0)
+    return count == 1 and only_mapping == expected_mapping
+
+
+def solve_task1_graph(
+    matrix: Task1DistanceMatrix,
+    degrees: Sequence[object] | Mapping[str, object],
+    question: str,
+) -> Solution:
+    """Maps lettered graph vertices to numbered points and verifies uniqueness."""
+    try:
+        weights = _normalise_task1_distance_matrix(matrix)
+        degree_values = _normalise_task1_degrees(degrees, len(weights))
+        requested = parse_task1_question(question, len(weights))
+    except (ValueError, InvalidOperation) as exc:
+        return Solution(
+            1, "weighted_graph_mapping", "degree_constrained_weight_mapping", "needs_input",
+            warnings=[str(exc)], confidence=0,
+        )
+
+    size = len(weights)
+    table_degrees = _task1_matrix_degrees(weights)
+    if sorted(degree_values) != sorted(table_degrees):
+        return Solution(
+            1, "weighted_graph_mapping", "degree_constrained_weight_mapping", "contradiction",
+            parameters={"letter_degrees": degree_values, "table_degrees": table_degrees},
+            warnings=["Степени вершин на рисунке не совпадают с числом дорог в строках таблицы."],
+            confidence=100,
+        )
+
+    labels = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[:size]
+    positions = {letter: index for index, letter in enumerate(labels)}
+    candidates = {
+        index: tuple(point for point, degree in enumerate(table_degrees) if degree == degree_values[index])
+        for index in range(size)
+    }
+    order = tuple(sorted(range(size), key=lambda index: (len(candidates[index]), -degree_values[index], index)))
+    assigned = [-1] * size
+    used: set[int] = set()
+    mappings: list[tuple[int, ...]] = []
+    visited_nodes = 0
+
+    def visit(depth: int) -> None:
+        nonlocal visited_nodes
+        if len(mappings) >= 2:
+            return
+        visited_nodes += 1
+        if depth == size:
+            candidate = tuple(assigned)
+            if _task1_mapping_is_valid(weights, degree_values, requested, candidate):
+                mappings.append(candidate)
+            return
+        letter_index = order[depth]
+        for point_index in candidates[letter_index]:
+            if point_index in used:
+                continue
+            valid = True
+            for left, right in requested:
+                left_index, right_index = positions[left], positions[right]
+                if left_index == letter_index and assigned[right_index] != -1:
+                    valid = weights[point_index][assigned[right_index]] is not None
+                elif right_index == letter_index and assigned[left_index] != -1:
+                    valid = weights[assigned[left_index]][point_index] is not None
+                if not valid:
+                    break
+            if not valid:
+                continue
+            assigned[letter_index] = point_index
+            used.add(point_index)
+            visit(depth + 1)
+            used.remove(point_index)
+            assigned[letter_index] = -1
+            if len(mappings) >= 2:
+                return
+
+    visit(0)
+    if not mappings:
+        return Solution(
+            1, "weighted_graph_mapping", "degree_constrained_weight_mapping", "contradiction",
+            parameters={"letter_degrees": degree_values, "table_degrees": table_degrees},
+            warnings=["Не существует биекции, совместимой со степенями вершин и запрошенными дорогами."],
+            checks=[f"Перебрано узлов поиска: {visited_nodes}."],
+            confidence=100,
+        )
+
+    if len(mappings) > 1:
+        first, second = mappings[0], mappings[1]
+        ambiguous_letters = [
+            f"{labels[index]}: П{first[index] + 1} или П{second[index] + 1}"
+            for index in range(size) if first[index] != second[index]
+        ]
+        examples = [
+            {labels[index]: f"П{candidate[index] + 1}" for index in range(size)}
+            for candidate in (first, second)
+        ]
+        return Solution(
+            1, "weighted_graph_mapping", "degree_constrained_weight_mapping", "ambiguous",
+            parameters={
+                "candidate_mappings": examples,
+                "indistinguishable_pairs": ambiguous_letters,
+                "valid_mapping_count": "не менее 2",
+            },
+            warnings=["Найдено как минимум две допустимые биекции. Для единственного ответа нужны дополнительные данные рисунка."],
+            checks=[f"Поиск остановлен после обнаружения второй биекции; узлов посещено: {visited_nodes}."],
+            confidence=100,
+        )
+
+    mapping = mappings[0]
+    selected_weights = [
+        weights[mapping[positions[left]]][mapping[positions[right]]]
+        for left, right in requested
+    ]
+    if any(value is None for value in selected_weights):
+        return Solution(
+            1, "weighted_graph_mapping", "degree_constrained_weight_mapping", "contradiction",
+            warnings=["Запрошенная дорога отсутствует в таблице расстояний."], confidence=100,
+        )
+    total = sum((value for value in selected_weights if value is not None), Decimal(0))
+    answer = _format_task1_decimal(total)
+    if not verify_task1_uniqueness(matrix, degrees, question, mapping, answer):
+        return Solution(
+            1, "weighted_graph_mapping", "degree_constrained_weight_mapping", "internal_error",
+            warnings=["Независимая проверка биекции, ответа или единственности не пройдена."],
+            confidence=0,
+        )
+    mapping_labels = {labels[index]: f"П{mapping[index] + 1}" for index in range(size)}
+    edge_details = [
+        {
+            "edge": f"{left}-{right}",
+            "points": [mapping_labels[left], mapping_labels[right]],
+            "weight": _format_task1_decimal(weight),
+        }
+        for (left, right), weight in zip(requested, selected_weights)
+        if weight is not None
+    ]
+    return Solution(
+        1, "weighted_graph_mapping", "degree_constrained_weight_mapping", "solved",
+        answer,
+        {
+            "mapping": mapping_labels,
+            "mapping_indices": mapping,
+            "requested_edges": edge_details,
+            "valid_mapping_count": 1,
+            "road_lengths": [_format_task1_decimal(value) for value in selected_weights if value is not None],
+        },
+        [
+            "Степени вершин сопоставлены со степенями строк матрицы расстояний.",
+            "Перебраны все биекции, совместимые с запрошенными дорогами.",
+            "Найдена ровно одна допустимая биекция.",
+        ],
+        [
+            "deg(letter) = deg(point)",
+            "Каждая запрошенная дорога должна соответствовать непустой ячейке матрицы.",
+            "Ответ — сумма длин запрошенных дорог.",
+        ],
+        "",
+        [],
+        ["Независимый verifier перебрал отображения и подтвердил единственность.", "Матрица проверена на симметрию."],
+        confidence=100,
+        why_algorithm="Биекция ищется по ограничениям степеней и факту существования запрошенных дорог; единственность повторно проверяется независимым алгоритмом.",
+        code_verified=True,
     )
 
 

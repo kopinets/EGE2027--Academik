@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .solvers_v4_tasks import solve_task1_graph
+
 try:
     import curses
 except ImportError:  # Windows без установленного пакета windows-curses.
@@ -27,6 +29,7 @@ class TUIState:
     error: str = ""
     edit_buffer: str = ""
     dirty: bool = False
+    result: object | None = None
 
     def __post_init__(self) -> None:
         if not self.matrix:
@@ -80,7 +83,7 @@ def render_screen_lines(state: TUIState) -> list[str]:
         for index, value in enumerate(state.degrees)
     )
     question = state.question or "[ вопрос пока не заполнен ]"
-    return [
+    lines = [
         "ЗАДАНИЕ №1: Граф и таблица расстояний",
         "",
         *render_matrix_lines(state),
@@ -95,6 +98,18 @@ def render_screen_lines(state: TUIState) -> list[str]:
         "Ctrl+S: сохранить | F9/Ctrl+R: решить | Q: выход",
         state.error or state.message,
     ]
+    if state.result is not None:
+        status = str(getattr(state.result, "status", "unknown")).upper()
+        lines.extend(["", f"СТАТУС РЕШЕНИЯ: {status}"])
+        answer = getattr(state.result, "answer", None)
+        if answer is not None:
+            lines.append(f"ОТВЕТ: {answer}")
+        parameters = getattr(state.result, "parameters", {})
+        for item in parameters.get("indistinguishable_pairs", []):
+            lines.append(str(item))
+        for warning in getattr(state.result, "warnings", []):
+            lines.append(str(warning))
+    return lines
 
 
 def switch_focus(state: TUIState) -> str:
@@ -314,6 +329,7 @@ def commit_edit(state: TUIState) -> bool:
     state.edit_mode = False
     state.edit_buffer = ""
     state.dirty = True
+    state.result = None
     state.error = ""
     return True
 
@@ -374,6 +390,39 @@ def validate_state(state: TUIState) -> list[str]:
     return errors
 
 
+def solve_current_state(state: TUIState):
+    """Validates editor data and invokes the task №1 solver without crashing the TUI."""
+    errors = validate_state(state)
+    if errors:
+        state.result = None
+        state.error = "\n".join(errors[:8])
+        state.message = "Исправьте ошибки перед запуском решателя."
+        return None
+    try:
+        result = solve_task1_graph(state.matrix, state.degrees, state.question)
+    except Exception as exc:
+        state.result = None
+        state.error = f"Ошибка решателя: {type(exc).__name__}: {exc}"
+        return None
+    state.result = result
+    status = str(result.status).lower()
+    if status == "solved":
+        state.error = ""
+        state.message = f"SOLVED: ответ {result.answer}"
+    elif status == "ambiguous":
+        pairs = getattr(result, "parameters", {}).get("indistinguishable_pairs", [])
+        state.error = "AMBIGUOUS: найдено несколько допустимых сопоставлений."
+        if pairs:
+            state.error += "\n" + "\n".join(str(pair) for pair in pairs)
+    elif status == "contradiction":
+        warnings = getattr(result, "warnings", [])
+        state.error = "CONTRADICTION: " + ("; ".join(warnings) if warnings else "данные несовместимы.")
+    else:
+        messages = getattr(result, "warnings", [])
+        state.error = f"{status.upper()}: " + ("; ".join(messages) if messages else "проверьте входные данные.")
+    return result
+
+
 def _draw_initial_screen(stdscr, state: TUIState) -> None:
     """Отрисовывает базовый экран; интерактивная навигация добавляется следующим этапом."""
     stdscr.erase()
@@ -424,6 +473,9 @@ def run_tui(
                 return 0
             if key in ("\n", "\r", 10, 13):
                 begin_edit(state)
+                continue
+            if key in ("\x12", 18) or (isinstance(key, int) and curses is not None and key == curses.KEY_F9):
+                solve_current_state(state)
                 continue
             handle_navigation(state, key)
 
