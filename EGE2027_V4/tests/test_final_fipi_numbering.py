@@ -59,8 +59,9 @@ class FinalFipiNumberingTests(unittest.TestCase):
         self.assertEqual(executor.status, "solved")
         self.assertEqual(executor.answer, 16)
         sorting = solve_text("Задание №26. Обработайте файл целочисленной последовательности с сортировкой.", 26, exam="approved2027")
-        self.assertEqual(sorting.status, "unsupported")
+        self.assertEqual(sorting.status, "needs_input")
         self.assertEqual(sorting.family, "integer_file_processing")
+        self.assertIn("TXT-файл", " ".join(sorting.missing))
 
     def test_legacy_task10_remains_odt_word_count(self):
         text = "Задание №10. В файле Поединок.odt найдите количество отдельного слова и в главе II."

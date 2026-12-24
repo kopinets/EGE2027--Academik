@@ -20,6 +20,7 @@ from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, pa
                          solve_task24_file, solve_task25_mask, solve_task25_semiprimes,
                          parse_task27, parse_task5_ternary_transform, parse_task6_turtle_perimeter)
 from .task26_server_log import solve_task26 as solve_task26_file
+from .task26_integer_sorting import solve_task26_integer_file
 from .task16_recurrence_system import parse_task16_recurrence_system
 from .robot_grid_ods import solve_task18_from_ods
 
@@ -597,9 +598,23 @@ def solve_text(
         if spec.solver_family == "server_backup_log":
             return solve_task26_file(data_file) if data_file else Solution(26, "server_log", "client_and_backup_sizes", "needs_input",
                 missing=["Путь к текстовому журналу сервера"], confidence=65)
+        if selected_exam == "2027" and spec.solver_family == "integer_sorting":
+            if not data_file:
+                return Solution(26, "integer_file_processing", "integer_sorting", "needs_input",
+                    missing=["TXT-файл: N в первой строке и N целых чисел далее"],
+                    warnings=["Добавьте полное условие с числовыми параметрами K/D и файл входных данных."],
+                    confidence=55)
+            try:
+                return solve_task26_integer_file(data_file, text)
+            except (OSError, ValueError) as exc:
+                return Solution(26, "integer_file_processing", "integer_sorting", "needs_input",
+                    warnings=[str(exc)],
+                    missing=["Проверьте TXT-файл и наличие полного условия с параметрами K/D."],
+                    confidence=0)
         return Solution(26, "integer_file_processing", "integer_sorting", "unsupported",
-            warnings=["Решатель утверждённого подтипа №26 (обработка целочисленной информации с сортировкой) ещё не реализован; перспективный серверный лог не используется вместо него."],
-            missing=["Реализация извлечения формата файла, сортировки/фильтрации и независимой проверки результата"], confidence=15)
+            warnings=["Для выбранной карты №26 нет подтверждённого маршрута этого подтипа."],
+            missing=["Используйте approved2027 для поддерживаемых integer_sorting-шаблонов; legacy2026 остаётся без решателя."],
+            confidence=15)
     if chosen == 27:
         spec = get_task_spec(27, selected_exam)
         if spec.solver_family == "particle_clustering_legacy":

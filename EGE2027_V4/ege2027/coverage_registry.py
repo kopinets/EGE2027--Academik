@@ -18,7 +18,7 @@ _APPROVED = {
     13: "supported", 14: "supported", 15: "supported", 16: "supported",
     17: "helper_only", 18: "supported", 19: "partial", 20: "partial",
     21: "partial", 22: "file_partial", 23: "supported", 24: "file_partial",
-    25: "partial", 26: "not_ready", 27: "supported",
+    25: "partial", 26: "supported", 27: "supported",
 }
 _LEGACY = {**_APPROVED, 26: "not_ready", 27: "not_ready"}
 _PERSPECTIVE = {
@@ -125,9 +125,10 @@ _TASK_DATA = (
     (25, "Поиск чисел по маске или простым множителям", ["numeric_mask_divisibility", "semiprime_search"],
      "engine.solve_text (inline parameter extraction)", "solvers_v3.solve_task25_mask; solvers_v3.solve_task25_semiprimes",
      "tests.test_order25_expanded", "test_oracle_only", ["text"], "Поддерживаются маски с делимостью и отдельный поиск полупростых чисел."),
-    (26, "Обработка целочисленной информации с использованием сортировки", ["integer_sorting", "server_backup_log"],
-     "not_implemented", "not_implemented", "not_implemented", "not_implemented", ["text", "txt", "csv"],
-     "approved2027 и legacy2026: сортировка целочисленных данных без решателя. perspective: серверный журнал из перспективной модели ФИПИ-2027."),
+    (26, "Обработка целочисленной информации с использованием сортировки", ["integer_sorting"],
+     "task26_integer_sorting.parse_task26_condition", "task26_integer_sorting.solve_task26_integer_file",
+     "task26_integer_sorting.verify_task26_integer_bruteforce", "runtime_independent", ["text", "txt"],
+     "approved2027 поддерживает шесть явно распознаваемых параметризованных шаблонов: делимость суммы пар, ограничение разности пар, делимость произведения троек, экстремальная сумма пары, инверсии и элементы выше среднего. Это не универсальный решатель всех вариантов №26; legacy2026 остаётся not_ready, perspective использует отдельный server_backup_log."),
     (27, "Кластеризация частиц по кинетической энергии", ["particle_energy_clustering", "particle_clustering_legacy"],
      "solvers_v3.parse_task27", "solvers_v3.parse_task27; solvers_v3.solve_task27_particles",
      "tests.test_v3_new_tasks", "test_oracle_only", ["text", "ods", "xlsx", "csv"],
