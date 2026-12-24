@@ -1,4 +1,6 @@
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -32,6 +34,14 @@ class Task26ServerLogTests(unittest.TestCase):
             result = solve_task26(path)
             routed = solve_text("Задание №26. Сервер выполняет запросы на передачу данных и создаёт резервные копии.",
                                 26, str(path), exam="approved2027")
+            script = Path(__file__).resolve().parents[1] / "EGE2027.py"
+            cli_result = subprocess.run(
+                [sys.executable, str(script), "solve", "--task", "26", "--file", str(path),
+                 "--text", "Задание №26. Журнал запросов сервера и резервные копии.", "--plain"],
+                capture_output=True, text=True, encoding="utf-8", check=False,
+            )
+        self.assertEqual(cli_result.returncode, 0, cli_result.stderr)
+        self.assertIn("303 220000", cli_result.stdout)
         self.assertEqual(str(result.status), "solved")
         self.assertEqual(result.answer, "303 220000")
         self.assertEqual(routed.answer, "303 220000")

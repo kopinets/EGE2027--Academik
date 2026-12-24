@@ -590,7 +590,7 @@ def main() -> int:
     solve.add_argument("--task", default="AUTO", help="номер 1–27 или AUTO")
     solve.add_argument("--exam", choices=("2027", "approved2027", "legacy2026", "perspective", "auto"), default="2027", help="карта: approved2027 (по умолчанию), legacy2026 или perspective")
     solve.add_argument("--text", help="условие одной строкой; без него текст читается из stdin")
-    solve.add_argument("--data", help="файл входных данных для табличных/файловых задач")
+    solve.add_argument("--data", "--file", dest="data", help="файл входных данных для табличных/файловых задач")
     solve.add_argument("--sheet", help="имя листа ODS/XLSX")
     solve.add_argument("--show-parse", action="store_true", help="показать диагностический разбор условия до решения")
     solve.add_argument("--color", choices=("auto", "always", "never"), default=argparse.SUPPRESS)
