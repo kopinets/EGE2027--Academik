@@ -14,6 +14,11 @@ from pathlib import Path
 from typing import Any
 
 from .model import Solution, SolutionStatus
+from .solvers_v4_tasks import (
+    parse_task1_question,
+    solve_task1_graph,
+    verify_task1_uniqueness,
+)
 from .core import explain_code, verify_code
 from .ioformats import first_sheet_rows, read_odt_paragraphs
 from .numeric_coercion import to_finite_float
