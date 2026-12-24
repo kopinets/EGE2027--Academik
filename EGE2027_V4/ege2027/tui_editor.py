@@ -25,6 +25,8 @@ class TUIState:
     edit_mode: bool = False
     message: str = "Матрица пока не заполнена."
     error: str = ""
+    edit_buffer: str = ""
+    dirty: bool = False
 
     def __post_init__(self) -> None:
         if not self.matrix:
@@ -182,6 +184,196 @@ def handle_navigation(state: TUIState, key: object) -> bool:
     return state.cursor_pos != before_position
 
 
+def begin_edit(state: TUIState) -> bool:
+    """Начинает редактирование активной ячейки, степени или вопроса."""
+    if state.focus_area == "matrix":
+        row, column = state.cursor_pos
+        if row == column:
+            state.error = "Диагональ нельзя редактировать."
+            return False
+        value = state.matrix[row][column]
+        state.edit_buffer = "" if value is None else str(value)
+    elif state.focus_area == "degrees":
+        index = state.cursor_pos[0]
+        value = state.degrees[index]
+        state.edit_buffer = "" if value is None else str(value)
+    else:
+        state.edit_buffer = state.question
+        state.cursor_pos = (0, len(state.edit_buffer))
+    state.edit_mode = True
+    state.error = ""
+    state.message = "Редактирование: Enter — подтвердить, Esc — отменить."
+    return True
+
+
+def cancel_edit(state: TUIState) -> None:
+    """Отменяет ввод без изменения исходных данных."""
+    state.edit_mode = False
+    state.edit_buffer = ""
+    state.error = ""
+    state.message = "Изменения отменены."
+
+
+def apply_edit_character(state: TUIState, character: str) -> bool:
+    """Применяет один символ к буферу с проверкой допустимых символов."""
+    if not state.edit_mode:
+        return False
+    if character in {"BACKSPACE", "\b", "\x7f"}:
+        if state.edit_buffer:
+            state.edit_buffer = state.edit_buffer[:-1]
+            state.error = ""
+            return True
+        return False
+
+    if state.focus_area == "matrix":
+        if character == "-":
+            if not state.edit_buffer:
+                state.edit_buffer = "-"
+                state.error = ""
+                return True
+            state.error = "Для отсутствующей дороги сначала очистите ячейку."
+            return False
+        if not character.isdigit() or len(character) != 1:
+            state.error = "Только цифры или -."
+            return False
+        if state.edit_buffer == "-":
+            state.error = "Длина дороги не может быть отрицательной."
+            return False
+        if len(state.edit_buffer) >= 3:
+            state.error = "Слишком большое число: максимум 999."
+            return False
+        state.edit_buffer += character
+        state.error = ""
+        return True
+
+    if state.focus_area == "degrees":
+        if not character.isdigit() or len(character) != 1:
+            state.error = "Степень вершины: только цифры."
+            return False
+        if len(state.edit_buffer) >= 2:
+            state.error = "Степень вершины не может быть больше 99."
+            return False
+        state.edit_buffer += character
+        state.error = ""
+        return True
+
+    if len(character) != 1 or not character.isprintable():
+        state.error = "Недопустимый символ вопроса."
+        return False
+    state.edit_buffer += character
+    state.cursor_pos = (0, len(state.edit_buffer))
+    state.error = ""
+    return True
+
+
+def commit_edit(state: TUIState) -> bool:
+    """Проверяет и применяет буфер; неверное значение оставляет редактор открытым."""
+    raw = state.edit_buffer.strip()
+    if state.focus_area == "matrix":
+        row, column = state.cursor_pos
+        if row == column:
+            state.error = "Диагональ нельзя редактировать."
+            return False
+        if raw == "":
+            value: str | None = None
+        elif raw == "-":
+            value = "-"
+        elif raw.isdigit():
+            number = int(raw)
+            if number > 999:
+                state.error = "Слишком большое число: максимум 999."
+                return False
+            value = str(number)
+        else:
+            state.error = "Только цифры или -."
+            return False
+        state.matrix[row][column] = value
+        state.matrix[column][row] = value
+        if value == "0":
+            state.message = "Длина дороги 0 допустима; проверьте исходные данные."
+        else:
+            state.message = f"Ячейки П{row + 1}–П{column + 1} и П{column + 1}–П{row + 1} обновлены."
+    elif state.focus_area == "degrees":
+        index = state.cursor_pos[0]
+        if raw == "":
+            state.degrees[index] = None
+        elif raw.isdigit():
+            degree = int(raw)
+            if degree > state.size - 1:
+                state.error = f"Степень не может превышать {state.size - 1} для графа размера {state.size}."
+                return False
+            state.degrees[index] = str(degree)
+            state.message = f"Степень вершины {chr(65 + index)} сохранена."
+        else:
+            state.error = "Степень вершины: только цифры."
+            return False
+    else:
+        state.question = raw
+        state.cursor_pos = (0, len(state.question))
+        state.message = "Вопрос сохранён."
+    state.edit_mode = False
+    state.edit_buffer = ""
+    state.dirty = True
+    state.error = ""
+    return True
+
+
+def process_edit_key(state: TUIState, key: object) -> bool:
+    """Маршрутизирует Enter, Esc, Backspace и печатные клавиши в режиме редактирования."""
+    if not state.edit_mode:
+        return False
+    if key in (10, 13, "\n", "\r") or (
+        isinstance(key, int) and curses is not None and key == curses.KEY_ENTER
+    ):
+        return commit_edit(state)
+    if key in (27, "\x1b"):
+        cancel_edit(state)
+        return True
+    if key in (8, 127, "\b", "\x7f") or (
+        isinstance(key, int) and curses is not None and key == curses.KEY_BACKSPACE
+    ):
+        return apply_edit_character(state, "BACKSPACE")
+    if isinstance(key, str):
+        return apply_edit_character(state, key)
+    return False
+
+
+def validate_state(state: TUIState) -> list[str]:
+    """Проверяет заполненность, симметрию, степени и формальную допустимость графа."""
+    errors: list[str] = []
+    size = state.size
+    if len("ABCDEFGHIJKLMNOPQRSTUVWXYZ"[:size]) != size:
+        errors.append("Количество букв должно совпадать с количеством пунктов.")
+    for row in range(size):
+        for column in range(size):
+            value = state.matrix[row][column]
+            if row == column:
+                if value != "-":
+                    errors.append(f"Диагональ П{row + 1} должна быть '-'.")
+                continue
+            if value is None or value == "":
+                errors.append(f"Не заполнена ячейка П{row + 1}–П{column + 1}.")
+            if value != state.matrix[column][row]:
+                errors.append(f"Матрица несимметрична в ячейках П{row + 1}–П{column + 1}.")
+    numeric_degrees: list[int] = []
+    for index, value in enumerate(state.degrees):
+        if value is None or str(value).strip() == "":
+            errors.append(f"Не заполнена степень вершины {chr(65 + index)}.")
+            continue
+        if not str(value).isdigit():
+            errors.append(f"Степень вершины {chr(65 + index)} должна быть целым неотрицательным числом.")
+            continue
+        degree = int(value)
+        if degree > size - 1:
+            errors.append(f"Степень вершины {chr(65 + index)} превышает {size - 1}.")
+        numeric_degrees.append(degree)
+    if len(numeric_degrees) == size and sum(numeric_degrees) % 2:
+        errors.append("Сумма степеней вершин должна быть чётной.")
+    if not state.question.strip():
+        errors.append("Вопрос не заполнен.")
+    return errors
+
+
 def _draw_initial_screen(stdscr, state: TUIState) -> None:
     """Отрисовывает базовый экран; интерактивная навигация добавляется следующим этапом."""
     stdscr.erase()
@@ -224,10 +416,14 @@ def run_tui(
         _draw_initial_screen(stdscr, state)
         while True:
             _draw_initial_screen(stdscr, state)
-            key = stdscr.getch()
-            if key in (ord("q"), ord("Q"), 3):
+            key = stdscr.get_wch()
+            if state.edit_mode:
+                process_edit_key(state, key)
+                continue
+            if key in ("q", "Q", "\x03", 3):
                 return 0
-            if key in (10, 13, 27):
+            if key in ("\n", "\r", 10, 13):
+                begin_edit(state)
                 continue
             handle_navigation(state, key)
 

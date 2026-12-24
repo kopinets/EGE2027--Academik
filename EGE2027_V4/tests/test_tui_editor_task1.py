@@ -121,6 +121,145 @@ class Task1TUIStateTests(unittest.TestCase):
         handle_navigation(state, "\t")
         self.assertIn("degrees", state.message)
 
+    def test_edit_matrix_value_updates_both_directions(self):
+        from ege2027.tui_editor import begin_edit, apply_edit_character, commit_edit
+        state = create_state(4)
+        state.cursor_pos = (0, 1)
+        self.assertTrue(begin_edit(state))
+        apply_edit_character(state, "1")
+        apply_edit_character(state, "3")
+        self.assertTrue(commit_edit(state))
+        self.assertEqual(state.matrix[0][1], "13")
+        self.assertEqual(state.matrix[1][0], "13")
+
+    def test_editing_reverse_cell_updates_original_direction(self):
+        from ege2027.tui_editor import begin_edit, apply_edit_character, commit_edit
+        state = create_state(4)
+        state.cursor_pos = (1, 0)
+        begin_edit(state)
+        apply_edit_character(state, "8")
+        commit_edit(state)
+        self.assertEqual(state.matrix[0][1], "8")
+        self.assertEqual(state.matrix[1][0], "8")
+
+    def test_dash_is_a_symmetric_no_road_marker(self):
+        from ege2027.tui_editor import begin_edit, apply_edit_character, commit_edit
+        state = create_state(3)
+        state.matrix[0][1] = "12"
+        state.matrix[1][0] = "12"
+        state.cursor_pos = (0, 1)
+        begin_edit(state)
+        apply_edit_character(state, "BACKSPACE")
+        apply_edit_character(state, "BACKSPACE")
+        apply_edit_character(state, "-")
+        self.assertTrue(commit_edit(state))
+        self.assertEqual(state.matrix[0][1], "-")
+        self.assertEqual(state.matrix[1][0], "-")
+
+    def test_diagonal_cannot_enter_edit_mode(self):
+        from ege2027.tui_editor import begin_edit
+        state = create_state()
+        self.assertFalse(begin_edit(state))
+        self.assertFalse(state.edit_mode)
+        self.assertIn("Диагональ", state.error)
+
+    def test_letters_are_rejected_in_matrix_and_degree_fields(self):
+        from ege2027.tui_editor import begin_edit, apply_edit_character, switch_focus
+        state = create_state()
+        state.cursor_pos = (0, 1)
+        begin_edit(state)
+        self.assertFalse(apply_edit_character(state, "A"))
+        self.assertIn("Только цифры", state.error)
+        state.edit_mode = False
+        switch_focus(state)
+        begin_edit(state)
+        self.assertFalse(apply_edit_character(state, "x"))
+        self.assertIn("только цифры", state.error)
+
+    def test_values_above_999_are_rejected(self):
+        from ege2027.tui_editor import begin_edit, apply_edit_character
+        state = create_state(3)
+        state.cursor_pos = (0, 1)
+        begin_edit(state)
+        for digit in "999":
+            self.assertTrue(apply_edit_character(state, digit))
+        self.assertFalse(apply_edit_character(state, "1"))
+        self.assertIn("Слишком большое", state.error)
+
+    def test_negative_length_is_rejected(self):
+        from ege2027.tui_editor import begin_edit, apply_edit_character
+        state = create_state(3)
+        state.cursor_pos = (0, 1)
+        begin_edit(state)
+        apply_edit_character(state, "-")
+        self.assertFalse(apply_edit_character(state, "1"))
+        self.assertIn("отрицательной", state.error)
+
+    def test_zero_weight_is_allowed_with_warning(self):
+        from ege2027.tui_editor import begin_edit, apply_edit_character, commit_edit
+        state = create_state(3)
+        state.cursor_pos = (0, 1)
+        begin_edit(state)
+        apply_edit_character(state, "0")
+        self.assertTrue(commit_edit(state))
+        self.assertEqual(state.matrix[0][1], "0")
+        self.assertIn("0 допустима", state.message)
+
+    def test_degree_value_cannot_exceed_graph_size(self):
+        from ege2027.tui_editor import begin_edit, apply_edit_character, commit_edit, switch_focus
+        state = create_state(3)
+        switch_focus(state)
+        begin_edit(state)
+        apply_edit_character(state, "3")
+        self.assertFalse(commit_edit(state))
+        self.assertIn("не может превышать", state.error)
+        self.assertTrue(state.edit_mode)
+
+    def test_question_accepts_russian_unicode(self):
+        from ege2027.tui_editor import begin_edit, apply_edit_character, commit_edit, switch_focus
+        state = create_state()
+        switch_focus(state)
+        switch_focus(state)
+        begin_edit(state)
+        for char in "Найдите сумму дорог A-B и C-D":
+            self.assertTrue(apply_edit_character(state, char))
+        self.assertTrue(commit_edit(state))
+        self.assertEqual(state.question, "Найдите сумму дорог A-B и C-D")
+
+    def test_cancel_edit_keeps_original_value(self):
+        from ege2027.tui_editor import begin_edit, apply_edit_character, process_edit_key
+        state = create_state(3)
+        state.cursor_pos = (0, 1)
+        begin_edit(state)
+        apply_edit_character(state, "9")
+        process_edit_key(state, "\x1b")
+        self.assertFalse(state.edit_mode)
+        self.assertIsNone(state.matrix[0][1])
+
+    def test_validation_reports_empty_fields(self):
+        from ege2027.tui_editor import validate_state
+        errors = validate_state(create_state(3))
+        self.assertTrue(any("Не заполнена ячейка" in item for item in errors))
+        self.assertTrue(any("Не заполнена степень" in item for item in errors))
+        self.assertTrue(any("Вопрос не заполнен" in item for item in errors))
+
+    def test_validation_rejects_odd_degree_sum(self):
+        from ege2027.tui_editor import validate_state
+        state = create_state(3)
+        state.matrix = [["-", "1", "1"], ["1", "-", "1"], ["1", "1", "-"]]
+        state.degrees = ["1", "1", "1"]
+        state.question = "Найдите длину дороги A-B"
+        errors = validate_state(state)
+        self.assertTrue(any("чётной" in item for item in errors))
+
+    def test_validation_accepts_even_degree_sum_when_inputs_complete(self):
+        from ege2027.tui_editor import validate_state
+        state = create_state(3)
+        state.matrix = [["-", "1", "-"], ["1", "-", "2"], ["-", "2", "-"]]
+        state.degrees = ["1", "2", "1"]
+        state.question = "Найдите длину дороги A-B"
+        self.assertEqual(validate_state(state), [])
+
 
 if __name__ == "__main__":
     unittest.main()
