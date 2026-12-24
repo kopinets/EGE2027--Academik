@@ -10,7 +10,7 @@ class CatalogTests(unittest.TestCase):
     def test_statuses_are_explicit(self):
         self.assertEqual(
             set(CATALOG[n][1] for n in CATALOG),
-            {"supported", "partial", "file_partial", "helper_only", "not_ready"},
+            {"supported", "partial", "file_partial", "helper_only"},
         )
 
     def test_supported_approved2027_subset_includes_verified_tasks_16_and_18(self):
