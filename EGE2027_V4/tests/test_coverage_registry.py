@@ -1,0 +1,64 @@
+from pathlib import Path
+import unittest
+
+from ege2027.catalog import CATALOG, catalog_for_exam
+from ege2027.coverage_registry import (
+    ALLOWED_STATUSES,
+    EXAM_KEYS,
+    TASK_REGISTRY,
+    status_map_for_exam,
+    validate_registry,
+)
+from tools.generate_coverage_docs import render_coverage_markdown
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class CoverageRegistryTests(unittest.TestCase):
+    def test_all_27_positions_are_present(self):
+        self.assertEqual(sorted(TASK_REGISTRY), list(range(1, 28)))
+
+    def test_every_record_has_required_nonempty_fields(self):
+        self.assertEqual(validate_registry(), [])
+        for number, record in TASK_REGISTRY.items():
+            with self.subTest(task=number):
+                for key in ("subtypes", "parser", "solver", "verifier", "input_formats", "status", "description", "exam_years"):
+                    self.assertTrue(record[key], f"№{number}: {key} is empty")
+
+    def test_statuses_are_valid_for_each_exam_map(self):
+        for exam in EXAM_KEYS:
+            statuses = status_map_for_exam(exam)
+            self.assertEqual(sorted(statuses), list(range(1, 28)))
+            self.assertTrue(set(statuses.values()) <= ALLOWED_STATUSES)
+
+    def test_catalog_uses_registry_statuses(self):
+        self.assertEqual({n: pair[1] for n, pair in CATALOG.items()}, status_map_for_exam("approved2027"))
+        for exam in ("approved2027", "legacy2026", "perspective"):
+            catalog = catalog_for_exam(exam)
+            self.assertEqual({n: pair[1] for n, pair in catalog.items()}, status_map_for_exam(exam))
+
+    def test_existing_approved_supported_subset_is_preserved(self):
+        supported = {number for number, (_, status) in CATALOG.items() if status == "supported"}
+        self.assertEqual(supported, {3, 7, 9, 10, 11, 13, 14, 15, 16, 18, 23, 27})
+
+    def test_generated_coverage_document_is_current(self):
+        document = ROOT / "docs" / "COVERAGE_1_27.md"
+        self.assertTrue(document.exists())
+        self.assertEqual(document.read_text(encoding="utf-8"), render_coverage_markdown())
+
+    def test_legacy_manual_coverage_tables_are_removed(self):
+        docs = ROOT / "docs"
+        for name in ("COVERAGE.md", "EGE2027_MAP.md", "TEST_MATRIX_V4.md"):
+            with self.subTest(file=name):
+                self.assertFalse((docs / name).exists())
+
+    def test_unimplemented_approved_task_26_is_not_marked_supported(self):
+        record = TASK_REGISTRY[26]
+        self.assertEqual(record["solver"], "not_implemented")
+        self.assertEqual(record["status"], "not_ready")
+        self.assertEqual(record["verifier_kind"], "not_implemented")
+
+
+if __name__ == "__main__":
+    unittest.main()

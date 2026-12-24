@@ -1,49 +1,77 @@
-# Покрытие заданий ЕГЭ-2027 — V4 working branch
+# Реестр покрытия заданий ЕГЭ №1–27
 
-Статус относится только к перечисленным подтипам и форматам входных данных.
+Источник: `ege2027/coverage_registry.py`. Этот файл генерируется автоматически.
+Статусы относятся к перечисленным подтипам и форматам, а не ко всем вариантам номера.
 
-| № | Содержание | Статус V4 | Граница |
-|---:|---|---|---|
-| 1 | Сопоставление графов | helper_only | Изоморфизм явных матриц; извлечение из списка рёбер в тексте/CSV; картинки/OCR не реализованы |
-| 2 | Логика | partial | Ограниченные подтипы |
-| 3 | Реляционные БД | helper_only | Явные отношения, join, фильтры, агрегаты и loaders; извлечение схемы/ключей отсутствует |
-| 4 | Кодирование, Фано | partial | Поддержаны отдельные варианты |
-| 5 | Преобразование двоичной записи | helper_only | Синтетические параметризуемые правила; извлечение условия отсутствует |
-| 6 | Черепаха и геометрия | helper_only | F/B/R/L, точная геометрия, строгие внутренние целые точки; извлечение команд отсутствует |
-| 7 | Кодирование изображения/звука | partial | Отдельные расчётные подтипы |
-| 8 | Комбинаторика | partial | Нумерация слов в типовых ограничениях |
-| 9 | Электронные таблицы | file_partial | CSV/TSV/ODS/XLSX в ограниченном подтипе |
-| 10 | ODT, глава II | file_partial | Подсчёт слова в заданном разделе |
-| 11 | Информационный объём | partial | Отдельные прямые/обратные расчёты |
-| 12 | Исполнитель «Редактор» | helper_only | Parser команд ЗАМЕНИТЬ, ordered executor, независимая трасса и codegen; нет полноценного E2E |
-| 13 | IPv4 и маска | partial | Адрес сети и проверка маски |
-| 14 | Системы счисления | partial | Типовые подтипы |
-| 15 | Логика с делимостью | partial | DEL и интервал |
-| 16 | Рекуррентные функции | helper_only | Графовый движок нескольких функций, несколько баз, Fraction/floor, full/window/analytic; golden T1–T6 и codegen отсутствуют |
-| 17 | Файловая последовательность | helper_only | Потоковые пары/тройки, условие делимости суммы, brute verifier и codegen; извлечение условия отсутствует |
-| 18 | Робот на сетке | helper_only | DP min/max/count с запретами клеток/рёбер; независимый перебор; загрузчик исходных стен отсутствует |
-| 19–21 | Теория игр | partial | Типовая модель двух куч |
-| 22 | Параллельные процессы | file_partial | ODS/XLSX/CSV/TSV/TXT |
-| 23 | Исполнитель «Прибавь 1 / Поменяй местами» | partial | Типовой монотонный DP |
-| 24 | Арифметическая строка | file_partial | DFA для указанной грамматики |
-| 25 | Делители и маски | partial | Отдельные подтипы |
-| 26 | Журнал сервера | file_partial | TXT заданного формата |
-| 27 | Кластеризация частиц | file_partial | Табличные текстовые форматы |
+| № | Семейство approved2027 | Подтипы | Форматы | 2027 | 2026 | perspective | verifier | Годы с картой |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | Сопоставление дорожного графа и таблицы расстояний | weighted_graph_mapping | text, edge_list, distance_matrix | helper_only | helper_only | helper_only | runtime_independent | 2026, 2027 |
+| 2 | Логическая функция и фрагмент таблицы истинности | truth_table_column_order | text, truth_table_fragment | partial | partial | partial | test_oracle_only | 2026, 2027 |
+| 3 | Реляционная база данных и связанные таблицы | relational_join_aggregate | text, csv, ods, xlsx | supported | supported | helper_only | runtime_independent | 2026, 2027 |
+| 4 | Кодирование по условию Фано | binary_prefix_code | text | partial | partial | partial | test_oracle_only | 2026, 2027 |
+| 5 | Условное преобразование троичной записи | ternary_transform | text | helper_only | helper_only | helper_only | test_oracle_only | 2026, 2027 |
+| 6 | Черепаха: периметр объединённых нарисованных отрезков | turtle_perimeter | text | helper_only | helper_only | helper_only | test_oracle_only | 2026, 2027 |
+| 7 | Объём звуковой или графической информации | audio_information_volume, image_information_volume, data_transfer_time | text | supported | supported | partial | test_oracle_only | 2026, 2027 |
+| 8 | Комбинаторика и нумерация слов | word_index | text | partial | partial | partial | test_oracle_only | 2026, 2027 |
+| 9 | Обработка строк электронной таблицы | spreadsheet_row_filter | text, ods, xlsx, csv, tsv, txt | supported | supported | file_partial | test_oracle_only | 2026, 2027 |
+| 10 | Информационный поиск в текстовом документе | document_chapter_word_count | text, odt | supported | supported | partial | test_oracle_only | 2026, 2027 |
+| 11 | Информационный объём и мощность алфавита | alphabet_capacity_or_storage | text | supported | supported | partial | test_oracle_only | 2026, 2027 |
+| 12 | Исполнение алгоритма фиксированного исполнителя — строковый редактор | string_editor, turing_machine | text, structured_transition_table | helper_only | helper_only | helper_only | runtime_independent | 2026, 2027 |
+| 13 | IPv4: определение адреса сети по IP-адресу и маске | ipv4_network_address, number_executor_count | text | supported | supported | partial | test_oracle_only | 2026, 2027 |
+| 14 | Позиционные системы счисления | base_conversion, count_digits_by_value, unknown_digit_divisibility | text | supported | supported | partial | test_oracle_only | 2026, 2027 |
+| 15 | Логические выражения с делимостью и интервалом | divisibility_predicate, logic_inequality | text | supported | supported | partial | test_oracle_only | 2026, 2027 |
+| 16 | Рекуррентные функции и вычисление значения | recurrence, coupled_recurrence_system | text | supported | supported | helper_only | test_oracle_only | 2026, 2027 |
+| 17 | Пары элементов последовательности из файла | sequence_windows | text, txt, csv | helper_only | helper_only | helper_only | runtime_independent | 2026, 2027 |
+| 18 | Робот на поле с внутренними стенами | robot_grid | text, ods | supported | supported | helper_only | runtime_independent | 2026, 2027 |
+| 19 | Теория игр: выигрыш первым ходом | two_heap_game_first_move | text | partial | partial | partial | test_oracle_only | 2026, 2027 |
+| 20 | Теория игр: гарантированная победа вторым ходом | two_heap_game_second_move | text | partial | partial | partial | test_oracle_only | 2026, 2027 |
+| 21 | Теория игр: стратегия при любом ходе соперника | two_heap_game_strategy | text | partial | partial | partial | test_oracle_only | 2026, 2027 |
+| 22 | Параллельные процессы и зависимости | process_schedule | text, csv, ods, xlsx | file_partial | file_partial | file_partial | test_oracle_only | 2026, 2027 |
+| 23 | Анализ выполнения алгоритма / числовой исполнитель | number_executor_count, weighted_dag_shortest_path | text, edge_list | supported | supported | not_ready | test_oracle_only | 2026, 2027 |
+| 24 | Максимальный корректный арифметический фрагмент строки | longest_valid_arithmetic_fragment | text, txt | file_partial | file_partial | file_partial | test_oracle_only | 2026, 2027 |
+| 25 | Поиск чисел по маске или простым множителям | numeric_mask_divisibility, semiprime_search | text | partial | partial | partial | test_oracle_only | 2026, 2027 |
+| 26 | Обработка целочисленной информации с использованием сортировки | integer_sorting, server_backup_log | text, txt, csv | not_ready | not_ready | file_partial | not_implemented | 2026, 2027 |
+| 27 | Кластеризация частиц по кинетической энергии | particle_energy_clustering, particle_clustering_legacy | text, ods, xlsx, csv | supported | not_ready | file_partial | test_oracle_only | 2026, 2027 |
 
-## Фаза 4 — файловые форматы
+## Контракт проверок
 
-В `ioformats.py` реализованы ODS repeat caps/trailing-empty trimming; XLSX sharedStrings/inlineStr, formula/cache, boolean/error/date, merged ranges, dimension и multi-sheet; CSV/TSV/TXT sniffing, UTF-8 BOM/UTF-16/cp1251 и точные числовые значения; structured errors для повреждённых архивов.
+- `runtime_independent` — отдельная проверочная процедура в runtime-коде.
+- `test_oracle_only` — независимые ожидаемые значения/эталонные случаи в тестах; отдельный runtime-verifier не заявлен.
+- `not_implemented` — независимая проверка отсутствует.
 
-**S10 PARTIAL:** regression fixtures добавлены, но целевой и полный прогоны, round-trip/property tests и аудит всех edge cases ещё не подтверждены.
+## Границы годового покрытия
 
-## Фаза 5 / S1–S8
+В репозитории есть карты `legacy2026`, `approved2027` и `perspective`. Нормативная карта 2025 года и E2E-доказательства по всем 27 номерам за 2025 год не обнаружены. Поэтому у каждой записи `exam_years=[2026, 2027]`, `unverified_years=[2025]`.
+`perspective` — отдельная проектная карта подтипов, а не подтверждение нормативного варианта конкретного года.
 
-Вычислительные helpers для №1/3/5/6/12/16/17/18 остаются `helper_only`, пока нет полного извлечения параметров, E2E и codegen-exec. №12 — строковый «Редактор»; машина Тьюринга только legacy.
+## Известные ограничения
 
-## S9 — I5/I6
+- №1: Ввод схемы поддерживается структурированным текстом; полноценный графический импорт не заявлен.
+- №2: Покрытие ограничено распознаваемыми логическими выражениями и фрагментами таблицы.
+- №3: Автоматический разбор произвольной схемы и всех связей между таблицами не подтверждён.
+- №4: Поддерживается проверенное подмножество формулировок и ограничений кодов.
+- №5: Подтверждён троичный подтип; другие варианты преобразования требуют отдельной реализации.
+- №6: Поддерживается описанный набор команд и подсчёт уникальных нарисованных отрезков.
+- №7: Статус покрывает перечисленные аудио-, графические и передаточные подтипы, а не любые задачи на информацию.
+- №8: Поддерживается ограниченное подмножество ограничений на слова и их порядок.
+- №9: Проверен конкретный контракт строк с пятью числами; универсальная схема произвольной книги не заявляется.
+- №10: Это approved2027/legacy2026 подтип. В perspective №10 является задачей IPv4.
+- №11: Поддерживаются проверенные подтипы хранения идентификаторов и мощности алфавита.
+- №12: В approved2027 реализован строковый редактор. Машина Тьюринга относится к perspective и не подключена в CLI.
+- №13: В perspective №13 — числовой исполнитель; основной approved2027 подтип — IPv4.
+- №14: Подтверждены отдельные подтипы точной целочисленной арифметики и поиска цифры/параметра.
+- №15: Поддерживается параметризованное подмножество предикатов; произвольные кванторы не заявляются.
+- №16: Проверено сопряжённое рекуррентное семейство и отдельный старый подтип; не все возможные системы.
+- №17: Есть потоковое вычислительное ядро и brute-force verifier, но №17 не маршрутизирован в engine.solve_text.
+- №18: Работает ODS-конвейер; отдельный TUI для №18 не требуется.
+- №19: Поддерживаются отдельные контракты игры с двумя кучами.
+- №20: Поддерживаются отдельные контракты игры с двумя кучами.
+- №21: Поддерживаются отдельные контракты игры с двумя кучами.
+- №22: Файловый подтип реализован; сложные зависимости и граничные модели требуют расширения.
+- №23: В approved2027 поддерживается числовой исполнитель. Weighted DAG — отдельный perspective-подтип без engine solver.
+- №24: Конечный автомат реализует описанную грамматику; не все виды арифметических выражений.
+- №25: Поддерживаются маски с делимостью и отдельный поиск полупростых чисел.
+- №26: В approved2027 решатель сортировки отсутствует. Серверный лог относится к perspective и не подменяет №26.
+- №27: approved2027 использует однострочный контракт; legacy2026 — отдельный двухстрочный, пока unsupported.
 
-AST-аудитор `tools/audit_numeric_recursion.py` выявляет кандидатов на float/division и опасные setrecursionlimit. Полный скан и ручная классификация не выполнены; I5/I6 не закрыты.
-
-## S11 — codegen sanitizer
-
-Добавлены `ege2027/codegen.py` и `tests/test_codegen_sanitizer.py`. Санитайзер нормализует нумерованные строки и отступы, затем требует AST allowlist и успешный compile. Запрещённые импорты и dynamic execution отклоняются, а не удаляются. Проверка исполняемого результата делегируется существующему `verify_code`. Целевой тест pending-T1/T3.
+Сводка не заменяет полный T3 и доказательство решения каждого реального варианта.

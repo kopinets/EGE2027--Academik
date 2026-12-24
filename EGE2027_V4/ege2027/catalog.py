@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from .exam_map import get_exam_map, normalize_exam
+from .coverage_registry import status_map_for_exam
 
 
 LABELS = {
@@ -12,38 +13,19 @@ LABELS = {
     "not_ready": "решатель отсутствует; номер не заявлен как поддерживаемый",
 }
 
-_STATUS_APPROVED_2027 = {
-    1: "helper_only", 2: "partial", 3: "supported", 4: "partial",
-    5: "helper_only", 6: "helper_only", 7: "supported", 8: "partial",
-    9: "supported", 10: "supported", 11: "supported", 12: "helper_only",
-    13: "supported", 14: "supported", 15: "supported", 16: "supported",
-    17: "helper_only", 18: "supported", 19: "partial", 20: "partial",
-    21: "partial", 22: "file_partial", 23: "supported", 24: "file_partial",
-    25: "partial", 26: "not_ready", 27: "supported",
-}
-_STATUS_2027 = _STATUS_APPROVED_2027  # compatibility alias
-_STATUS_LEGACY_2026 = {**_STATUS_APPROVED_2027, 27: "not_ready"}
-_STATUS_PERSPECTIVE = {
-    1: "helper_only", 2: "partial", 3: "helper_only", 4: "partial",
-    5: "helper_only", 6: "helper_only", 7: "partial", 8: "partial",
-    9: "file_partial", 10: "partial", 11: "partial", 12: "helper_only",
-    13: "partial", 14: "partial", 15: "partial", 16: "helper_only",
-    17: "helper_only", 18: "helper_only", 19: "partial", 20: "partial",
-    21: "partial", 22: "file_partial", 23: "not_ready", 24: "file_partial",
-    25: "partial", 26: "file_partial", 27: "file_partial",
-}
+# Совместимые имена словарей оставлены; источником значений теперь является реестр.
+_STATUS_APPROVED_2027 = status_map_for_exam("approved2027")
+_STATUS_2027 = _STATUS_APPROVED_2027
+_STATUS_LEGACY_2026 = status_map_for_exam("legacy2026")
+_STATUS_PERSPECTIVE = status_map_for_exam("perspective")
 
 
 def catalog_for_exam(exam: str = "2027") -> dict[int, tuple[str, str]]:
-    """Строит каталог из карты, не дублируя названия заданий вручную."""
+    """Строит прежний формат каталога, получая статусы из единого реестра."""
     normalized = normalize_exam(exam)
     resolved = "2027" if normalized == "auto" else normalized
     specs = get_exam_map(resolved)
-    statuses = (
-        _STATUS_PERSPECTIVE if resolved == "perspective"
-        else _STATUS_LEGACY_2026 if resolved == "legacy2026"
-        else _STATUS_APPROVED_2027
-    )
+    statuses = status_map_for_exam(resolved)
     return {number: (spec.title, statuses[number]) for number, spec in specs.items()}
 
 
