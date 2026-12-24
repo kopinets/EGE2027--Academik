@@ -172,7 +172,7 @@ def resolve_exam(
         return selected, None, marker
     if selected == "auto":
         return marker or "2027", None, marker
-    if (marker == "2027" and selected == "legacy2026" and number == 26
+    if (marker == "2027" and selected == "legacy2026" and _explicit_number(text, task_hint) == 26
             and "журнал" in text.lower() and ("сервер" in text.lower() or "резервн" in text.lower())):
         return None, "Серверный журнал из демоверсии 2027 относится к карте approved2027; legacy2026 использует отдельный числовой подтип №26.", marker
     if marker == "perspective" and selected != "perspective":
