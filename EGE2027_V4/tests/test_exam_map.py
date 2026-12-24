@@ -27,8 +27,8 @@ class ExamMapTests(unittest.TestCase):
                     TASKS_APPROVED_2027[number],
                 )
 
-    def test_approved_and_legacy_share_content_map_through_task25(self):
-        for number in range(1, 26):
+    def test_approved_and_legacy_share_content_map_through_task26(self):
+        for number in range(1, 27):
             with self.subTest(task=number):
                 self.assertEqual(
                     get_task_spec(number, "approved2027").solver_family,
@@ -37,7 +37,7 @@ class ExamMapTests(unittest.TestCase):
 
     def test_approved_numbering_for_moved_families(self):
         expected = {10: "odt_word_count", 12: "string_editor", 13: "ipv4_network_address",
-                    23: "number_executor_count", 26: "server_backup_log"}
+                    23: "number_executor_count", 26: "integer_sorting"}
         for number, family in expected.items():
             with self.subTest(task=number):
                 self.assertEqual(get_task_spec(number, "approved2027").solver_family, family)
@@ -57,7 +57,7 @@ class ExamMapTests(unittest.TestCase):
         self.assertEqual(detect_exam_from_markers("Задание №13. IP-адрес и маска сети"), "2027")
         self.assertEqual(detect_exam_from_markers("Задание №13. Исполнитель: Прибавь 1 и Поменяй местами"), "perspective")
         self.assertEqual(detect_exam_from_markers("Задание №23. Исполнитель: Прибавь 1 и Поменяй местами"), "2027")
-        self.assertEqual(detect_exam_from_markers("Задание №26. Журнал запросов сервера и резервные копии"), "2027")
+        self.assertEqual(detect_exam_from_markers("Задание №26. Журнал запросов сервера и резервные копии"), "perspective")
         selected, error, _ = resolve_exam("Задание №26. Журнал запросов сервера и резервные копии", "legacy2026")
         self.assertIsNone(selected)
         self.assertIsNotNone(error)

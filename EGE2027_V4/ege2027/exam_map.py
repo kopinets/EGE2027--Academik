@@ -51,11 +51,11 @@ _APPROVED_OVERRIDES: dict[int, TaskSpec] = {
     12: TaskSpec(12, "Исполнение алгоритма фиксированного исполнителя (строковый редактор — поддерживаемый подтип)", ("condition_text",), "итоговая строка или её характеристика", "string_editor"),
     13: TaskSpec(13, "IPv4: определение адреса сети по IP-адресу и маске подсети", ("condition_text",), "сумма октетов адреса сети", "ipv4_network_address"),
     23: TaskSpec(23, "Анализ выполнения алгоритма / числовой исполнитель", ("condition_text",), "количество программ или результат выполнения", "number_executor_count"),
-    26: TaskSpec(26, "Журнал запросов сервера и резервные копии", ("condition_text", "txt"), "идентификатор и сумма двух копий", "server_backup_log"),
+    26: TaskSpec(26, "Обработка целочисленной информации с использованием сортировки", ("condition_text", "txt_or_csv"), "результат обработки файла целых чисел", "integer_sorting"),
 }
 
-# approved2027 is the default KIM map. legacy2026 retains its own integer-sorting
-# contract for №26; perspective remains a separate project map.
+# approved2027 is the default KIM map. _BASE is preserved as the perspective map:
+# it contains Turing №12, number executor №13, weighted DAG №23 and server log №26.
 TASKS_PERSPECTIVE: Mapping[int, TaskSpec] = dict(_BASE)
 TASKS_2027: Mapping[int, TaskSpec] = {**_BASE, **_APPROVED_OVERRIDES}
 TASKS_APPROVED_2027: Mapping[int, TaskSpec] = TASKS_2027
@@ -113,7 +113,7 @@ def _explicit_number(text: str, task_hint: int | None) -> int | None:
 
 
 def detect_exam_from_markers(text: str, task_hint: int | None = None) -> str | None:
-    """Определяет карту по уникальным семействам; legacy2026 отличается контрактами №26–27."""
+    """Определяет карту по уникальным семействам; legacy2026 отличается контрактом №27."""
     value = text.lower().replace("ё", "е")
     number = _explicit_number(text, task_hint)
 
@@ -145,7 +145,7 @@ def detect_exam_from_markers(text: str, task_hint: int | None = None) -> str | N
 
     server_log_marker = "журнал" in value and ("сервер" in value or "резервн" in value)
     if server_log_marker and number == 26:
-        return "2027"
+        return "perspective"
 
     approved_document = (
         bool(re.search(r"\.odt\b|\bodt\b|\bодт\b|глава\s+ii", value))
@@ -163,7 +163,7 @@ def resolve_exam(
     exam: str = "2027",
     task_hint: int | None = None,
 ) -> tuple[str | None, str | None, str | None]:
-    """Выбирает одну из трёх карт; legacy2026 отличается контрактом №27."""
+    """Выбирает одну из трёх карт; server-backup №26 относится к perspective."""
     selected = normalize_exam(exam)
     marker = detect_exam_from_markers(text, task_hint)
     if marker == "ambiguous":

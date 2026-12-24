@@ -18,7 +18,7 @@ _APPROVED = {
     13: "supported", 14: "supported", 15: "supported", 16: "supported",
     17: "helper_only", 18: "supported", 19: "partial", 20: "partial",
     21: "partial", 22: "file_partial", 23: "supported", 24: "file_partial",
-    25: "partial", 26: "supported", 27: "supported",
+    25: "partial", 26: "not_ready", 27: "supported",
 }
 _LEGACY = {**_APPROVED, 26: "not_ready", 27: "not_ready"}
 _PERSPECTIVE = {
@@ -28,7 +28,7 @@ _PERSPECTIVE = {
     13: "partial", 14: "partial", 15: "partial", 16: "helper_only",
     17: "helper_only", 18: "helper_only", 19: "partial", 20: "partial",
     21: "partial", 22: "file_partial", 23: "not_ready", 24: "file_partial",
-    25: "partial", 26: "file_partial", 27: "file_partial",
+    25: "partial", 26: "supported", 27: "file_partial",
 }
 
 # number, description, subtypes, parser, solver, verifier, verifier_kind, formats, notes
@@ -125,10 +125,9 @@ _TASK_DATA = (
     (25, "Поиск чисел по маске или простым множителям", ["numeric_mask_divisibility", "semiprime_search"],
      "engine.solve_text (inline parameter extraction)", "solvers_v3.solve_task25_mask; solvers_v3.solve_task25_semiprimes",
      "tests.test_order25_expanded", "test_oracle_only", ["text"], "Поддерживаются маски с делимостью и отдельный поиск полупростых чисел."),
-    (26, "Журнал запросов сервера и резервные копии", ["server_backup_log"],
-     "task26_server_log.parse_task26_line", "task26_server_log.solve_task26",
-     "task26_server_log.verify_task26_bruteforce", "runtime_independent", ["txt"],
-     "approved2027 реализует серверный журнал из демоверсии ФИПИ-2027. В legacy2026 остаётся отдельный подтип сортировки без решателя; perspective сохраняет серверный журнал как отдельную карту."),
+    (26, "Обработка целочисленной информации с использованием сортировки", ["integer_sorting", "server_backup_log"],
+     "not_implemented", "not_implemented", "not_implemented", "not_implemented", ["text", "txt", "csv"],
+     "approved2027 и legacy2026: сортировка целочисленных данных без решателя. perspective: серверный журнал из перспективной модели ФИПИ-2027."),
     (27, "Кластеризация частиц по кинетической энергии", ["particle_energy_clustering", "particle_clustering_legacy"],
      "solvers_v3.parse_task27", "solvers_v3.parse_task27; solvers_v3.solve_task27_particles",
      "tests.test_v3_new_tasks", "test_oracle_only", ["text", "ods", "xlsx", "csv"],
@@ -148,9 +147,10 @@ _PERSPECTIVE_OVERRIDES = {
     23: {"subtypes": ["weighted_dag_shortest_path"], "parser": "not_routed",
          "solver": "solvers_v3.solve_weighted_dag_file_helper (engine returns unsupported)",
          "input_formats": ["text", "edge_list"], "description": "Кратчайший путь во взвешенном ориентированном DAG"},
-    26: {"subtypes": ["server_backup_log"], "parser": "solvers_v3.solve_task26_file",
-         "solver": "solvers_v3.solve_task26_file", "input_formats": ["text", "txt", "csv"],
-         "description": "Журнал запросов сервера и резервные копии"},
+    26: {"subtypes": ["server_backup_log"], "parser": "task26_server_log.parse_task26_line",
+         "solver": "task26_server_log.solve_task26", "verifier": "task26_server_log.verify_task26_bruteforce",
+         "verifier_kind": "runtime_independent", "input_formats": ["txt"],
+         "description": "Журнал запросов сервера и резервные копии (перспективная модель ФИПИ-2027)"},
 }
 
 TASK_REGISTRY: dict[int, dict[str, object]] = {}
@@ -182,7 +182,7 @@ for _row in _TASK_DATA:
         "notes": notes,
     }
 
-# В legacy2026 №26 остаётся отдельным неподдержанным контрактом сортировки.
+# В approved2027 и legacy2026 №26 остаётся неподдержанным контрактом сортировки.
 TASK_REGISTRY[26]["exam_variants"]["legacy2026"] = {
     "subtypes": ["integer_sorting"],
     "parser": "not_implemented",

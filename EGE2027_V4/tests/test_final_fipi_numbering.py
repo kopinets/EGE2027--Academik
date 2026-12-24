@@ -58,10 +58,9 @@ class FinalFipiNumberingTests(unittest.TestCase):
         executor = solve_text("Задание №23. Исполнитель: Прибавь 1 и Поменяй местами цифры десятков и единиц. Сколько программ переводят 100 в 141?", 23, exam="approved2027")
         self.assertEqual(executor.status, "solved")
         self.assertEqual(executor.answer, 16)
-        server_log = solve_text("Задание №26. Журнал запросов сервера и резервные копии.", 26, exam="approved2027")
-        self.assertEqual(server_log.status, "needs_input")
-        self.assertEqual(server_log.family, "server_log")
-        self.assertIn("журнал", " ".join(server_log.missing).lower())
+        sorting = solve_text("Задание №26. Обработайте файл целочисленной последовательности с сортировкой.", 26, exam="approved2027")
+        self.assertEqual(sorting.status, "unsupported")
+        self.assertEqual(sorting.family, "integer_file_processing")
 
     def test_legacy_task10_remains_odt_word_count(self):
         text = "Задание №10. В файле Поединок.odt найдите количество отдельного слова и в главе II."
@@ -143,7 +142,7 @@ class FinalFipiNumberingTests(unittest.TestCase):
         self.assertIn("исполнител", CATALOG[12][0].lower())
         self.assertIn("IPv4", CATALOG[13][0])
         self.assertIn("исполнител", CATALOG[23][0].lower())
-        self.assertIn("журнал", CATALOG[26][0].lower())
+        self.assertIn("сортиров", CATALOG[26][0].lower())
 
     def test_legacy_task27_does_not_use_2027_one_line_solver(self):
         text = "Задание №27. Кластеризация частиц по кинетической энергии."

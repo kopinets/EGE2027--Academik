@@ -197,7 +197,7 @@ class TaskIRParaphraseCorpusTests(unittest.TestCase):
                 irs = [
                     classify_task_ir(
                         f"В формулировке задания №{task_number}: {phrase}",
-                        exam="approved2027",
+                        exam=("perspective" if expected_subtype == "server_backup_log" else "approved2027"),
                     )
                     for phrase in paraphrases
                 ]

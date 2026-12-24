@@ -41,7 +41,7 @@ class CoverageRegistryTests(unittest.TestCase):
 
     def test_existing_approved_supported_subset_is_preserved(self):
         supported = {number for number, (_, status) in CATALOG.items() if status == "supported"}
-        self.assertEqual(supported, {3, 7, 9, 10, 11, 13, 14, 15, 16, 18, 23, 26, 27})
+        self.assertEqual(supported, {3, 7, 9, 10, 11, 13, 14, 15, 16, 18, 23, 27})
 
     def test_generated_coverage_document_is_current(self):
         document = ROOT / "docs" / "COVERAGE_1_27.md"
@@ -54,14 +54,18 @@ class CoverageRegistryTests(unittest.TestCase):
             with self.subTest(file=name):
                 self.assertFalse((docs / name).exists())
 
-    def test_task26_server_log_is_supported_in_approved2027_only(self):
+    def test_task26_server_log_is_supported_only_in_perspective(self):
         record = TASK_REGISTRY[26]
-        self.assertEqual(record["solver"], "task26_server_log.solve_task26")
-        self.assertEqual(record["status"], "supported")
-        self.assertEqual(record["verifier"], "task26_server_log.verify_task26_bruteforce")
+        self.assertEqual(record["solver"], "not_implemented")
+        self.assertEqual(record["status"], "not_ready")
+        approved = get_task_coverage(26, "approved2027")
         legacy = get_task_coverage(26, "legacy2026")
+        perspective = get_task_coverage(26, "perspective")
+        self.assertEqual(approved["status"], "not_ready")
         self.assertEqual(legacy["status"], "not_ready")
-        self.assertEqual(legacy["solver"], "not_implemented")
+        self.assertEqual(perspective["status"], "supported")
+        self.assertEqual(perspective["solver"], "task26_server_log.solve_task26")
+        self.assertEqual(perspective["verifier"], "task26_server_log.verify_task26_bruteforce")
 
     def test_task1_tui_ods_and_unique_verifier_are_registered(self):
         record = TASK_REGISTRY[1]
