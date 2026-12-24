@@ -52,6 +52,16 @@ class Task26IntegerSortingTests(unittest.TestCase):
         self.assertEqual(result.answer, "13")
         self.assertTrue(verify_task26_integer_bruteforce(values, kind, params, 13))
 
+    def test_zero_difference_counts_only_equal_values(self):
+        values = [7, 7, 5, 5, 1]
+        kind, params = parse_task26_condition(
+            "Найдите количество пар элементов, разность которых не превышает 0."
+        )
+        self.assertEqual(params["max_difference"], 0)
+        result = solve_task26_integer(values, kind, params)
+        self.assertEqual(result.answer, "2")
+        self.assertTrue(verify_task26_integer_bruteforce(values, kind, params, 2))
+
     def test_triples_product_divisible_by_k(self):
         values = [2, 3, 4, 6, 9, 10, 12, 15]
         kind, params = parse_task26_condition("Найдите количество троек элементов, произведение которых кратно 12.")

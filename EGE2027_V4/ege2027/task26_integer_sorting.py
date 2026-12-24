@@ -40,7 +40,10 @@ def _parameter(text: str, pattern: str, name: str) -> int:
     if not match:
         raise ValueError(f"В условии не найдено числовое значение параметра {name}.")
     value = int(match.group(1))
-    if value <= 0:
+    if name == "D":
+        if value < 0:
+            raise ValueError("Параметр D не может быть отрицательным.")
+    elif value <= 0:
         raise ValueError(f"Параметр {name} должен быть положительным.")
     return value
 
