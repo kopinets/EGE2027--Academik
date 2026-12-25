@@ -21,6 +21,7 @@ from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, pa
                          solve_task24_file, solve_task25_mask, solve_task25_semiprimes,
                          parse_task27, parse_task5_ternary_transform, parse_task6_turtle_perimeter,
                          solve_task9_seven_sum_file)
+from .task24_radix18 import solve_task24_radix18_file
 from .task26_server_log import solve_task26 as solve_task26_file
 from .task26_integer_sorting import solve_task26_integer_file
 from .task16_recurrence_system import parse_task16_recurrence_system
@@ -81,6 +82,8 @@ def _detect_task_legacy(text: str, exam: str = "2027") -> int | None:
         if "вторым ходом независимо" in t or "втором ходе независимо" in t: return 20
         if "первым или вторым" in t and "первым ходом" in t: return 21
         return 19
+    if ("18-рич" in t or "восемнадцат" in t) and ("разделител" in t or "подстрок" in t or "a-h" in t):
+        return 24
     if "корректным арифметическим выражением" in t and ("ведущ" in t or "непрерывной последовательности" in t): return 24
     if "маской числа" in t or ("делящ" in t and "маск" in t): return 25
     if "простых множител" in t and "16" in t: return 25
@@ -378,7 +381,10 @@ def _classify_subtype(
                 subtype, confidence = "executor_program_count", 90
                 features.append("monotone_state_dp")
     elif task_number == 24:
-        if "арифметическ" in value and ("непрерыв" in value or "корректн" in value):
+        if ("18-рич" in value or "восемнадцат" in value) and ("разделител" in value or "подстрок" in value or "a-h" in value):
+            subtype, confidence = "radix18_delimited_maximum_substring", 94
+            features.extend(("radix18", "delimiter_segments", "maximum_numeric_value"))
+        elif "арифметическ" in value and ("непрерыв" in value or "корректн" in value):
             subtype, confidence = "longest_valid_arithmetic_fragment", 84
             features.extend(("string_automaton", "longest_fragment"))
     elif task_number == 25:
@@ -619,6 +625,20 @@ def solve_text(
         result.task = 23
         return result
     if chosen == 24:
+        normalized_24 = text.casefold().replace("ё", "е")
+        is_radix18_variant = (
+            ("18-рич" in normalized_24 or "восемнадцат" in normalized_24)
+            and ("разделител" in normalized_24 or "подстрок" in normalized_24 or "a-h" in normalized_24)
+        )
+        if is_radix18_variant:
+            if not data_file:
+                return Solution(24, "string_analysis", "radix18_delimited_maximum_substring", "needs_input",
+                    missing=["Путь к TXT-файлу с символами 0-9,A-Z"], confidence=70)
+            try:
+                return solve_task24_radix18_file(data_file)
+            except (OSError, ValueError) as exc:
+                return Solution(24, "string_analysis", "radix18_delimited_maximum_substring", "needs_input",
+                    warnings=[str(exc)], missing=["Проверьте кодировку и состав символов файла"], confidence=0)
         return solve_task24_file(data_file) if data_file else Solution(24, "string_analysis", "longest_valid_arithmetic_fragment", "needs_input",
             missing=["Путь к текстовому файлу со строкой"], confidence=70)
     if chosen == 25:

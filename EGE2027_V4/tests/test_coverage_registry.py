@@ -70,6 +70,14 @@ class CoverageRegistryTests(unittest.TestCase):
         self.assertEqual(perspective["solver"], "task26_server_log.solve_task26")
         self.assertEqual(perspective["verifier"], "task26_server_log.verify_task26_bruteforce")
 
+    def test_task24_radix18_file_subtype_has_runtime_verifier(self):
+        record = TASK_REGISTRY[24]
+        self.assertIn("radix18_delimited_maximum_substring", record["subtypes"])
+        self.assertIn("task24_radix18.solve_task24_radix18_file", record["solver"])
+        self.assertEqual(record["verifier"], "task24_radix18.verify_task24_radix18_bruteforce")
+        self.assertEqual(record["verifier_kind"], "runtime_independent")
+        self.assertIn("txt", record["input_formats"])
+
     def test_task1_tui_ods_and_unique_verifier_are_registered(self):
         record = TASK_REGISTRY[1]
         self.assertIn("tui", record["input_formats"])

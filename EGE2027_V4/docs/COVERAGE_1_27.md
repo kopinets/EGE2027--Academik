@@ -28,7 +28,7 @@
 | 21 | Теория игр: стратегия при любом ходе соперника | two_heap_game_strategy | text | partial | partial | partial | test_oracle_only | 2026, 2027 |
 | 22 | Параллельные процессы и зависимости | process_schedule | text, csv, ods, xlsx | file_partial | file_partial | file_partial | test_oracle_only | 2026, 2027 |
 | 23 | Анализ выполнения алгоритма / числовой исполнитель | number_executor_count, weighted_dag_shortest_path | text, edge_list | supported | supported | not_ready | test_oracle_only | 2026, 2027 |
-| 24 | Максимальный корректный арифметический фрагмент строки | longest_valid_arithmetic_fragment | text, txt | file_partial | file_partial | file_partial | test_oracle_only | 2026, 2027 |
+| 24 | Поиск максимального числа в 18-ричной строке с разделителями | longest_valid_arithmetic_fragment, radix18_delimited_maximum_substring | text, txt | file_partial | file_partial | file_partial | runtime_independent | 2026, 2027 |
 | 25 | Поиск чисел по маске или простым множителям | numeric_mask_divisibility, semiprime_search | text | partial | partial | partial | test_oracle_only | 2026, 2027 |
 | 26 | Обработка целочисленной информации с использованием сортировки | integer_sorting | text, txt | supported | not_ready | supported | runtime_independent | 2026, 2027 |
 | 27 | Кластеризация частиц по кинетической энергии | particle_energy_clustering, particle_clustering_legacy | text, ods, xlsx, csv | supported | not_ready | file_partial | test_oracle_only | 2026, 2027 |
@@ -69,7 +69,7 @@
 - №21: Поддерживаются отдельные контракты игры с двумя кучами.
 - №22: Файловый подтип реализован; сложные зависимости и граничные модели требуют расширения.
 - №23: В approved2027 поддерживается числовой исполнитель. Weighted DAG — отдельный perspective-подтип без engine solver.
-- №24: Конечный автомат реализует описанную грамматику; не все виды арифметических выражений.
+- №24: Сохранён конечный автомат арифметических фрагментов; новый подтип обрабатывает 18-ричные подстроки из цифр 0–9 и A–H, разделяемые I–Z, с независимой проверкой.
 - №25: Поддерживаются маски с делимостью и отдельный поиск полупростых чисел.
 - №26: approved2027 поддерживает шесть явно распознаваемых параметризованных шаблонов: делимость суммы пар, ограничение разности пар, делимость произведения троек, экстремальная сумма пары, инверсии и элементы выше среднего. Это не универсальный решатель всех вариантов №26; legacy2026 остаётся not_ready, perspective использует отдельный server_backup_log.
 - №27: approved2027 использует однострочный контракт; legacy2026 — отдельный двухстрочный, пока unsupported.
