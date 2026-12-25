@@ -77,6 +77,175 @@ def verify_windows_bruteforce(values: Sequence[int], condition: WindowCondition)
     return WindowStats(len(totals), max(totals) if totals else None, min(totals) if totals else None)
 
 
+
+def _pair_summary(pairs: list[int]) -> dict[str, int | None]:
+    return {
+        "count": len(pairs),
+        "maximum_sum": max(pairs) if pairs else None,
+    }
+
+
+def analyze_remainder_product_pairs(
+    values: Sequence[int], divisor: int = 181
+) -> dict[str, dict[str, int | None] | int]:
+    """Evaluate the exact residue-product condition and both literal readings."""
+    if divisor < 1:
+        raise ValueError("Делитель должен быть положительным")
+    if len(values) < 2:
+        raise ValueError("Для поиска соседних пар требуется минимум два числа")
+    if any(not isinstance(value, int) or value < 0 or value > 100_000 for value in values):
+        raise ValueError("Ожидались целые неотрицательные числа от 0 до 100000")
+
+    minimum = min(values)
+    exact_sums: list[int] = []
+    raw_equals_min_times_divisor: list[int] = []
+    raw_times_divisor_equals_min: list[int] = []
+
+    for left, right in zip(values, values[1:]):
+        pair_sum = left + right
+        if (left % divisor) * (right % divisor) == minimum:
+            exact_sums.append(pair_sum)
+        product = left * right
+        if product == minimum * divisor:
+            raw_equals_min_times_divisor.append(pair_sum)
+        if product * divisor == minimum:
+            raw_times_divisor_equals_min.append(pair_sum)
+
+    return {
+        "minimum": minimum,
+        "numbers": len(values),
+        "remainder_product": _pair_summary(exact_sums),
+        "raw_product_equals_min_times_divisor": _pair_summary(raw_equals_min_times_divisor),
+        "raw_product_times_divisor_equals_min": _pair_summary(raw_times_divisor_equals_min),
+    }
+
+
+def solve_task17_remainder_pair_file(
+    path: str | Path, divisor: int = 181
+) -> Solution:
+    """Solves the IN2610201 task 17 wording: product of both remainders equals sequence minimum."""
+    from .core import verify_code
+
+    source_path = Path(path)
+    try:
+        values = list(iter_integers(source_path))
+    except (OSError, UnicodeError, ValueError) as exc:
+        return Solution(
+            17, "sequence_file", "adjacent_pair_remainder_product", "needs_input",
+            warnings=[str(exc)],
+            missing=["Файл с последовательностью целых неотрицательных чисел"],
+            confidence=0,
+        )
+    if len(values) < 2:
+        return Solution(
+            17, "sequence_file", "adjacent_pair_remainder_product", "needs_input",
+            warnings=["В файле меньше двух элементов."],
+            missing=["Последовательность минимум из двух целых чисел"],
+            confidence=30,
+        )
+    try:
+        diagnostics = analyze_remainder_product_pairs(values, divisor)
+    except ValueError as exc:
+        return Solution(
+            17, "sequence_file", "adjacent_pair_remainder_product", "needs_input",
+            warnings=[str(exc)],
+            missing=["Целые неотрицательные числа от 0 до 100000"],
+            confidence=30,
+        )
+
+    exact = diagnostics["remainder_product"]
+    alt_a = diagnostics["raw_product_equals_min_times_divisor"]
+    alt_b = diagnostics["raw_product_times_divisor_equals_min"]
+    assert isinstance(exact, dict) and isinstance(alt_a, dict) and isinstance(alt_b, dict)
+    if int(alt_a["count"] or 0) == 0 and int(alt_b["count"] or 0) == 0:
+        return Solution(
+            17, "sequence_file", "adjacent_pair_remainder_product", "needs_input",
+            warnings=[
+                "Обе буквальные альтернативные трактовки дали 0 пар; требуется сверить формулировку."
+            ],
+            parameters=diagnostics,
+            missing=["Подтверждение точного условия о произведении остатков от деления на 181"],
+            confidence=45,
+        )
+    count = int(exact["count"] or 0)
+    maximum_sum = exact["maximum_sum"]
+    if count == 0 or maximum_sum is None:
+        return Solution(
+            17, "sequence_file", "adjacent_pair_remainder_product", "needs_input",
+            warnings=["По буквальному условию не найдено ни одной соседней пары."],
+            parameters=diagnostics,
+            missing=["Проверка точного текста условия и входного файла"],
+            confidence=45,
+        )
+
+    # Independent verifier uses explicit indexing and recalculates the minimum.
+    independent_minimum = min(values)
+    independent_sums = [
+        values[index] + values[index + 1]
+        for index in range(len(values) - 1)
+        if (values[index] % divisor) * (values[index + 1] % divisor) == independent_minimum
+    ]
+    independent_result = (len(independent_sums), max(independent_sums) if independent_sums else None)
+    if independent_minimum != diagnostics["minimum"] or independent_result != (count, maximum_sum):
+        return Solution(
+            17, "sequence_file", "adjacent_pair_remainder_product", "error",
+            warnings=[
+                f"Независимая проверка дала {independent_result}, основной проход дал {(count, maximum_sum)}."
+            ],
+            parameters=diagnostics,
+            confidence=0,
+        )
+
+    answer = f"{count} {maximum_sum}"
+    code = (
+        "with open('sequence.txt', encoding='utf-8-sig') as source:\\n"
+        "    values = [int(token) for line in source for token in line.split()]\\n"
+        "minimum = min(values)\\n"
+        "matches = [values[i] + values[i + 1] for i in range(len(values) - 1)\\n"
+        "           if (values[i] % 181) * (values[i + 1] % 181) == minimum]\\n"
+        "print(len(matches), max(matches))"
+    )
+    raw = source_path.read_text(encoding="utf-8-sig")
+    code_ok, code_detail = verify_code(
+        code, answer, input_files={"sequence.txt": raw}, timeout_seconds=5.0
+    )
+    return Solution(
+        17,
+        "sequence_file",
+        "adjacent_pair_remainder_product",
+        "solved" if code_ok else "error",
+        answer,
+        {
+            **diagnostics,
+            "divisor": divisor,
+            "formula": "(a[i] % 181) * (a[i+1] % 181) == min(sequence)",
+            "independent_answer": answer,
+        },
+        [
+            f"Прочитано элементов: {len(values)}; минимум последовательности: {independent_minimum}.",
+            "Для каждой пары соседних элементов вычислено произведение двух остатков от деления на 181.",
+            f"Условию соответствуют {count} пар; максимальная сумма элементов пары: {maximum_sum}.",
+            f"Ответ записан как два числа: {answer}.",
+        ],
+        [
+            "(a[i] % 181) * (a[i+1] % 181) == min(sequence)",
+            "Перебираются только соседние элементы, O(N) времени.",
+        ],
+        code,
+        [
+            f"Альтернатива a[i]*a[i+1] == min*181: {alt_a['count']} пар, max sum={alt_a['maximum_sum']}.",
+            f"Альтернатива a[i]*a[i+1]*181 == min: {alt_b['count']} пар, max sum={alt_b['maximum_sum']}.",
+            f"Независимый индексный перебор: {count} пар, max sum={maximum_sum}.",
+            f"Codegen-exec: {code_detail}",
+        ],
+        warnings=[] if code_ok else ["Сгенерированный код не воспроизвёл вычисление."],
+        confidence=98 if code_ok else 0,
+        why_algorithm="Однопроходная проверка каждого соседнего окна; затем независимая прямая проверка.",
+        code_verified=code_ok,
+    )
+
+
+
 def solve_task17_sequence_file(
     path: str | Path,
     condition: WindowCondition,

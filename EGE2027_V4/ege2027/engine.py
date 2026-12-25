@@ -23,6 +23,7 @@ from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, pa
 from .task26_server_log import solve_task26 as solve_task26_file
 from .task26_integer_sorting import solve_task26_integer_file
 from .task16_recurrence_system import parse_task16_recurrence_system
+from .sequence_windows import solve_task17_remainder_pair_file
 from .robot_grid_ods import solve_task18_from_ods
 
 
@@ -325,6 +326,10 @@ def _classify_subtype(
         if "f(n)" in value or "рекуррент" in value or "функци" in value and "базов" in value:
             subtype, confidence = "recurrence_evaluation", 86
             features.extend(("recurrence", "exact_integer_arithmetic"))
+    elif task_number == 17:
+        if "остатк" in value and "181" in value and "миним" in value and ("пар" in value or "сосед" in value):
+            subtype, confidence = "adjacent_pair_remainder_product", 98
+            features.extend(("sequence_file", "adjacent_pairs", "modular_arithmetic"))
     elif task_number == 18:
         if "робот" in value and any(token in value for token in ("клет", "стен", "вправо", "вниз")):
             subtype, confidence = "robot_grid_five_distinct_starts", 92
@@ -554,6 +559,16 @@ def solve_text(
         if coupled_result.status != "needs_input":
             return coupled_result
         return parse_task16(text)
+    if chosen == 17:
+        normalized_17 = text.casefold().replace("ё", "е")
+        if "остатк" not in normalized_17 or "181" not in normalized_17 or "миним" not in normalized_17:
+            return Solution(17, "sequence_file", "adjacent_pair_remainder_product", "unsupported",
+                warnings=["Для №17 не подтверждено условие о произведении остатков от деления на 181."],
+                missing=["Полная формулировка фильтра соседних пар"], confidence=15)
+        if not data_file:
+            return Solution(17, "sequence_file", "adjacent_pair_remainder_product", "needs_input",
+                missing=["Путь к TXT-файлу последовательности"], confidence=70)
+        return solve_task17_remainder_pair_file(data_file, 181)
     if chosen == 18:
         if not data_file:
             return Solution(18, "robot_grid", "five_distinct_starts_to_bottom_right", "needs_input",
