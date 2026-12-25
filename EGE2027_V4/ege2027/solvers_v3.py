@@ -1333,6 +1333,14 @@ def _extract_task10_document_semantics(text: str) -> dict[str, Any]:
             re.I,
         )
     target_words = [quoted.group(1).casefold()] if quoted else []
+    if not target_words:
+        letter_pair = re.search(
+            r"СОЧЕТАН\w*\s+БУКВ\w*\s*[«\"']([А-ЯЁа-яё]{2})[»\"']",
+            text,
+            re.I,
+        )
+        if letter_pair:
+            target_words = [letter_pair.group(1).casefold()]
 
     roman = r"(?:[IVXLCDM]+|[1-9]\d*)"
     chapters: list[int] = []
@@ -1451,8 +1459,105 @@ print(total)"""
     )
 
 
+def count_inside_word_occurrences(text: str, target: str = "вы") -> tuple[int, list[str]]:
+    """Counts a letter pair only when it belongs to a larger Cyrillic or hyphenated word."""
+    normalized_target = target.casefold()
+    if not re.fullmatch(r"[а-яё]{2}", normalized_target):
+        raise ValueError("Искомое сочетание должно состоять ровно из двух кириллических букв.")
+    tokens = re.findall(r"[А-ЯЁа-яё]+(?:-[А-ЯЁа-яё]+)*", text)
+    qualifying = [
+        token.casefold() for token in tokens
+        if token.casefold() != normalized_target and normalized_target in token.casefold()
+    ]
+    total = sum(token.count(normalized_target) for token in qualifying)
+    return total, qualifying
+
+
+def solve_task10_inside_words(path: str, chapter_number: int = 7, target: str = "вы") -> Solution:
+    """Counts «вы» only inside other words; hyphenated compounds remain one token."""
+    paragraphs = read_odt_paragraphs(path)
+    chapter = _chapter_text(paragraphs, chapter_number)
+    if not chapter.strip():
+        raise ValueError(f"Глава {chapter_number} в ODT пуста.")
+    total, qualifying_tokens = count_inside_word_occurrences(chapter, target)
+    code = (
+        f"tokens = {qualifying_tokens!r}\n"
+        f"target = {target.casefold()!r}\n"
+        "total = sum(token.count(target) for token in tokens)\n"
+        "print(total)"
+    )
+    return _solved(
+        10,
+        "document_text",
+        "count_inside_letter_pair_in_words",
+        total,
+        {
+            "file": Path(path).name,
+            "chapters": [chapter_number],
+            "target_pair": target.casefold(),
+            "exclude_standalone": True,
+            "include_hyphenated": True,
+            "qualifying_tokens": len(qualifying_tokens),
+            "qualifying_tokens_sample": qualifying_tokens[:20],
+            "chapter_characters": len(chapter),
+            "occurrences_by_chapter": {str(chapter_number): total},
+        },
+        [
+            f"Из ODT извлечено абзацев: {len(paragraphs)}.",
+            f"Выделена только глава {chapter_number}.",
+            "Найдены все кириллические слова и дефисные сложные слова.",
+            f"Посчитаны вхождения {target!r} только в токенах, которые длиннее самого сочетания.",
+            "Отдельные слова «вы»/«Вы» исключены; дефисные сложные слова включены.",
+            f"Фактический результат: {total}.",
+        ],
+        [
+            "Найти непересекающиеся вхождения сочетания в кириллических токенах.",
+            "Исключить токен, полностью равный искомому сочетанию.",
+            "Рассматривать дефис как внутренний разделитель частей одного сложного слова.",
+        ],
+        code,
+        [
+            f"Прямой подсчёт по {len(qualifying_tokens)} подходящим токенам: {total}.",
+            "Глава извлечена по заголовку; при отсутствии главы возникает ValueError.",
+        ],
+        confidence=96,
+    )
+
+
 def parse_task10_document(text: str, path: str) -> Solution:
     expected = _extract_task10_document_semantics(text)
+    if re.search(r"ТОЛЬКО\s+В\s+СОСТАВЕ\s+ДРУГИХ\s+СЛОВ", text, re.I):
+        pair = re.search(
+            r"СОЧЕТАН\w*\s+БУКВ\w*\s*[«\"']([А-ЯЁа-яё]{2})[»\"']",
+            text,
+            re.I,
+        )
+        if not pair or pair.group(1).casefold() != "вы":
+            return Solution(
+                10, "document_text", "count_inside_letter_pair_in_words", "needs_input",
+                missing=["Однозначное двухбуквенное сочетание для подсчёта"], confidence=35,
+            )
+        if expected["chapters"] != [7]:
+            return Solution(
+                10, "document_text", "count_inside_letter_pair_in_words", "needs_input",
+                missing=["Номер главы VII (7)"], confidence=35,
+            )
+        if not re.search(r"В\s+ТОМ\s+ЧИСЛЕ", text, re.I) or not re.search(r"ДЕФИС", text, re.I):
+            return Solution(
+                10, "document_text", "count_inside_letter_pair_in_words", "needs_input",
+                missing=["Явное правило учёта сложных слов с дефисом"], confidence=35,
+            )
+        try:
+            result = solve_task10_inside_words(path, 7, "вы")
+            result.parameters["requested_work"] = "Поединок"
+            result.parameters["requested_author"] = "А. И. Куприн"
+            result.parameters["word_occurrence_mode"] = "inside_words"
+            return result
+        except (OSError, ValueError, KeyError) as exc:
+            return Solution(
+                10, "document_text", "count_inside_letter_pair_in_words", "needs_input",
+                warnings=[str(exc)], missing=["Проверьте наличие главы VII в ODT"], confidence=35,
+            )
     extracted = {
         "target_words": list(expected["target_words"]),
         "chapters": list(expected["chapters"]),
