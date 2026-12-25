@@ -27,7 +27,7 @@ class Task18OdsInspectionTests(unittest.TestCase):
 
         has_walls = bool(parsed.blocked_edges)
         print("\nORDER62_TASK18_GRID_DIAGNOSTIC_BEGIN")
-        print(f"sheet={parsed.sheet_name}")
+        print(f"sheet={parsed.sheet_name.encode('unicode_escape').decode('ascii')}")
         print("grid=20x20")
         print(f"coin_43={(coin_43[0][0] + 1, coin_43[0][1] + 1)}")
         print(f"parser_start_cells={len(parsed.starts)}")
