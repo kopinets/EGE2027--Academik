@@ -109,7 +109,9 @@ def _style_border_definitions(roots: list[ET.Element]) -> dict[str, dict[str, bo
     return resolved
 
 
-def read_robot_grid_ods(path: str | Path, sheet: str | None = None) -> RobotGridWorkbook:
+def read_robot_grid_ods(
+    path: str | Path, sheet: str | None = None, *, allow_no_starts: bool = False
+) -> RobotGridWorkbook:
     """Reads coin values and interprets thick ODS cell borders as walls."""
     file_path = Path(path)
     if file_path.suffix.lower() != ".ods":
@@ -280,7 +282,7 @@ def read_robot_grid_ods(path: str | Path, sheet: str | None = None) -> RobotGrid
                 if bottom_wall:
                     blocked_edges.add(((r, c), (r + 1, c)))
 
-    if not starts:
+    if not starts and not allow_no_starts:
         raise ValueError(
             "Не обнаружены стартовые клетки: в таблице не найдено ни одной клетки "
             "с явными границами сверху и слева"
