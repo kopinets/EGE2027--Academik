@@ -140,8 +140,7 @@ def _solve_stream(lines: Iterable[str], source_file: str | None = None) -> Solut
     last_card_client_id = last_card[1]
     answer = f"{last_card_client_id} {floor_three_month_sum}"
 
-    source_text = "".join([])  # Stream readers pass the original content separately to the verifier.
-    # The independent verifier is invoked by text/file entry points after parsing.
+    # The independent Decimal verifier is invoked by the public entry points.
     monthly_salary_strings = [
         f"{Decimal(value) / Decimal(_SCALE):.5f}" for value in salary_scaled
     ]
@@ -211,13 +210,33 @@ def _solve_stream(lines: Iterable[str], source_file: str | None = None) -> Solut
 
 def solve_task26_ecommerce_text(text: str, source_file: str | None = None) -> Solution:
     from io import StringIO
-    return _solve_stream(StringIO(text), source_file)
+    try:
+        result = _solve_stream(StringIO(text), source_file)
+    except (OSError, ValueError, StopIteration) as exc:
+        return Solution(
+            26, "internet_shop", "monthly_salary_client_and_three_month_maximum", "needs_input",
+            warnings=[str(exc)],
+            missing=["Проверьте R N K и шесть полей каждой строки T ID DATE TIME S C."],
+            confidence=0,
+        )
+    if result.status == "solved":
+        verified = verify_task26_ecommerce_bruteforce(text, str(result.answer))
+        if not verified:
+            return Solution(
+                26, "internet_shop", "monthly_salary_client_and_three_month_maximum", "error",
+                warnings=["Независимая проверка на Decimal не совпала с основным расчётом."],
+                checks=["Decimal brute-force verifier: FAIL"],
+                confidence=0,
+            )
+        result.checks.append("Независимая проверка Decimal для всех транзакций: PASS.")
+        result.code_verified = True
+    return result
 
 
 def solve_task26_ecommerce_file(path: str | Path) -> Solution:
     file_path = Path(path)
-    with file_path.open("r", encoding="utf-8-sig") as file:
-        result = _solve_stream(file, str(file_path))
+    text = file_path.read_text(encoding="utf-8-sig")
+    result = solve_task26_ecommerce_text(text, str(file_path))
     result.parameters["file_size_bytes"] = file_path.stat().st_size
     return result
 
@@ -257,7 +276,7 @@ def verify_task26_ecommerce_bruteforce(text: str, expected_answer: str) -> bool:
             return False
         net[month - 1] += Decimal(amount) * (Decimal("0.984") if channel == 0 else Decimal("0.993"))
         if channel == 0:
-            key = (f"{year:04d}-{month:02d}-{day:02d}", time_text, transaction * 1_000_000 + position)
+            key = (f"{year:04d}-{month:02d}-{day:02d}", time_text, transaction, position)
             if last_card[month - 1] is None or key > last_card[month - 1][0]:
                 last_card[month - 1] = (key, client)
     salaries = [max(Decimal(minimum), Decimal(rate) * value / Decimal(100)) for value in net]
