@@ -6,7 +6,7 @@ from decimal import Decimal
 from io import StringIO
 from pathlib import Path
 import re
-from typing import Iterable, TextIO
+from typing import Iterable
 
 from .model import Solution
 
@@ -209,7 +209,6 @@ def _solve_stream(lines: Iterable[str], source_file: str | None = None) -> Solut
 
 
 def solve_task26_ecommerce_text(text: str, source_file: str | None = None) -> Solution:
-    from io import StringIO
     try:
         result = _solve_stream(StringIO(text), source_file)
     except (OSError, ValueError, StopIteration) as exc:
@@ -229,7 +228,6 @@ def solve_task26_ecommerce_text(text: str, source_file: str | None = None) -> So
                 confidence=0,
             )
         result.checks.append("Независимая проверка Decimal для всех транзакций: PASS.")
-        result.code_verified = True
     return result
 
 
