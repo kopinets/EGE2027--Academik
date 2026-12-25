@@ -1278,6 +1278,138 @@ def solve_task9_file(path: str, sheet: str | None = None) -> Solution:
     return s
 
 
+def solve_task9_seven_numbers(rows: list[list[Any]]) -> Solution:
+    """Sum all seven values from rows meeting the IN2610201 conditions."""
+    numeric_rows: list[list[int]] = []
+    selected_rows: list[list[int]] = []
+    checked = 0
+
+    for row_index, source_row in enumerate(rows, start=1):
+        values = list(source_row)
+        while values and values[-1] in (None, ""):
+            values.pop()
+        if not values:
+            continue
+        if len(values) != 7:
+            return Solution(
+                9, "spreadsheet_rows", "sum_matching_seven_number_rows", "needs_input",
+                warnings=[f"Строка {row_index}: ожидалось ровно 7 чисел, обнаружено {len(values)} ячеек."],
+                missing=["Таблица ровно с семью числовыми столбцами без неполных строк"],
+                confidence=35,
+            )
+        try:
+            exact_values = [
+                Fraction(str(value).strip().replace("\u00a0", "").replace("\u202f", "").replace(",", "."))
+                for value in values
+            ]
+        except (ValueError, TypeError, ZeroDivisionError) as exc:
+            return Solution(
+                9, "spreadsheet_rows", "sum_matching_seven_number_rows", "needs_input",
+                warnings=[f"Строка {row_index}: значение не является числом ({exc})."],
+                missing=["Семь целых чисел в каждой непустой строке"],
+                confidence=35,
+            )
+        if any(value.denominator != 1 for value in exact_values):
+            return Solution(
+                9, "spreadsheet_rows", "sum_matching_seven_number_rows", "needs_input",
+                warnings=[f"Строка {row_index}: найдено нецелое значение; усечение запрещено."],
+                missing=["Только целые значения в семи столбцах"],
+                confidence=35,
+            )
+
+        nums = [value.numerator for value in exact_values]
+        numeric_rows.append(nums)
+        checked += 1
+        ordered = sorted(nums)
+        if len(set(nums)) == 7 and 2 * (ordered[0] + ordered[-1]) >= ordered[1] ** 2:
+            selected_rows.append(nums)
+
+    if checked == 0:
+        return Solution(
+            9, "spreadsheet_rows", "sum_matching_seven_number_rows", "needs_input",
+            warnings=["В таблице не обнаружено ни одной полной строки из семи целых чисел."],
+            missing=["Данные электронной таблицы: 7 целых чисел в каждой строке"],
+            confidence=30,
+        )
+
+    answer = sum(sum(row) for row in selected_rows)
+
+    # Independent verifier: remove min/max explicitly, then inspect the remaining five.
+    independent_rows: list[list[int]] = []
+    independent_answer = 0
+    for nums in numeric_rows:
+        if len(set(nums)) != 7:
+            continue
+        rest = nums.copy()
+        rest.remove(min(rest))
+        rest.remove(max(rest))
+        if 2 * (min(nums) + max(nums)) >= min(rest) ** 2:
+            independent_rows.append(nums)
+            independent_answer += sum(nums)
+
+    if independent_answer != answer or len(independent_rows) != len(selected_rows):
+        return Solution(
+            9, "spreadsheet_rows", "sum_matching_seven_number_rows", "error",
+            warnings=[
+                f"Независимая проверка дала {independent_answer} "
+                f"для {len(independent_rows)} строк, основной расчёт дал {answer} "
+                f"для {len(selected_rows)} строк."
+            ],
+            confidence=0,
+        )
+
+    code = f"""rows = {numeric_rows!r}
+answer = 0
+for row in rows:
+    if len(set(row)) == 7:
+        ordered = sorted(row)
+        if 2 * (ordered[0] + ordered[-1]) >= ordered[1] ** 2:
+            answer += sum(row)
+print(answer)"""
+    return _solved(
+        9,
+        "spreadsheet_rows",
+        "sum_matching_seven_number_rows",
+        answer,
+        {
+            "columns_per_row": 7,
+            "checked_rows": checked,
+            "matching_rows": len(selected_rows),
+            "matching_row_sums_sample": [sum(row) for row in selected_rows[:10]],
+            "matching_rows_sample": selected_rows[:5],
+            "independent_answer": independent_answer,
+            "independent_matching_rows": len(independent_rows),
+        },
+        [
+            f"Проверено полных строк из семи целых чисел: {checked}.",
+            "Отброшены строки с повторяющимися значениями.",
+            "После исключения минимума и максимума взят минимум из пяти оставшихся чисел.",
+            "Проверено нестрогое условие 2×(max+min) ≥ (min остальных пяти)².",
+            f"Сумма всех чисел подходящих строк: {answer}.",
+        ],
+        [
+            "Уникальность: len(set(row)) == 7.",
+            "2 × (max(row) + min(row)) >= min(row без min и max) ** 2.",
+            "Ответ: сумма всех семи значений всех подходящих строк.",
+        ],
+        code,
+        [
+            f"Независимая проверка удалением крайних значений: {independent_answer}.",
+            f"Число подходящих строк: {len(independent_rows)}.",
+            "Десятичные значения не усекаются; только целые значения допускаются.",
+        ],
+        confidence=97,
+    )
+
+
+def solve_task9_seven_sum_file(path: str, sheet: str | None = None) -> Solution:
+    rows = first_sheet_rows(path, sheet)
+    result = solve_task9_seven_numbers(rows)
+    result.parameters["file"] = str(path)
+    result.parameters["sheet"] = sheet or "первый лист"
+    return result
+
+
 
 # ---------- №10. Подсчёт слова в заданных главах ODT ----------
 def _roman_to_int(value: str) -> int | None:

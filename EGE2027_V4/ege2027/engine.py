@@ -18,7 +18,8 @@ from .solvers_714 import (parse_task7, parse_task11, parse_task14, solve_task7_a
 from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, parse_task15, parse_task16,
                          parse_task23, parse_game, solve_task9_file, parse_task10_document, solve_task22_file,
                          solve_task24_file, solve_task25_mask, solve_task25_semiprimes,
-                         parse_task27, parse_task5_ternary_transform, parse_task6_turtle_perimeter)
+                         parse_task27, parse_task5_ternary_transform, parse_task6_turtle_perimeter,
+                         solve_task9_seven_sum_file)
 from .task26_server_log import solve_task26 as solve_task26_file
 from .task26_integer_sorting import solve_task26_integer_file
 from .task16_recurrence_system import parse_task16_recurrence_system
@@ -493,6 +494,12 @@ def solve_text(
     if chosen == 7: return parse_task7(text)
     if chosen == 8: return parse_task8(text)
     if chosen == 9:
+        condition_key = text.casefold().replace("ё", "е")
+        is_seven_column_sum = "квадрат" in condition_key and "оставш" in condition_key
+        if is_seven_column_sum:
+            return solve_task9_seven_sum_file(data_file, sheet) if data_file else Solution(
+                9, "spreadsheet_rows", "sum_matching_seven_number_rows", "needs_input",
+                missing=["Путь к файлу с семью целыми числами в каждой строке"], confidence=70)
         return solve_task9_file(data_file, sheet) if data_file else Solution(9, "spreadsheet_rows", "count_matching_rows", "needs_input",
             missing=["Путь к файлу электронной таблицы (ODS/XLSX/CSV/TSV/TXT)"], confidence=70)
     if chosen == 10:
