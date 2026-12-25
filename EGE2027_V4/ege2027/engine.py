@@ -24,6 +24,7 @@ from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, pa
 from .task24_radix18 import solve_task24_radix18_file
 from .task26_server_log import solve_task26 as solve_task26_file
 from .task26_integer_sorting import solve_task26_integer_file
+from .task26_ecommerce import solve_task26_ecommerce_file
 from .task16_recurrence_system import parse_task16_recurrence_system
 from .sequence_windows import solve_task17_remainder_pair_file
 from .robot_grid_ods import solve_task18_from_ods, solve_task18_from_coin_43_ods
@@ -68,6 +69,9 @@ def _detect_task_legacy(text: str, exam: str = "2027") -> int | None:
             and ("ациклическ" in t or "ориентированн" in t))
             or ("взвешенн" in t and "dag" in t)):
         return 23 if perspective else None
+    if (("интернет-магазин" in t or "интернет магазин" in t or "онлайн-магазин" in t)
+            and "комисс" in t and "зарплат" in t and "выруч" in t):
+        return 26
     if "журнал" in t and ("сервер" in t or "резервн" in t):
         return 26 if perspective else None
     if ("сортиров" in t and any(x in t for x in ("целочис", "последовательност", "файл", "чисел"))):
@@ -396,7 +400,14 @@ def _classify_subtype(
             features.extend(("prime_factorization", "bounded_search"))
     elif task_number == 26:
         family = get_task_spec(26, exam).solver_family
-        if family == "server_backup_log" and ("журнал" in value or "резервн" in value or "сервер" in value):
+        is_ecommerce = (
+            ("интернет-магазин" in value or "интернет магазин" in value or "онлайн-магазин" in value)
+            and "комисс" in value and "зарплат" in value and "выруч" in value
+        )
+        if is_ecommerce:
+            subtype, confidence = "internet_shop_monthly_salary", 94
+            features.extend(("ecommerce", "monthly_net_revenue", "commission", "rolling_three_months"))
+        elif family == "server_backup_log" and ("журнал" in value or "резервн" in value or "сервер" in value):
             subtype, confidence = "server_backup_log", 86
             features.extend(("server_log", "backup_capacity"))
         elif family == "integer_sorting" and any(token in value for token in ("сортиров", "целочис", "последовательност", "файл чисел")):
@@ -658,6 +669,20 @@ def solve_text(
         return solve_task25_semiprimes(int(re.sub(r"\s", "", startm.group(1)))) if startm else Solution(25, "number_masks", "semiprime_digit_pattern", "needs_input",
             missing=["Нижняя граница перебора"], confidence=40)
     if chosen == 26:
+        normalized_26 = text.casefold().replace("ё", "е")
+        is_ecommerce = (
+            ("интернет-магазин" in normalized_26 or "интернет магазин" in normalized_26 or "онлайн-магазин" in normalized_26)
+            and "комисс" in normalized_26 and "зарплат" in normalized_26 and "выруч" in normalized_26
+        )
+        if is_ecommerce:
+            if not data_file:
+                return Solution(26, "internet_shop", "monthly_salary_client_and_three_month_maximum", "needs_input",
+                    missing=["TXT-файл: R N K и транзакции T ID DATE TIME S C"], confidence=70)
+            try:
+                return solve_task26_ecommerce_file(data_file)
+            except (OSError, ValueError) as exc:
+                return Solution(26, "internet_shop", "monthly_salary_client_and_three_month_maximum", "needs_input",
+                    warnings=[str(exc)], missing=["Проверьте заголовок и строки транзакций 26.txt"], confidence=0)
         spec = get_task_spec(26, selected_exam)
         if spec.solver_family == "server_backup_log":
             return solve_task26_file(data_file) if data_file else Solution(26, "server_log", "client_and_backup_sizes", "needs_input",

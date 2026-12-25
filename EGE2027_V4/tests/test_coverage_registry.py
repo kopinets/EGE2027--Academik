@@ -62,13 +62,24 @@ class CoverageRegistryTests(unittest.TestCase):
         legacy = get_task_coverage(26, "legacy2026")
         perspective = get_task_coverage(26, "perspective")
         self.assertEqual(approved["status"], "supported")
-        self.assertEqual(approved["subtypes"], ["integer_sorting"])
-        self.assertEqual(approved["verifier"], "task26_integer_sorting.verify_task26_integer_bruteforce")
+        self.assertEqual(approved["subtypes"], ["integer_sorting", "internet_shop_monthly_salary"])
+        self.assertEqual(
+            approved["verifier"],
+            "task26_integer_sorting.verify_task26_integer_bruteforce; task26_ecommerce.verify_task26_ecommerce_bruteforce",
+        )
         self.assertEqual(legacy["status"], "not_ready")
         self.assertEqual(legacy["solver"], "not_implemented")
         self.assertEqual(perspective["status"], "supported")
         self.assertEqual(perspective["solver"], "task26_server_log.solve_task26")
         self.assertEqual(perspective["verifier"], "task26_server_log.verify_task26_bruteforce")
+
+    def test_task26_ecommerce_subtype_has_runtime_verifier(self):
+        record = TASK_REGISTRY[26]
+        self.assertIn("internet_shop_monthly_salary", record["subtypes"])
+        self.assertIn("task26_ecommerce.solve_task26_ecommerce_file", record["solver"])
+        self.assertIn("task26_ecommerce.verify_task26_ecommerce_bruteforce", record["verifier"])
+        self.assertEqual(record["verifier_kind"], "runtime_independent")
+        self.assertIn("txt", record["input_formats"])
 
     def test_task24_radix18_file_subtype_has_runtime_verifier(self):
         record = TASK_REGISTRY[24]
