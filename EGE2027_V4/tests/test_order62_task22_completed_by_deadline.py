@@ -63,7 +63,9 @@ class Task22CompletedByDeadlineTests(unittest.TestCase):
             sheet="Лист1",
         )
         self.assertEqual(result.status, "solved", result.warnings)
-        self.assertEqual(result.answer, -999, result.parameters)
+        self.assertEqual(result.answer, 12, result.parameters)
+        self.assertEqual(result.parameters["completed_ids"], [1003, 1006, 1008, 1010, 1011, 1012, 1016, 1018, 1019, 1020, 1022, 1023])
+        self.assertEqual(result.parameters["finish_ms_by_id"][1012], 26)
         self.assertTrue(result.code_verified)
         self.assertEqual(result.parameters["deadline_ms"], 26)
         self.assertEqual(result.parameters["process_count"], 23)
@@ -86,7 +88,7 @@ def test_real_task22_cli_output(capsys):
         timeout=45,
     )
     assert completed.returncode == 0, (completed.stdout or "") + (completed.stderr or "")
-    assert "ОТВЕТ: -999" in completed.stdout, completed.stdout
+    assert "ОТВЕТ: 12" in completed.stdout, completed.stdout
     with capsys.disabled():
         print("\nORDER62_TASK22_CLI_OUTPUT_BEGIN")
         print(completed.stdout.rstrip())
