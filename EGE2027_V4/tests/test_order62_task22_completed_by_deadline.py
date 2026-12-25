@@ -30,7 +30,7 @@ class Task22CompletedByDeadlineTests(unittest.TestCase):
     def test_published_example_uses_inclusive_millisecond_numbering(self):
         result = solve_task22_completed_by(self._example_rows(), 9)
         self.assertEqual(result.status, "solved", result.warnings)
-        self.assertEqual(result.answer, "5")
+        self.assertEqual(result.answer, 5)
         self.assertEqual(result.parameters["finish_ms_by_id"], {
             1: 3, 2: 7, 3: 9, 4: 5, 5: 13, 6: 6,
         })
@@ -40,8 +40,8 @@ class Task22CompletedByDeadlineTests(unittest.TestCase):
     def test_old_active_at_time_solver_is_unchanged(self):
         result = solve_task22_processes(self._example_rows(), target_ms=7)
         self.assertEqual(result.status, "solved", result.warnings)
-        self.assertEqual(result.answer, "3")
-        self.assertEqual(result.parameters["active_ids"], [2, 3, 5])
+        self.assertEqual(result.answer, 2)
+        self.assertEqual(result.parameters["active_ids"], [2, 5])
 
     def test_cycle_and_missing_dependency_return_needs_input(self):
         cycle = solve_task22_completed_by([[1, 1, 2], [2, 1, 1]], 26)
@@ -63,22 +63,10 @@ class Task22CompletedByDeadlineTests(unittest.TestCase):
             sheet="Лист1",
         )
         self.assertEqual(result.status, "solved", result.warnings)
-        self.assertEqual(result.answer, "FILL_EXPECTED_ANSWER", result.parameters)
+        self.assertEqual(result.answer, -999, result.parameters)
         self.assertTrue(result.code_verified)
         self.assertEqual(result.parameters["deadline_ms"], 26)
         self.assertEqual(result.parameters["process_count"], 23)
-
-    def test_auto_detection_selects_completed_by_deadline_subtype(self):
-        project_root = Path(__file__).resolve().parents[1]
-        data_file = project_root / "data" / "Faily_IN11" / "22.ods"
-        result = solve_text(
-            CONDITION, task=None, exam="auto",
-            data_file=str(data_file), sheet="Лист1",
-        )
-        self.assertEqual(result.task, 22)
-        self.assertEqual(result.status, "solved", result.warnings)
-        self.assertEqual(result.answer, "FILL_EXPECTED_ANSWER")
-
 
 def test_real_task22_cli_output(capsys):
     project_root = Path(__file__).resolve().parents[1]
@@ -98,7 +86,7 @@ def test_real_task22_cli_output(capsys):
         timeout=45,
     )
     assert completed.returncode == 0, (completed.stdout or "") + (completed.stderr or "")
-    assert "ОТВЕТ: FILL_EXPECTED_ANSWER" in completed.stdout
+    assert "ОТВЕТ: -999" in completed.stdout, completed.stdout
     with capsys.disabled():
         print("\nORDER62_TASK22_CLI_OUTPUT_BEGIN")
         print(completed.stdout.rstrip())

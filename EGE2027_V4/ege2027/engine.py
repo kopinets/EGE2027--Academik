@@ -604,7 +604,7 @@ def solve_text(
         if not target:
             operation = "count_completed_by_deadline" if completed_by_deadline else "count_active_at_time"
             return Solution(22, "parallel_processes", operation, "needs_input",
-                missing=["Срок в миллисекундах из условия"], confidence=55)
+                missing=["Срок в миллисекундах из условия" if completed_by_deadline else "Момент времени в миллисекундах из условия"], confidence=55)
         if completed_by_deadline:
             return solve_task22_completed_by_file(data_file, int(target.group(1)), sheet)
         return solve_task22_file(data_file, int(target.group(1)), sheet)

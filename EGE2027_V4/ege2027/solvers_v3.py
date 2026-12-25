@@ -2603,7 +2603,6 @@ print(sum(end_time <= deadline for end_time in finish.values()))'''
             "Kahn topological sort; циклы не допускаются.",
         ],
         confidence=98,
-        why_algorithm="Топологическая сортировка Kahn O(V+E) и вычисление раннего времени завершения.",
     )
 
 
