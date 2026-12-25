@@ -17,6 +17,7 @@ from .solvers_714 import (parse_task7, parse_task11, parse_task14, solve_task7_a
                           solve_task7_image_saving, solve_task7_transfer, solve_task11_alphabet)
 from .solvers_v3 import (parse_task2, parse_task4, parse_task8, parse_task13, parse_task15, parse_task16,
                          parse_task23, parse_game, solve_task9_file, parse_task10_document, solve_task22_file,
+                          solve_task22_completed_by_file,
                          solve_task24_file, solve_task25_mask, solve_task25_semiprimes,
                          parse_task27, parse_task5_ternary_transform, parse_task6_turtle_perimeter,
                          solve_task9_seven_sum_file)
@@ -349,11 +350,14 @@ def _classify_subtype(
         if "процесс" in value or "параллел" in value or "зависим" in value:
             subtype, confidence = "parallel_process_schedule", 86
             features.extend(("process_graph", "topological_schedule"))
-            target = re.search(r"(?:на|момент|время)\s*(\d+)\s*(?:-?й\s*)?(?:мс|миллисекунд)", value)
+            if "заверш" in value and "первы" in value:
+                subtype = "count_completed_by_deadline"
+                features.append("earliest_finish_time")
+            target = re.search(r"(?:за\s+первые|на|момент|время)\s*(\d+)\s*(?:-?й\s*)?(?:мс|миллисекунд)", value)
             if target:
                 slots["time_ms"] = int(target.group(1))
             else:
-                missing.append("Момент времени в миллисекундах")
+                missing.append("Срок или момент времени в миллисекундах")
     elif task_number == 23:
         family = get_task_spec(23, exam).solver_family
         if family == "weighted_dag_shortest_path":
@@ -586,15 +590,23 @@ def solve_text(
         return solve_task18_from_ods(data_file, sheet=sheet, launches=5)
     if chosen in (19, 20, 21): return parse_game(text, chosen)
     if chosen == 22:
-        target = re.search(r"на\s+(\d+)\s*-?й\s+(?:мс|миллисекунд\w*)", text, re.I)
+        normalized_22 = text.casefold().replace("ё", "е")
+        completed_by_deadline = "заверш" in normalized_22 and "первы" in normalized_22
+        target = re.search(r"за\s+первые\s+(\d+)\s*(?:мс|миллисекунд\w*)", text, re.I)
+        if not target:
+            target = re.search(r"на\s+(\d+)\s*-?й\s+(?:мс|миллисекунд\w*)", text, re.I)
         if not target:
             target = re.search(r"(?:момент|время)\s*(?:t\s*=\s*)?(\d+)\s*мс", text, re.I)
         if not data_file:
-            return Solution(22, "parallel_processes", "count_active_at_time", "needs_input",
+            operation = "count_completed_by_deadline" if completed_by_deadline else "count_active_at_time"
+            return Solution(22, "parallel_processes", operation, "needs_input",
                 missing=["Путь к файлу с ID, длительностью и зависимостями процессов"], confidence=65)
         if not target:
-            return Solution(22, "parallel_processes", "count_active_at_time", "needs_input",
-                missing=["Момент времени в миллисекундах из условия"], confidence=55)
+            operation = "count_completed_by_deadline" if completed_by_deadline else "count_active_at_time"
+            return Solution(22, "parallel_processes", operation, "needs_input",
+                missing=["Срок в миллисекундах из условия"], confidence=55)
+        if completed_by_deadline:
+            return solve_task22_completed_by_file(data_file, int(target.group(1)), sheet)
         return solve_task22_file(data_file, int(target.group(1)), sheet)
     if chosen == 23:
         spec = get_task_spec(23, selected_exam)

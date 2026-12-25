@@ -2416,6 +2416,208 @@ def solve_task22_file(path: str, target_ms: int = 7, sheet: str | None = None) -
     return s
 
 
+def solve_task22_completed_by(rows: list[list[Any]], target_ms: int = 26) -> Solution:
+    """Count processes completed by a deadline using earliest-start topological scheduling."""
+    if target_ms < 1:
+        return Solution(
+            22, "parallel_processes", "count_completed_by_deadline", "needs_input",
+            warnings=["Срок должен быть положительным числом миллисекунд."],
+            missing=["Положительный срок выполнения"], confidence=20,
+        )
+
+    data: dict[int, tuple[int, list[int]]] = {}
+    for row_number, row in enumerate(rows, start=1):
+        if not row or all(value in (None, "") for value in row):
+            continue
+        if len(row) < 3:
+            return Solution(
+                22, "parallel_processes", "count_completed_by_deadline", "needs_input",
+                warnings=[f"Строка {row_number}: ожидаются ID, длительность и зависимости."],
+                missing=["Полные строки процессов с тремя столбцами"], confidence=30,
+            )
+        try:
+            pid_fraction = Fraction(str(row[0]).strip().replace(",", "."))
+            duration_fraction = Fraction(str(row[1]).strip().replace(",", "."))
+            if pid_fraction.denominator != 1 or duration_fraction.denominator != 1:
+                raise ValueError("ID и длительность должны быть целыми числами")
+            pid, duration = int(pid_fraction), int(duration_fraction)
+            dep_raw = str(row[2]).strip()
+            if dep_raw.casefold() in {"", "0", "0.0"}:
+                deps = []
+            else:
+                deps = [int(value) for value in re.findall(r"\d+", dep_raw)]
+                if not deps:
+                    raise ValueError("Список зависимостей не распознан")
+                if 0 in deps:
+                    raise ValueError("Ноль допустим только как единственное обозначение независимого процесса")
+                deps = list(dict.fromkeys(deps))
+        except (ValueError, TypeError, ZeroDivisionError) as exc:
+            # First non-numeric row may be a column header; a malformed numeric row is not ignored.
+            if row_number == 1 and not re.fullmatch(r"\s*\d+(?:[.,]0+)?\s*", str(row[0])):
+                continue
+            return Solution(
+                22, "parallel_processes", "count_completed_by_deadline", "needs_input",
+                warnings=[f"Строка {row_number}: {exc}."],
+                missing=["Числовые ID и длительности; список зависимостей через точку с запятой"],
+                confidence=25,
+            )
+        if pid <= 0 or duration <= 0:
+            return Solution(
+                22, "parallel_processes", "count_completed_by_deadline", "needs_input",
+                warnings=[f"Строка {row_number}: ID и длительность должны быть положительными."],
+                missing=["Положительные ID и длительности процессов"],
+                confidence=25,
+            )
+        if pid in data:
+            return Solution(
+                22, "parallel_processes", "count_completed_by_deadline", "needs_input",
+                warnings=[f"ID процесса {pid} встречается более одного раза."],
+                missing=["Уникальные ID процессов"],
+                confidence=20,
+            )
+        data[pid] = (duration, deps)
+
+    if not data:
+        return Solution(
+            22, "parallel_processes", "count_completed_by_deadline", "needs_input",
+            warnings=["В таблице не обнаружено процессов."],
+            missing=["Таблица процессов с ID, длительностью и зависимостями"],
+            confidence=20,
+        )
+
+    dependents: dict[int, list[int]] = {pid: [] for pid in data}
+    indegree = {pid: 0 for pid in data}
+    for pid, (_, deps) in data.items():
+        for dependency in deps:
+            if dependency not in data:
+                return Solution(
+                    22, "parallel_processes", "count_completed_by_deadline", "needs_input",
+                    warnings=[f"Процесс {pid} зависит от отсутствующего ID {dependency}."],
+                    missing=["Все ID зависимостей должны присутствовать в таблице"],
+                    confidence=20,
+                )
+            indegree[pid] += 1
+            dependents[dependency].append(pid)
+
+    # Kahn's topological algorithm. Independent processes are ready at millisecond 1.
+    ready = deque(sorted(pid for pid, degree in indegree.items() if degree == 0))
+    finish: dict[int, int] = {}
+    start: dict[int, int] = {}
+    topo: list[int] = []
+    while ready:
+        pid = ready.popleft()
+        topo.append(pid)
+        duration, deps = data[pid]
+        last_dependency_finish = max((finish[dependency] for dependency in deps), default=0)
+        start[pid] = last_dependency_finish + 1
+        finish[pid] = start[pid] + duration - 1
+        for child in sorted(dependents[pid]):
+            indegree[child] -= 1
+            if indegree[child] == 0:
+                ready.append(child)
+
+    if len(topo) != len(data):
+        return Solution(
+            22, "parallel_processes", "count_completed_by_deadline", "needs_input",
+            warnings=["В графе зависимостей обнаружен цикл; топологическая сортировка невозможна."],
+            missing=["Ациклический граф зависимостей"],
+            confidence=15,
+        )
+
+    # Check every edge and every inclusive interval independently of the queue updates.
+    for pid, (duration, deps) in data.items():
+        expected_start = max((finish[dependency] for dependency in deps), default=0) + 1
+        if start[pid] != expected_start or finish[pid] != expected_start + duration - 1:
+            return Solution(
+                22, "parallel_processes", "count_completed_by_deadline", "error",
+                warnings=[f"Нарушена временная модель процесса {pid}."],
+                confidence=0,
+            )
+        if any(finish[dependency] >= start[pid] for dependency in deps):
+            return Solution(
+                22, "parallel_processes", "count_completed_by_deadline", "error",
+                warnings=[f"Процесс {pid} начался до завершения зависимости."],
+                confidence=0,
+            )
+
+    completed = sorted(pid for pid, end_time in finish.items() if end_time <= target_ms)
+    answer = len(completed)
+    processes_literal = {
+        pid: (data[pid][0], data[pid][1]) for pid in sorted(data)
+    }
+    code = f'''from collections import deque
+processes = {processes_literal!r}
+deadline = {target_ms}
+dependents = {{pid: [] for pid in processes}}
+indegree = {{pid: 0 for pid in processes}}
+for pid, (duration, deps) in processes.items():
+    for dependency in deps:
+        if dependency not in processes:
+            raise ValueError("unknown process dependency")
+        indegree[pid] += 1
+        dependents[dependency].append(pid)
+ready = deque(sorted(pid for pid, degree in indegree.items() if degree == 0))
+finish = {{}}
+while ready:
+    pid = ready.popleft()
+    duration, deps = processes[pid]
+    finish[pid] = max((finish[d] for d in deps), default=0) + duration
+    for child in sorted(dependents[pid]):
+        indegree[child] -= 1
+        if indegree[child] == 0:
+            ready.append(child)
+if len(finish) != len(processes):
+    raise ValueError("cycle in process dependencies")
+print(sum(end_time <= deadline for end_time in finish.values()))'''
+    return _solved(
+        22,
+        "parallel_processes",
+        "count_completed_by_deadline",
+        answer,
+        {
+            "process_count": len(data),
+            "deadline_ms": target_ms,
+            "completed_count": answer,
+            "completed_ids": completed,
+            "finish_ms_by_id": dict(sorted(finish.items())),
+            "start_ms_by_id": dict(sorted(start.items())),
+            "topological_order": topo,
+            "topological_edges": sum(len(deps) for _, deps in data.values()),
+        },
+        [
+            f"Прочитано процессов: {len(data)}.",
+            "Зависимости разобраны из третьего столбца; независимые процессы стартуют на 1-й мс.",
+            "Для каждого процесса рассчитано самое раннее время старта и завершения в топологическом порядке.",
+            f"За первые {target_ms} мс (включительно) завершились процессы: {completed}.",
+            f"Количество завершённых процессов: {answer}.",
+        ],
+        [
+            "finish(B) = max(finish(A) для всех зависимостей A, default=0) + duration(B).",
+            "start(B) = max(finish(A), default=0) + 1.",
+            "Завершён к сроку, если finish(B) <= target_ms.",
+        ],
+        code,
+        [
+            "Проверены все рёбра зависимостей: каждая зависимость завершена до старта потомка.",
+            "Проверена длительность каждого процесса по включительной нумерации миллисекунд.",
+            "Kahn topological sort; циклы не допускаются.",
+        ],
+        confidence=98,
+        why_algorithm="Топологическая сортировка Kahn O(V+E) и вычисление раннего времени завершения.",
+    )
+
+
+def solve_task22_completed_by_file(
+    path: str, target_ms: int = 26, sheet: str | None = None
+) -> Solution:
+    rows = first_sheet_rows(path, sheet)
+    result = solve_task22_completed_by(rows, target_ms)
+    result.parameters["file"] = path
+    if sheet:
+        result.parameters["sheet"] = sheet
+    return result
+
+
 # ---------- №23. Взвешенный ориентированный DAG ----------
 def solve_weighted_dag_helper(edges: list[tuple[int, int, Any]], start: int = 1, finish: int = 100) -> Solution:
     """Находит кратчайший путь в DAG, сохраняя десятичные веса как точные дроби."""
