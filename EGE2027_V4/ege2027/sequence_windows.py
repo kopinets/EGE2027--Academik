@@ -198,11 +198,11 @@ def solve_task17_remainder_pair_file(
 
     answer = f"{count} {maximum_sum}"
     code = (
-        "with open('sequence.txt', encoding='utf-8-sig') as source:\\n"
-        "    values = [int(token) for line in source for token in line.split()]\\n"
-        "minimum = min(values)\\n"
-        "matches = [values[i] + values[i + 1] for i in range(len(values) - 1)\\n"
-        "           if (values[i] % 181) * (values[i + 1] % 181) == minimum]\\n"
+        "with open('sequence.txt', encoding='utf-8-sig') as source:\n"
+        "    values = [int(token) for line in source for token in line.split()]\n"
+        "minimum = min(values)\n"
+        "matches = [values[i] + values[i + 1] for i in range(len(values) - 1)\n"
+        "           if (values[i] % 181) * (values[i + 1] % 181) == minimum]\n"
         "print(len(matches), max(matches))"
     )
     raw = source_path.read_text(encoding="utf-8-sig")
