@@ -77,7 +77,15 @@ class Task18TerminalCornersTests(unittest.TestCase):
             sheet="Лист1",
         )
         self.assertEqual(result.status, "solved", result.warnings)
-        self.assertEqual(result.answer, "FILL_EXPECTED_ANSWER", result.parameters)
+        self.assertEqual(result.answer, "2463 764", result.parameters)
+        self.assertEqual(result.parameters["terminal_cell_count"], 5)
+        self.assertEqual(result.parameters["total_paths_to_terminals"], 270092)
+        self.assertEqual(result.parameters["maximum"], 2463)
+        self.assertEqual(result.parameters["minimum"], 764)
+        self.assertEqual(
+            [item["cell_1_based"] for item in result.parameters["terminal_cells"]],
+            [[9, 14], [13, 19], [18, 13], [20, 2], [20, 20]],
+        )
         self.assertTrue(result.code_verified)
         self.assertEqual(result.parameters["start_1_based"], [1, 2])
         self.assertEqual(result.parameters["start_coin"], 43)
@@ -107,7 +115,7 @@ def test_real_task18_cli_output(capsys):
         timeout=45,
     )
     assert completed.returncode == 0, (completed.stdout or "") + (completed.stderr or "")
-    assert "ОТВЕТ: FILL_EXPECTED_ANSWER" in completed.stdout
+    assert "ОТВЕТ: 2463 764" in completed.stdout
     with capsys.disabled():
         print("\nORDER62_TASK18_CLI_OUTPUT_BEGIN")
         print(completed.stdout.rstrip())
