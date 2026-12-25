@@ -26,7 +26,7 @@ def _real_cli(project_root: Path) -> subprocess.CompletedProcess[str]:
         "--text", CONDITION, "--file", str(data_file), "--plain",
     ]
     return subprocess.run(
-        command, cwd=project_root, capture_output=True, text=True, timeout=45,
+        command, cwd=project_root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=45,
     )
 
 
