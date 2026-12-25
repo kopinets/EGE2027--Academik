@@ -24,7 +24,7 @@ from .task26_server_log import solve_task26 as solve_task26_file
 from .task26_integer_sorting import solve_task26_integer_file
 from .task16_recurrence_system import parse_task16_recurrence_system
 from .sequence_windows import solve_task17_remainder_pair_file
-from .robot_grid_ods import solve_task18_from_ods
+from .robot_grid_ods import solve_task18_from_ods, solve_task18_from_coin_43_ods
 
 
 def _detect_task_legacy(text: str, exam: str = "2027") -> int | None:
@@ -332,9 +332,14 @@ def _classify_subtype(
             features.extend(("sequence_file", "adjacent_pairs", "modular_arithmetic"))
     elif task_number == 18:
         if "робот" in value and any(token in value for token in ("клет", "стен", "вправо", "вниз")):
-            subtype, confidence = "robot_grid_five_distinct_starts", 92
-            features.extend(("grid_dynamic_programming", "ods_cell_borders", "five_distinct_launches"))
-            missing.append("Файл ODS с весами клеток и утолщёнными линиями стен")
+            if "43" in value and ("конечн" in value or "углов" in value):
+                subtype, confidence = "robot_grid_coin_43_to_terminal_corners", 98
+                features.extend(("grid_dynamic_programming", "ods_cell_borders", "coin_43_start", "multiple_terminal_corners"))
+                missing.append("Файл ODS с весами клеток и утолщёнными линиями стен")
+            else:
+                subtype, confidence = "robot_grid_five_distinct_starts", 92
+                features.extend(("grid_dynamic_programming", "ods_cell_borders", "five_distinct_launches"))
+                missing.append("Файл ODS с весами клеток и утолщёнными линиями стен")
     elif task_number in (19, 20, 21):
         if "куч" in value or "камн" in value or "игр" in value:
             subtype = {19: "game_win_one_move", 20: "game_win_two_moves", 21: "game_strategy_any_reply"}[task_number]
@@ -570,9 +575,14 @@ def solve_text(
                 missing=["Путь к TXT-файлу последовательности"], confidence=70)
         return solve_task17_remainder_pair_file(data_file, 181)
     if chosen == 18:
+        normalized_18 = text.casefold().replace("ё", "е")
+        is_coin_43_variant = "43" in normalized_18 and ("конечн" in normalized_18 or "углов" in normalized_18)
         if not data_file:
-            return Solution(18, "robot_grid", "five_distinct_starts_to_bottom_right", "needs_input",
+            operation = "single_start_to_terminal_corners" if is_coin_43_variant else "five_distinct_starts_to_bottom_right"
+            return Solution(18, "robot_grid", operation, "needs_input",
                 missing=["Путь к файлу ODS с таблицей монет и утолщёнными линиями стен"], confidence=70)
+        if is_coin_43_variant:
+            return solve_task18_from_coin_43_ods(data_file, sheet=sheet)
         return solve_task18_from_ods(data_file, sheet=sheet, launches=5)
     if chosen in (19, 20, 21): return parse_game(text, chosen)
     if chosen == 22:

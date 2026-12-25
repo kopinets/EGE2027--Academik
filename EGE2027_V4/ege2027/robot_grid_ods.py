@@ -8,7 +8,10 @@ import re
 import xml.etree.ElementTree as ET
 
 from .ioformats import _open_limited_archive, read_workbook
-from .robot_grid import Cell, Edge, solve_task18_robot_grid_five_launches
+from .robot_grid import (
+    Cell, Edge, solve_task18_robot_grid_five_launches,
+    solve_task18_robot_grid_to_terminal_corners,
+)
 
 
 OFFICE_NS = "urn:oasis:names:tc:opendocument:xmlns:office:1.0"
@@ -288,6 +291,60 @@ def read_robot_grid_ods(
             "с явными границами сверху и слева"
         )
     return RobotGridWorkbook(weights, tuple(starts), frozenset(blocked_edges), selected_name)
+
+
+
+def solve_task18_from_coin_43_ods(path: str | Path, sheet: str | None = None):
+    """Solves the IN2610201 grid from the unique cell containing coin 43."""
+    from .model import Solution
+
+    try:
+        grid = read_robot_grid_ods(path, sheet, allow_no_starts=True)
+        locations = [
+            (r, c)
+            for r, row in enumerate(grid.weights)
+            for c, value in enumerate(row)
+            if value == 43
+        ]
+        if len(locations) != 1:
+            return Solution(
+                18, "robot_grid", "single_start_to_terminal_corners", "needs_input",
+                warnings=[f"Монета 43 должна встречаться ровно один раз; найдено {len(locations)}."],
+                missing=["Уникальная стартовая клетка с монетой 43"],
+                parameters={
+                    "source_file": str(path),
+                    "sheet": grid.sheet_name,
+                    "coin_43_locations": [list(cell) for cell in locations],
+                    "wall_mode": "walls" if grid.blocked_edges else "no_walls",
+                },
+                confidence=25,
+            )
+        start = locations[0]
+        if grid.weights[start[0]][start[1]] != 43:
+            raise RuntimeError("Start coin lookup mismatch")
+        wall_mode = "walls" if grid.blocked_edges else "no_walls"
+        result = solve_task18_robot_grid_to_terminal_corners(
+            grid.weights, grid.blocked_edges, start, wall_mode=wall_mode
+        )
+        result.parameters.update({
+            "source_file": str(path),
+            "sheet": grid.sheet_name,
+            "coin_43_unique": True,
+            "parser_start_cells": len(grid.starts),
+            "wall_detection": (
+                f"{len(grid.blocked_edges)} запрещённых внутренних переходов"
+                if grid.blocked_edges else "внутренних стен нет"
+            ),
+        })
+        return result
+    except (OSError, ValueError, KeyError, ET.ParseError, IndexError, RuntimeError) as exc:
+        return Solution(
+            18, "robot_grid", "single_start_to_terminal_corners", "needs_input",
+            warnings=[str(exc)],
+            missing=["ODS с квадратной таблицей монет и сохранённым форматированием толстых стен."],
+            confidence=20,
+        )
+
 
 
 def solve_task18_from_ods(

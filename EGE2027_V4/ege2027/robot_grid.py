@@ -171,6 +171,255 @@ def verify_robot_paths_reverse_dp(
     return result == expected
 
 
+
+@dataclass(frozen=True)
+class RobotTerminalPathResult:
+    """Global extrema over all paths from one start to any terminal corner."""
+
+    minimum: int | None
+    maximum: int | None
+    path_count: int
+    terminal_cells: tuple[tuple[Cell, int, int, int], ...]
+
+
+def robot_grid_dp_to_terminal_corners(
+    weights: Sequence[Sequence[int]],
+    blocked_edges: set[Edge] | frozenset[Edge],
+    start: Cell,
+) -> RobotTerminalPathResult:
+    """Finds min/max sums from start to every reachable cell blocked right and down."""
+    rows = len(weights)
+    if rows == 0 or not weights[0]:
+        raise ValueError("Таблица должна быть непустой")
+    columns = len(weights[0])
+    if rows != columns or any(len(row) != columns for row in weights):
+        raise ValueError("Ожидалась квадратная таблица N×N")
+    if any(isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 100
+           for row in weights for value in row):
+        raise ValueError("Монеты должны быть целыми числами от 1 до 100")
+
+    sr, sc = start
+    if not (0 <= sr < rows and 0 <= sc < columns):
+        raise ValueError(f"Стартовая клетка {start!r} вне таблицы")
+
+    edges = {_normalize_edge(edge) for edge in blocked_edges}
+    for left, right in edges:
+        if not (0 <= left[0] < rows and 0 <= left[1] < columns
+                and 0 <= right[0] < rows and 0 <= right[1] < columns):
+            raise ValueError("Запрещённый переход выходит за таблицу")
+        if abs(left[0] - right[0]) + abs(left[1] - right[1]) != 1:
+            raise ValueError("Запрещённый переход должен соединять соседние клетки")
+
+    def right_closed(r: int, c: int) -> bool:
+        return c == columns - 1 or _normalize_edge(((r, c), (r, c + 1))) in edges
+
+    def down_closed(r: int, c: int) -> bool:
+        return r == rows - 1 or _normalize_edge(((r, c), (r + 1, c))) in edges
+
+    def terminal(r: int, c: int) -> bool:
+        return right_closed(r, c) and down_closed(r, c)
+
+    # Forward DP: all path sums from the selected start to each reachable cell.
+    f_min: list[list[int | None]] = [[None] * columns for _ in range(rows)]
+    f_max: list[list[int | None]] = [[None] * columns for _ in range(rows)]
+    f_count = [[0] * columns for _ in range(rows)]
+    f_min[sr][sc] = f_max[sr][sc] = weights[sr][sc]
+    f_count[sr][sc] = 1
+
+    for r in range(sr, rows):
+        for c in range(sc, columns):
+            if (r, c) == start:
+                continue
+            candidates: list[tuple[int, int, int]] = []
+            for previous in ((r - 1, c), (r, c - 1)):
+                pr, pc = previous
+                if pr < sr or pc < sc or f_min[pr][pc] is None:
+                    continue
+                if _normalize_edge((previous, (r, c))) in edges:
+                    continue
+                candidates.append((
+                    f_min[pr][pc],  # type: ignore[arg-type]
+                    f_max[pr][pc],  # type: ignore[arg-type]
+                    f_count[pr][pc],
+                ))
+            if candidates:
+                f_min[r][c] = min(item[0] for item in candidates) + weights[r][c]
+                f_max[r][c] = max(item[1] for item in candidates) + weights[r][c]
+                f_count[r][c] = sum(item[2] for item in candidates)
+
+    terminals = tuple(
+        ((r, c), f_min[r][c], f_max[r][c], f_count[r][c])
+        for r in range(sr, rows)
+        for c in range(sc, columns)
+        if terminal(r, c) and f_min[r][c] is not None
+    )
+    if not terminals:
+        return RobotTerminalPathResult(None, None, 0, ())
+
+    minimum = min(item[1] for item in terminals)
+    maximum = max(item[2] for item in terminals)
+    total_paths = sum(item[3] for item in terminals)
+
+    # Independent reverse DP: seed every reachable terminal and move up/left.
+    b_min: list[list[int | None]] = [[None] * columns for _ in range(rows)]
+    b_max: list[list[int | None]] = [[None] * columns for _ in range(rows)]
+    b_count = [[0] * columns for _ in range(rows)]
+    for r in range(rows - 1, sr - 1, -1):
+        for c in range(columns - 1, sc - 1, -1):
+            if terminal(r, c):
+                if f_count[r][c]:
+                    b_min[r][c] = b_max[r][c] = weights[r][c]
+                    b_count[r][c] = 1
+                continue
+            candidates: list[tuple[int, int, int]] = []
+            for nxt in ((r, c + 1), (r + 1, c)):
+                nr, nc = nxt
+                if nr >= rows or nc >= columns or b_min[nr][nc] is None:
+                    continue
+                if _normalize_edge(((r, c), nxt)) in edges:
+                    continue
+                candidates.append((
+                    b_min[nr][nc],  # type: ignore[arg-type]
+                    b_max[nr][nc],  # type: ignore[arg-type]
+                    b_count[nr][nc],
+                ))
+            if candidates:
+                b_min[r][c] = weights[r][c] + min(item[0] for item in candidates)
+                b_max[r][c] = weights[r][c] + max(item[1] for item in candidates)
+                b_count[r][c] = sum(item[2] for item in candidates)
+
+    reverse_result = (b_min[sr][sc], b_max[sr][sc], b_count[sr][sc])
+    if reverse_result != (minimum, maximum, total_paths):
+        raise RuntimeError(
+            "Независимая обратная DP-проверка не совпала: "
+            f"forward={(minimum, maximum, total_paths)}, reverse={reverse_result}"
+        )
+    return RobotTerminalPathResult(minimum, maximum, total_paths, terminals)
+
+
+def solve_task18_robot_grid_to_terminal_corners(
+    weights: Sequence[Sequence[int]],
+    blocked_edges: set[Edge] | frozenset[Edge],
+    start: Cell,
+    wall_mode: str = "walls",
+) -> Solution:
+    """Solves the 2027 multi-terminal Robot variant from a specified start cell."""
+    result = robot_grid_dp_to_terminal_corners(weights, blocked_edges, start)
+    if not result.path_count or result.minimum is None or result.maximum is None:
+        return Solution(
+            18, "robot_grid", "single_start_to_terminal_corners", "needs_input",
+            warnings=["Из стартовой клетки не достигается ни одна конечная угловая клетка."],
+            parameters={
+                "start": list(start),
+                "blocked_edges_count": len(blocked_edges),
+                "wall_mode": wall_mode,
+            },
+            missing=["Проверьте координаты стартовой клетки и стены на поле"],
+            confidence=30,
+        )
+
+    answer = f"{result.maximum} {result.minimum}"
+    weights_literal = repr(tuple(tuple(row) for row in weights))
+    edges_literal = repr({_normalize_edge(edge) for edge in blocked_edges})
+    sr, sc = start
+    code = f'''WEIGHTS = {weights_literal}
+BLOCKED_EDGES = {edges_literal}
+START = {(sr, sc)}
+N = len(WEIGHTS)
+
+def edge_blocked(a, b):
+    return tuple(sorted((a, b))) in BLOCKED_EDGES
+
+def is_terminal(r, c):
+    right = c == N - 1 or edge_blocked((r, c), (r, c + 1))
+    down = r == N - 1 or edge_blocked((r, c), (r + 1, c))
+    return right and down
+
+dp_min = [[None] * N for _ in range(N)]
+dp_max = [[None] * N for _ in range(N)]
+sr, sc = START
+dp_min[sr][sc] = dp_max[sr][sc] = WEIGHTS[sr][sc]
+for r in range(sr, N):
+    for c in range(sc, N):
+        if (r, c) == START:
+            continue
+        candidates = []
+        for pr, pc in ((r - 1, c), (r, c - 1)):
+            if pr < sr or pc < sc or dp_min[pr][pc] is None:
+                continue
+            if edge_blocked((pr, pc), (r, c)):
+                continue
+            candidates.append((dp_min[pr][pc], dp_max[pr][pc]))
+        if candidates:
+            dp_min[r][c] = min(item[0] for item in candidates) + WEIGHTS[r][c]
+            dp_max[r][c] = max(item[1] for item in candidates) + WEIGHTS[r][c]
+terminals = [
+    (r, c) for r in range(sr, N) for c in range(sc, N)
+    if is_terminal(r, c) and dp_min[r][c] is not None
+]
+print(max(dp_max[r][c] for r, c in terminals),
+      min(dp_min[r][c] for r, c in terminals))'''
+    from .core import verify_code
+    code_ok, code_detail = verify_code(code, answer)
+    terminal_details = [
+        {
+            "cell_1_based": [cell[0] + 1, cell[1] + 1],
+            "minimum": path_min,
+            "maximum": path_max,
+            "path_count": count,
+        }
+        for cell, path_min, path_max, count in result.terminal_cells
+    ]
+    return Solution(
+        18,
+        "robot_grid",
+        "single_start_to_terminal_corners",
+        "solved" if code_ok else "error",
+        answer if code_ok else None,
+        parameters={
+            "grid_size": len(weights),
+            "start_0_based": list(start),
+            "start_1_based": [start[0] + 1, start[1] + 1],
+            "start_coin": weights[start[0]][start[1]],
+            "wall_mode": wall_mode,
+            "blocked_edges_count": len(blocked_edges),
+            "terminal_cells": terminal_details,
+            "terminal_cell_count": len(terminal_details),
+            "total_paths_to_terminals": result.path_count,
+            "maximum": result.maximum,
+            "minimum": result.minimum,
+        },
+        steps=[
+            f"Загружена таблица {len(weights)}×{len(weights)} и {len(blocked_edges)} внутренних стен.",
+            f"Начальная клетка с монетой {weights[start[0]][start[1]]}: строка {start[0] + 1}, столбец {start[1] + 1}.",
+            "Построены минимальные и максимальные суммы DP от стартовой клетки по ходам вправо и вниз.",
+            "Конечными считаются клетки, у которых справа и снизу стена или граница поля.",
+            f"Из старта достижимы конечные клетки: {len(terminal_details)}; допустимых маршрутов: {result.path_count}.",
+            f"Максимальная итоговая сумма: {result.maximum}; минимальная: {result.minimum}.",
+        ],
+        formulas=[
+            "DPmin[r][c] = coin[r][c] + min(DPmin[допустимых предшественников])",
+            "DPmax[r][c] = coin[r][c] + max(DPmax[допустимых предшественников])",
+            "Конечная клетка: (стена справа или край) AND (стена снизу или край)",
+        ],
+        code=code,
+        code_explanations=[
+            "Извлекаем стену как запрещённое ребро между соседними клетками.",
+            "Заполняем DP только от клетки с монетой 43, не переходя сквозь стены.",
+            "Среди всех достижимых конечных клеток выбираем глобальные максимум и минимум.",
+        ],
+        checks=[
+            f"Прямая DP: {result.path_count} путей к {len(terminal_details)} конечным клеткам.",
+            "Независимая обратная DP совпала по минимуму, максимуму и количеству путей.",
+            f"Codegen-exec: {code_detail}",
+        ],
+        warnings=[] if code_ok else ["Сгенерированный код не воспроизвёл вычисление."],
+        confidence=98 if code_ok else 0,
+        why_algorithm="Двухпроходная DP (вперёд и назад) по монотонному DAG; каждый переход проверяется по стенам.",
+        code_verified=code_ok,
+    )
+
+
 def solve_task18_robot_grid_five_launches(
     weights: Sequence[Sequence[int]],
     starts: Sequence[Cell],
