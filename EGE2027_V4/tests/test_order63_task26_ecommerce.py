@@ -65,6 +65,45 @@ class Task26EcommerceTests(unittest.TestCase):
         ir = classify_task_ir(official_wording, exam="approved2027")
         self.assertNotEqual(ir.subtype, "internet_shop_monthly_salary")
 
+    def test_empty_journal_returns_needs_input(self):
+        result = solve_task26_ecommerce_text("")
+        self.assertEqual(result.status, "needs_input")
+        self.assertIsNone(result.answer)
+        self.assertTrue(result.warnings)
+
+    def test_all_qr_in_maximum_month_returns_needs_input(self):
+        sample = (
+            "3 1 10000\n"
+            "100 20 01.01.2024 09:00:00 1000000 1\n"
+        )
+        result = solve_task26_ecommerce_text(sample)
+        self.assertEqual(result.status, "needs_input")
+        self.assertIsNone(result.answer)
+        self.assertIn("нет ни одной оплаты картой", result.warnings[0])
+
+    def test_all_card_month_is_supported(self):
+        sample = (
+            "3 1 10000\n"
+            "100 42 01.01.2024 09:00:00 1000000 0\n"
+        )
+        result = solve_task26_ecommerce_text(sample)
+        self.assertEqual(result.status, "solved", result.warnings)
+        self.assertEqual(result.answer, "42 49520")
+        self.assertTrue(verify_task26_ecommerce_bruteforce(sample, "42 49520"))
+
+    def test_equal_timestamp_uses_greater_client_id(self):
+        sample = (
+            "3 3 10000\n"
+            "2000 100 01.01.2024 12:00:00 1000000 0\n"
+            "1000 200 01.01.2024 12:00:00 1000000 0\n"
+            "3000 300 01.02.2024 12:00:00 1000 1\n"
+        )
+        result = solve_task26_ecommerce_text(sample)
+        self.assertEqual(result.status, "solved", result.warnings)
+        self.assertEqual(result.answer, "200 79040")
+        self.assertEqual(result.parameters["last_card_client_id"], 200)
+        self.assertTrue(verify_task26_ecommerce_bruteforce(sample, "200 79040"))
+
     def test_real_file_answer_and_runtime(self):
         root = Path(__file__).resolve().parents[1]
         data_file = root / "data" / "Faily_IN11" / "26.txt"

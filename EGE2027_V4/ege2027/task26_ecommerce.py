@@ -68,7 +68,7 @@ def _solve_stream(lines: Iterable[str], source_file: str | None = None) -> Solut
     row_counts = [0] * 12
     card_counts = [0] * 12
     qr_counts = [0] * 12
-    last_card_by_month: list[tuple[tuple[int, int, int], int, int, int] | None] = [None] * 12
+    last_card_by_month: list[tuple[tuple[int, int, int, int], int, int, int, int] | None] = [None] * 12
     rows_seen = 0
 
     for line_number, raw_line in enumerate(iterator, start=2):
@@ -82,7 +82,7 @@ def _solve_stream(lines: Iterable[str], source_file: str | None = None) -> Solut
         row_counts[month - 1] += 1
         if channel == 0:
             card_counts[month - 1] += 1
-            candidate = ((timestamp, transaction_id, rows_seen), client_id, transaction_id, timestamp)
+            candidate = ((timestamp, client_id, transaction_id, rows_seen), client_id, transaction_id, timestamp)
             current = last_card_by_month[month - 1]
             if current is None or candidate[0] > current[0]:
                 last_card_by_month[month - 1] = candidate
@@ -250,7 +250,7 @@ def verify_task26_ecommerce_bruteforce(text: str, expected_answer: str) -> bool:
     if len(rows) != expected_rows:
         return False
     net = [Decimal(0) for _ in range(12)]
-    last_card: list[tuple[tuple[str, str, int], int] | None] = [None] * 12
+    last_card: list[tuple[tuple[str, str, int, int, int], int] | None] = [None] * 12
     for position, row in enumerate(rows):
         if len(row) != 6:
             return False
@@ -274,7 +274,7 @@ def verify_task26_ecommerce_bruteforce(text: str, expected_answer: str) -> bool:
             return False
         net[month - 1] += Decimal(amount) * (Decimal("0.984") if channel == 0 else Decimal("0.993"))
         if channel == 0:
-            key = (f"{year:04d}-{month:02d}-{day:02d}", time_text, transaction, position)
+            key = (f"{year:04d}-{month:02d}-{day:02d}", time_text, client, transaction, position)
             if last_card[month - 1] is None or key > last_card[month - 1][0]:
                 last_card[month - 1] = (key, client)
     salaries = [max(Decimal(minimum), Decimal(rate) * value / Decimal(100)) for value in net]
