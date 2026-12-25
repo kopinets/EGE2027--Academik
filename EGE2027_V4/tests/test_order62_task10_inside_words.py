@@ -86,8 +86,9 @@ class Task10InsideWordsTests(unittest.TestCase):
         result = solve_text(
             old_condition, task=10, exam="approved2027", data_file=str(old_file),
         )
+        print("ORDER62_TASK10_OLD_RESULT", result.to_dict())
         self.assertEqual(result.status, "solved", result.warnings)
-        self.assertEqual(result.answer, 10)
+        self.assertEqual(result.answer, 10, result.parameters)
         self.assertEqual(result.parameters["chapters"], [9, 14])
         self.assertEqual(result.parameters["target_words"], ["да"])
         self.assertTrue(result.parameters["exclude_hyphenated"])

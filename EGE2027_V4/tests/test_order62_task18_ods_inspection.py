@@ -77,6 +77,10 @@ class Task18TerminalCornersTests(unittest.TestCase):
             all(width is not None for _, width in grid.blocked_edge_thicknesses_pt),
             grid.blocked_edge_thicknesses_pt,
         )
+        self.assertEqual(
+            {round(width, 6) for _, width in grid.blocked_edge_thicknesses_pt if width is not None},
+            {4.0},
+        )
         print("\\nORDER62_TASK18_ALL_WALL_THICKNESSES_PT_BEGIN")
         for edge, width in grid.blocked_edge_thicknesses_pt:
             start, end = edge

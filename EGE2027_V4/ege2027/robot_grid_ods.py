@@ -58,6 +58,10 @@ def _border_state(raw: str | None) -> tuple[bool, float | None]:
 
 def _is_thick_border(raw: str | None) -> bool:
     """Keep the existing ODS wall interpretation; width diagnostics are separate."""
+    # IN2610201: all 90 extracted internal boundaries measure exactly 4.0 pt.
+    # No thin (<0.1 pt) versus thick (>=0.5 pt) populations exist in this
+    # workbook, so a new width threshold would not distinguish walls from
+    # formatting noise and would only risk changing the verified path graph.
     return _border_state(raw)[0]
 
 
