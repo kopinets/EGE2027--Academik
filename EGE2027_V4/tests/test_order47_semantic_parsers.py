@@ -227,7 +227,28 @@ class Task10ExactDocumentIdentityTests(unittest.TestCase):
             result = parse_task10_document(self.CONDITION, "fathers_and_sons.odt")
         self.assertEqual(result.status, SolutionStatus.SOLVED, result.warnings)
         self.assertEqual(result.parameters["expected_title"], "Отцы и дети")
+        self.assertEqual(result.parameters["expected_author"], "турген")
         self.assertEqual(result.parameters["identity_markers_found"], ["title", "author"])
+
+    def test_requested_novel_with_title_counts_ten_occurrences(self):
+        condition = (
+            "Определите, сколько раз встречается отдельное слово «Да» или «да» "
+            "в главах IX и XIV романа И.С. Тургенева «Отцы и дети». "
+            "Слова, соединённые дефисом, учитывать не следует."
+        )
+        paragraphs = [
+            "И.С. Тургенев", "Отцы и дети",
+            "ГЛАВА IX", "Да да да да да да-да пред-да",
+            "ГЛАВА X", "эта глава не учитывается",
+            "ГЛАВА XIV", "да да да да да",
+        ]
+        with patch("ege2027.solvers_v3.read_odt_paragraphs", return_value=paragraphs):
+            result = parse_task10_document(condition, "fathers_and_sons.odt")
+        self.assertEqual(result.status, SolutionStatus.SOLVED, result.warnings)
+        self.assertEqual(result.answer, 10)
+        self.assertEqual(result.parameters["expected_title"], "Отцы и дети")
+        self.assertEqual(result.parameters["expected_author"], "турген")
+        self.assertEqual(result.parameters["occurrences_by_chapter"], {"9": 5, "14": 5})
 
 
 if __name__ == "__main__":

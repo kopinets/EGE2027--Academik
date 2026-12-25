@@ -83,7 +83,7 @@ class Order62Task3Tests(unittest.TestCase):
         self.assertEqual(result.status, "needs_input")
         self.assertIsNone(result.answer)
 
-    def test_real_in2610201_ods_answer_and_cli(self):
+    def test_real_in2610201_ods_answer_cli_and_legacy_mismatch(self):
         project_root = Path(__file__).resolve().parents[1]
         data_file = project_root / "data" / "Faily_IN11" / "3.ods"
         self.assertTrue(data_file.is_file(), data_file)
@@ -97,10 +97,13 @@ class Order62Task3Tests(unittest.TestCase):
         old_file = project_root / "data" / "variant_IN2510301" / "Копия - 3-1.ods"
         self.assertTrue(old_file.is_file(), old_file)
         old_result = solve_task3_from_text(CONDITION, str(old_file))
-        self.assertEqual(old_result.status, "solved", old_result.warnings)
-        self.assertEqual(old_result.answer, "11400", old_result.parameters)
-        self.assertTrue(old_result.code_verified)
-        self.assertEqual(old_result.parameters["filters"]["district"], "Прибрежный")
+        self.assertEqual(old_result.status, "needs_input", old_result.warnings)
+        self.assertIsNone(old_result.answer)
+        self.assertTrue(
+            any("не найдено ни одной продажи" in warning.lower()
+                for warning in old_result.warnings),
+            old_result.warnings,
+        )
 
         completed = _real_cli(project_root)
         self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)

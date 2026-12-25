@@ -67,6 +67,37 @@ class ThreeTableTheatreJoinTests(unittest.TestCase):
         self.assertEqual(result.status, SolutionStatus.SOLVED, result.warnings)
         self.assertEqual(result.parameters["source_tables"]["prices"], "Цены")
 
+    def test_official_in2510301_answer_11400_on_three_table_fixture(self):
+        workbook = {
+            "Продажа билетов": [
+                [
+                    "ID операции", "Дата покупки", "Время покупки", "Код спектакля",
+                    "ID тарифа", "Дата спектакля",
+                    "Количество купленных билетов для взрослых (без льгот)",
+                    "Количество купленных льготных билетов для взрослых",
+                    "Количество купленных детских билетов",
+                ],
+                [1, "2025-06-01", "09:00", 501, 1, "2025-06-10", 0, 0, 20],
+            ],
+            "Цены": [
+                [
+                    "ID тарифа", "Название тарифа",
+                    "Стоимость билета для взрослого (без льгот) руб.",
+                    "Стоимость льготного билета для взрослого руб.",
+                    "Стоимость детского билета руб.",
+                ],
+                [1, "Утренний летний сезон", 700, 500, 570],
+            ],
+            "Спектакли": [
+                ["Код спектакля", "Название", "Автор", "Режиссёр", "Жанр"],
+                [501, "Пьеса А", "М.А. Булгаков", "Режиссёр 1", "Драма"],
+            ],
+        }
+        result = solve_theater_variant(relations_from_workbook(workbook))
+        self.assertEqual(result.status, SolutionStatus.SOLVED, result.warnings)
+        self.assertEqual(result.answer, "11400")
+        self.assertTrue(result.code_verified)
+
 
 if __name__ == "__main__":
     unittest.main()

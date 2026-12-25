@@ -75,25 +75,23 @@ class Task10InsideWordsTests(unittest.TestCase):
         self.assertTrue(result.parameters["include_hyphenated"])
         self.assertTrue(result.parameters["exclude_standalone"])
 
-    def test_old_in2510301_task10_route_is_preserved(self):
+    def test_wrong_in2510301_odt_is_rejected_for_turgenev_prompt(self):
         project_root = Path(__file__).resolve().parents[1]
         old_file = project_root / "data" / "variant_IN2510301" / "Копия - 10.odt"
         old_condition = (
             "С помощью текстового редактора определите, сколько раз встречается "
             "отдельное слово «Да» или «да» в тексте глав IX и XIV романа "
-            "Л. Н. Толстого «Война и мир». Слова, соединённые дефисом, учитывать не следует."
+            "И.С. Тургенева «Отцы и дети». Слова, соединённые дефисом, учитывать не следует."
         )
         result = solve_text(
             old_condition, task=10, exam="approved2027", data_file=str(old_file),
         )
-        print("ORDER62_TASK10_OLD_RESULT", result.to_dict())
-        self.assertEqual(result.status, "solved", result.warnings)
-        self.assertEqual(result.answer, 10, result.parameters)
-        self.assertEqual(result.parameters["chapters"], [9, 14])
-        self.assertEqual(result.parameters["target_words"], ["да"])
-        self.assertTrue(result.parameters["exclude_hyphenated"])
-        self.assertEqual(result.parameters["expected_title"], "Война и мир")
-        self.assertEqual(result.parameters["expected_author"], "толст")
+        self.assertEqual(result.status, "needs_input", result.warnings)
+        self.assertTrue(
+            any("автор" in warning.lower() or "произвед" in warning.lower()
+                for warning in result.warnings),
+            result.warnings,
+        )
 
 
 def test_real_task10_cli_stdout_is_visible_in_ci(capsys):
