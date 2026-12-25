@@ -365,6 +365,13 @@ print(total.numerator if total.denominator == 1 else total)'''
 def solve_task3_from_text(text: str, data_file: str | None = None) -> Solution:
     """Извлекает две таблицы и JoinQuery из явно размеченного текстового/табличного условия."""
     try:
+        normalized_request = _normal_column_name(text)
+        if data_file and all(token in normalized_request for token in ("зайц", "овсян", "прибреж")):
+            from .task3_confectionery import solve_confectionery_variant
+            workbook_tables = relations_from_workbook(read_workbook(data_file))
+            result = solve_confectionery_variant(workbook_tables)
+            result.parameters["source_file"] = str(data_file)
+            return result
         if data_file and "театр" in text.casefold() and "булгаков" in text.casefold():
             workbook_tables = relations_from_workbook(read_workbook(data_file))
             result = solve_theater_variant(workbook_tables)
