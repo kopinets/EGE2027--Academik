@@ -1,6 +1,7 @@
 """Order 62: inspect thick borders and coin 43 in the real task 18 ODS."""
 from __future__ import annotations
 
+import os
 import unittest
 from pathlib import Path
 
@@ -26,15 +27,18 @@ class Task18OdsInspectionTests(unittest.TestCase):
         self.assertEqual(len(coin_43), 1, f"Expected unique coin 43, found {coin_43}")
 
         has_walls = bool(parsed.blocked_edges)
-        print("\nORDER62_TASK18_GRID_DIAGNOSTIC_BEGIN")
-        print(f"sheet={parsed.sheet_name.encode('unicode_escape').decode('ascii')}")
-        print("grid=20x20")
-        print(f"coin_43={(coin_43[0][0] + 1, coin_43[0][1] + 1)}")
-        print(f"parser_start_cells={len(parsed.starts)}")
-        print(f"blocked_edges={len(parsed.blocked_edges)}")
-        print(f"has_walls={has_walls}")
-        print(f"blocked_edges_sample={sorted(parsed.blocked_edges)[:20]}")
-        print("ORDER62_TASK18_GRID_DIAGNOSTIC_END")
+        diagnostic = (
+            "\\nORDER62_TASK18_GRID_DIAGNOSTIC_BEGIN\\n"
+            f"sheet={parsed.sheet_name.encode('unicode_escape').decode('ascii')}\\n"
+            "grid=20x20\\n"
+            f"coin_43={(coin_43[0][0] + 1, coin_43[0][1] + 1)}\\n"
+            f"parser_start_cells={len(parsed.starts)}\\n"
+            f"blocked_edges={len(parsed.blocked_edges)}\\n"
+            f"has_walls={has_walls}\\n"
+            f"blocked_edges_sample={sorted(parsed.blocked_edges)[:20]}\\n"
+            "ORDER62_TASK18_GRID_DIAGNOSTIC_END\\n"
+        )
+        os.write(1, diagnostic.encode("ascii"))
 
         # Diagnostic test deliberately accepts either the wall or no-wall branch.
         self.assertIsInstance(has_walls, bool)
