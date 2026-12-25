@@ -27,7 +27,7 @@ s=unittest.defaultTestLoader.loadTestsFromName(sys.argv[1])
 if s.countTestCases()!=1: sys.exit(3)
 o=io.StringIO()
 r=unittest.TextTestRunner(stream=o,verbosity=2).run(s)
-sys.stdout.write(o.getvalue())
+sys.stdout.buffer.write(o.getvalue().encode("utf-8", "replace"))
 sys.exit(2 if r.errors else 1 if r.failures else 0)
 """
 
