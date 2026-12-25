@@ -21,7 +21,7 @@ CONDITION = (
 
 class Task24Radix18Tests(unittest.TestCase):
     def test_small_known_example(self):
-        result = solve_task24_radix18_text("1A6Z3H6A96")
+        result = solve_task24_radix18_text("1A6Z3H6ZA96")
         self.assertEqual(result.status, "solved")
         self.assertEqual(result.answer, "1284")
         self.assertEqual(result.parameters["winning_substring"], "3H6")
