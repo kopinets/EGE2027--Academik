@@ -1491,7 +1491,7 @@ def _extract_task10_document_semantics(text: str) -> dict[str, Any]:
         and re.search(r"(?:НЕ\s+(?:СЛЕДУЕТ\s+)?УЧИТЫВАТЬ|УЧИТЫВАТЬ\s+НЕ\s+СЛЕДУЕТ)", text, re.I)
     )
     work_match = re.search(
-        r"(?:РОМАНА?|ПОВЕСТИ|ПОЭМЫ)\\s+([^«\"\\n]+?)\\s*[«\"]([^»\"]+)",
+        r"(?:РОМАНА?|ПОВЕСТИ|ПОЭМЫ)\s+([^«"\n]+?)\s*[«"]([^»"]+)",
         text,
         re.I,
     )
