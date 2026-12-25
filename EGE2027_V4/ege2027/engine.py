@@ -30,6 +30,19 @@ from .sequence_windows import solve_task17_remainder_pair_file
 from .robot_grid_ods import solve_task18_from_ods, solve_task18_from_coin_43_ods
 
 
+def _is_task26_ecommerce_custom(text: str) -> bool:
+    """Распознаёт именно заказанный вариант C=0 + три последовательных месяца."""
+    value = normalize_text(text).text
+    has_shop = any(marker in value for marker in ("интернет-магазин", "интернет магазин", "онлайн-магазин"))
+    has_commission = "комисс" in value and "выруч" in value and "зарплат" in value
+    has_three_month_window = any(
+        marker in value
+        for marker in ("3 последовательн", "3 подряд", "три последовательн", "три подряд", "трех последовательн", "трех подряд")
+    )
+    has_card_zero = "c=0" in value or ("карт" in value and "послед" in value)
+    return has_shop and has_commission and has_three_month_window and has_card_zero
+
+
 def _detect_task_legacy(text: str, exam: str = "2027") -> int | None:
     """Распознаёт номер с учётом выбранной карты экзамена."""
     t = text.lower().replace("ё", "е")
@@ -400,10 +413,7 @@ def _classify_subtype(
             features.extend(("prime_factorization", "bounded_search"))
     elif task_number == 26:
         family = get_task_spec(26, exam).solver_family
-        is_ecommerce = (
-            ("интернет-магазин" in value or "интернет магазин" in value or "онлайн-магазин" in value)
-            and "комисс" in value and "зарплат" in value and "выруч" in value
-        )
+        is_ecommerce = _is_task26_ecommerce_custom(text)
         if is_ecommerce:
             subtype, confidence = "internet_shop_monthly_salary", 94
             features.extend(("ecommerce", "monthly_net_revenue", "commission", "rolling_three_months"))
@@ -669,11 +679,7 @@ def solve_text(
         return solve_task25_semiprimes(int(re.sub(r"\s", "", startm.group(1)))) if startm else Solution(25, "number_masks", "semiprime_digit_pattern", "needs_input",
             missing=["Нижняя граница перебора"], confidence=40)
     if chosen == 26:
-        normalized_26 = text.casefold().replace("ё", "е")
-        is_ecommerce = (
-            ("интернет-магазин" in normalized_26 or "интернет магазин" in normalized_26 or "онлайн-магазин" in normalized_26)
-            and "комисс" in normalized_26 and "зарплат" in normalized_26 and "выруч" in normalized_26
-        )
+        is_ecommerce = _is_task26_ecommerce_custom(text)
         if is_ecommerce:
             if not data_file:
                 return Solution(26, "internet_shop", "monthly_salary_client_and_three_month_maximum", "needs_input",

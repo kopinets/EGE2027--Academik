@@ -54,6 +54,16 @@ class Task26EcommerceTests(unittest.TestCase):
         self.assertEqual(ir.subtype, "internet_shop_monthly_salary")
         self.assertEqual(detect_task(CONDITION, exam="approved2027"), 26)
 
+    def test_original_two_month_qr_wording_is_not_misclassified_as_custom(self):
+        official_wording = (
+            "Задание №26. Интернет-магазин. Комиссия за оплату картой C=0 равна 1.6%, "
+            "за QR C=1 — 0.7%. Найдите последнюю QR-транзакцию месяца с максимальной "
+            "зарплатой и максимум зарплаты за два соседних месяца."
+        )
+        from ege2027.engine import classify_task_ir
+        ir = classify_task_ir(official_wording, exam="approved2027")
+        self.assertNotEqual(ir.subtype, "internet_shop_monthly_salary")
+
     def test_real_file_answer_and_runtime(self):
         root = Path(__file__).resolve().parents[1]
         data_file = root / "data" / "Faily_IN11" / "26.txt"
