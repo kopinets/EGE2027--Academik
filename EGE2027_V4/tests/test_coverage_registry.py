@@ -56,7 +56,10 @@ class CoverageRegistryTests(unittest.TestCase):
 
     def test_task26_integer_sorting_approved_and_server_log_perspective(self):
         record = TASK_REGISTRY[26]
-        self.assertEqual(record["solver"], "task26_integer_sorting.solve_task26_integer_file")
+        self.assertEqual(
+            record["solver"],
+            "task26_integer_sorting.solve_task26_integer_file; task26_ecommerce.solve_task26_ecommerce_file",
+        )
         self.assertEqual(record["status"], "supported")
         approved = get_task_coverage(26, "approved2027")
         legacy = get_task_coverage(26, "legacy2026")

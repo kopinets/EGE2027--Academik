@@ -413,7 +413,7 @@ def _classify_subtype(
             features.extend(("prime_factorization", "bounded_search"))
     elif task_number == 26:
         family = get_task_spec(26, exam).solver_family
-        is_ecommerce = _is_task26_ecommerce_custom(text)
+        is_ecommerce = _is_task26_ecommerce_custom(value)
         if is_ecommerce:
             subtype, confidence = "internet_shop_monthly_salary", 94
             features.extend(("ecommerce", "monthly_net_revenue", "commission", "rolling_three_months"))
