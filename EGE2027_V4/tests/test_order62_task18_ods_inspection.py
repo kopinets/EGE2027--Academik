@@ -27,8 +27,7 @@ class Task18OdsInspectionTests(unittest.TestCase):
 
         has_walls = bool(parsed.blocked_edges)
         sheet_ascii = parsed.sheet_name.encode("unicode_escape").decode("ascii")
-        self.skipTest(
-            "DIAGNOSTIC: "
+        diagnostic = (
             f"sheet={sheet_ascii}; grid=20x20; "
             f"coin_43={(coin_43[0][0] + 1, coin_43[0][1] + 1)}; "
             f"parser_start_cells={len(parsed.starts)}; "
@@ -36,6 +35,7 @@ class Task18OdsInspectionTests(unittest.TestCase):
             f"has_walls={has_walls}; "
             f"blocked_edges_sample={sorted(parsed.blocked_edges)[:20]}"
         )
+        self.assertEqual(diagnostic, "DIAGNOSTIC_DATA_REVEALED", diagnostic)
         # Diagnostic test deliberately accepts either the wall or no-wall branch.
         self.assertIsInstance(has_walls, bool)
 
