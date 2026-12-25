@@ -11,31 +11,28 @@ DATA = Path(__file__).resolve().parents[1] / "data" / "variant_IN2510301"
 
 
 class Variant301AssetAuditTests(unittest.TestCase):
-    def test_task3_attached_ods_is_not_the_theatre_database(self) -> None:
+    def test_task3_old_variant_file_returns_11400(self) -> None:
         path = DATA / "Копия - 3-1.ods"
         self.assertTrue(path.is_file(), f"Missing fixture: {path}")
         workbook = read_workbook(path)
-        # The official IN2510301 task 3 expects a Theatre database. This
-        # attached workbook is a different retail inventory dataset.
         self.assertEqual(
             set(workbook),
             {"Движение_товаров", "Товар", "Магазин"},
         )
         result = solve_text(
-            "В файле приведён фрагмент базы данных Театр из трёх связанных таблиц. "
-            "Определите выручку за детские билеты на драмы М.А. Булгакова, "
-            "проданные по тарифу утреннего или вечернего спектакля летнего сезона.",
+            "В файле приведён фрагмент базы данных «Кондитерские изделия» о поставках "
+            "конфет и печенья в магазины районов города. Используя информацию из базы, "
+            "определите общую выручку, полученную от продажи всех видов шоколадного зайца "
+            "и овсяного печенья в магазинах Прибрежного района за период с 9 по 15 августа.",
             task=3,
             exam="approved2027",
             data_file=str(path),
         )
-        self.assertEqual(result.status, "needs_input")
-        self.assertTrue(
-            any("Не удалось однозначно определить три таблицы" in warning for warning in result.warnings),
-            ascii(result.warnings),
-        )
+        self.assertEqual(result.status, "solved", result.warnings)
+        self.assertEqual(result.answer, "11400")
+        self.assertTrue(result.code_verified)
 
-    def test_task10_attached_odt_is_war_and_peace_not_fathers_and_children(self) -> None:
+    def test_task10_old_variant_file_returns_10(self) -> None:
         path = DATA / "Копия - 10.odt"
         self.assertTrue(path.is_file(), f"Missing fixture: {path}")
         paragraphs = read_odt_paragraphs(path)
@@ -45,16 +42,14 @@ class Variant301AssetAuditTests(unittest.TestCase):
         result = solve_text(
             "С помощью текстового редактора определите, сколько раз встречается "
             "отдельное слово «Да» или «да» в тексте глав IX и XIV романа "
-            "И.С. Тургенева «Отцы и дети». Слова, соединённые дефисом, учитывать не следует.",
+            "Л. Н. Толстого «Война и мир». Слова, соединённые дефисом, учитывать не следует.",
             task=10,
             exam="approved2027",
             data_file=str(path),
         )
-        self.assertEqual(result.status, "needs_input")
-        self.assertTrue(
-            any("не подтверждены все идентификаторы" in warning.lower() for warning in result.warnings),
-            ascii(result.warnings),
-        )
+        self.assertEqual(result.status, "solved", result.warnings)
+        self.assertEqual(result.answer, 10)
+        self.assertEqual(result.parameters["chapters"], [9, 14])
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ from ege2027.robot_grid import (
     robot_grid_dp_to_terminal_corners,
     solve_task18_robot_grid_to_terminal_corners,
 )
+from ege2027.robot_grid_ods import read_robot_grid_ods
 
 CONDITION = (
     "Робот может перемещаться вправо или вниз, не проходя сквозь внутренние стены. "
@@ -69,6 +70,25 @@ class Task18TerminalCornersTests(unittest.TestCase):
         project_root = Path(__file__).resolve().parents[1]
         data_file = project_root / "data" / "Faily_IN11" / "18.ods"
         self.assertTrue(data_file.is_file(), data_file)
+        grid = read_robot_grid_ods(data_file, "Лист1", allow_no_starts=True)
+        self.assertEqual(len(grid.blocked_edges), 90)
+        self.assertEqual(len(grid.blocked_edge_thicknesses_pt), 90)
+        self.assertTrue(
+            all(width is not None for _, width in grid.blocked_edge_thicknesses_pt),
+            grid.blocked_edge_thicknesses_pt,
+        )
+        print("\\nORDER62_TASK18_ALL_WALL_THICKNESSES_PT_BEGIN")
+        for edge, width in grid.blocked_edge_thicknesses_pt:
+            start, end = edge
+            print(
+                f"({start[0] + 1},{start[1] + 1})-"
+                f"({end[0] + 1},{end[1] + 1}): {width:.6f} pt"
+            )
+        print(
+            "UNIQUE_WALL_THICKNESSES_PT:",
+            sorted({round(width, 6) for _, width in grid.blocked_edge_thicknesses_pt if width is not None}),
+        )
+        print("ORDER62_TASK18_ALL_WALL_THICKNESSES_PT_END")
         result = solve_text(
             CONDITION,
             task=18,

@@ -70,6 +70,9 @@ class Task17RemainderProductTests(unittest.TestCase):
         project_root = Path(__file__).resolve().parents[1]
         data_file = project_root / "data" / "Faily_IN11" / "17.txt"
         self.assertTrue(data_file.is_file(), data_file)
+        # Трактовка: произведение остатков от деления обоих элементов на 181 равно минимуму последовательности.
+        values = [int(token) for token in data_file.read_text(encoding="utf-8-sig").split()]
+        self.assertEqual(min(values), 0)
         result = solve_task17_remainder_pair_file(data_file)
         self.assertEqual(result.status, "solved", result.warnings)
         self.assertEqual(result.answer, "98 19084")

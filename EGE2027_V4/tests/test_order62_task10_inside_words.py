@@ -81,14 +81,18 @@ class Task10InsideWordsTests(unittest.TestCase):
         old_condition = (
             "С помощью текстового редактора определите, сколько раз встречается "
             "отдельное слово «Да» или «да» в тексте глав IX и XIV романа "
-            "И.С. Тургенева «Отцы и дети». Слова, соединённые дефисом, учитывать не следует."
+            "Л. Н. Толстого «Война и мир». Слова, соединённые дефисом, учитывать не следует."
         )
         result = solve_text(
             old_condition, task=10, exam="approved2027", data_file=str(old_file),
         )
-        self.assertEqual(result.status, "needs_input")
-        self.assertTrue(any("не подтверждены все идентификаторы" in warning.lower()
-                            for warning in result.warnings))
+        self.assertEqual(result.status, "solved", result.warnings)
+        self.assertEqual(result.answer, 10)
+        self.assertEqual(result.parameters["chapters"], [9, 14])
+        self.assertEqual(result.parameters["target_words"], ["да"])
+        self.assertTrue(result.parameters["exclude_hyphenated"])
+        self.assertEqual(result.parameters["expected_title"], "Война и мир")
+        self.assertEqual(result.parameters["expected_author"], "толст")
 
 
 def test_real_task10_cli_stdout_is_visible_in_ci(capsys):

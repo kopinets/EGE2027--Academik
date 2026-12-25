@@ -1490,18 +1490,33 @@ def _extract_task10_document_semantics(text: str) -> dict[str, Any]:
         re.search(r"ДЕФИС", text, re.I)
         and re.search(r"(?:НЕ\s+(?:СЛЕДУЕТ\s+)?УЧИТЫВАТЬ|УЧИТЫВАТЬ\s+НЕ\s+СЛЕДУЕТ)", text, re.I)
     )
-    title_match = re.search(
-        r"РОМАНА?\s+И\.?\s*С\.?\s*ТУРГЕНЕВ\w*\s*[«\"]([^»\"]+)",
+    work_match = re.search(
+        r"(?:РОМАНА?|ПОВЕСТИ|ПОЭМЫ)\\s+([^«\"\\n]+?)\\s*[«\"]([^»\"]+)",
         text,
         re.I,
     )
-    author_match = re.search(r"И\.?\s*С\.?\s*ТУРГЕНЕВ\w*", text, re.I)
+    expected_author = None
+    expected_title = None
+    if work_match:
+        author_tokens = re.findall(r"[А-ЯЁа-яё]+", work_match.group(1))
+        expected_title = work_match.group(2).strip()
+        if author_tokens:
+            surname = author_tokens[-1].casefold()
+            for ending in (
+                "ого", "его", "ому", "ему", "ева", "ова", "ина", "ына",
+                "ыми", "ими", "ая", "яя", "ое", "ее", "ой", "ый", "ий",
+                "ых", "их", "а", "я", "ы", "и",
+            ):
+                if len(surname) - len(ending) >= 4 and surname.endswith(ending):
+                    surname = surname[:-len(ending)]
+                    break
+            expected_author = surname[:6]
     return {
         "target_words": target_words,
         "chapters": chapters,
         "exclude_hyphenated": exclude_hyphenated,
-        "expected_title": title_match.group(1).strip() if title_match else None,
-        "expected_author": "тургенев" if author_match else None,
+        "expected_title": expected_title,
+        "expected_author": expected_author,
     }
 
 

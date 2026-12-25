@@ -94,6 +94,14 @@ class Order62Task3Tests(unittest.TestCase):
         self.assertEqual(result.parameters["filters"]["district"], "Прибрежный")
         self.assertEqual(result.parameters["matched_articles"], [2, 3, 46, 47, 48])
 
+        old_file = project_root / "data" / "variant_IN2510301" / "Копия - 3-1.ods"
+        self.assertTrue(old_file.is_file(), old_file)
+        old_result = solve_task3_from_text(CONDITION, str(old_file))
+        self.assertEqual(old_result.status, "solved", old_result.warnings)
+        self.assertEqual(old_result.answer, "11400", old_result.parameters)
+        self.assertTrue(old_result.code_verified)
+        self.assertEqual(old_result.parameters["filters"]["district"], "Прибрежный")
+
         completed = _real_cli(project_root)
         self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
         self.assertIn("1115318", completed.stdout)

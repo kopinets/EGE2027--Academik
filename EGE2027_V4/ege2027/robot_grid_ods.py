@@ -30,19 +30,20 @@ class RobotGridWorkbook:
     starts: tuple[Cell, ...]
     blocked_edges: frozenset[Edge]
     sheet_name: str
+    blocked_edge_thicknesses_pt: tuple[tuple[Edge, float | None], ...] = ()
 
 
-def _is_thick_border(raw: str | None) -> bool:
+def _border_state(raw: str | None) -> tuple[bool, float | None]:
     if not raw:
-        return False
+        return False, None
     value = raw.strip().lower()
     if not value or "none" in value or "hidden" in value:
-        return False
+        return False, None
     if "thick" in value or "double" in value:
-        return True
+        return True, None
     match = re.search(r"(\d+(?:\.\d+)?)\s*(cm|mm|pt|px|in)\b", value)
     if not match:
-        return False
+        return False, None
     amount = float(match.group(1))
     unit = match.group(2)
     points = amount * {
@@ -52,13 +53,17 @@ def _is_thick_border(raw: str | None) -> bool:
         "px": 0.75,
         "in": 72.0,
     }[unit]
-    # Explicit non-empty ODS cell borders are wall segments in this task.
-    # The source workbook serializes its visible thick walls as 0.0576pt;
-    # default spreadsheet gridlines are not stored as cell border attributes.
-    return points > 0.0
+    return points > 0.0, points if points > 0.0 else None
 
 
-def _style_border_definitions(roots: list[ET.Element]) -> dict[str, dict[str, bool]]:
+def _is_thick_border(raw: str | None) -> bool:
+    """Keep the existing ODS wall interpretation; width diagnostics are separate."""
+    return _border_state(raw)[0]
+
+
+def _style_border_definitions(
+    roots: list[ET.Element],
+) -> dict[str, dict[str, tuple[bool, float | None]]]:
     raw_styles: dict[str, tuple[str | None, dict[str, str]]] = {}
     default_raw: dict[str, str] = {}
     for root in roots:
@@ -86,23 +91,23 @@ def _style_border_definitions(roots: list[ET.Element]) -> dict[str, dict[str, bo
                         own[side] = raw
             raw_styles[name] = (node.attrib.get(STYLE + "parent-style-name"), own)
 
-    resolved: dict[str, dict[str, bool]] = {}
+    resolved: dict[str, dict[str, tuple[bool, float | None]]] = {}
     visiting: set[str] = set()
 
-    def resolve(name: str) -> dict[str, bool]:
+    def resolve(name: str) -> dict[str, tuple[bool, float | None]]:
         if name in resolved:
             return resolved[name]
         if name in visiting:
-            return {side: False for side in ("left", "right", "top", "bottom")}
+            return {side: (False, None) for side in ("left", "right", "top", "bottom")}
         visiting.add(name)
         parent, own = raw_styles.get(name, (None, {}))
         inherited = resolve(parent) if parent and parent in raw_styles else {
-            side: _is_thick_border(default_raw.get(side))
+            side: _border_state(default_raw.get(side))
             for side in ("left", "right", "top", "bottom")
         }
         merged = dict(inherited)
         for side, raw in own.items():
-            merged[side] = _is_thick_border(raw)
+            merged[side] = _border_state(raw)
         visiting.remove(name)
         resolved[name] = merged
         return merged
@@ -251,14 +256,18 @@ def read_robot_grid_ods(
                 break
         row_index += rows_to_map
 
-    def has_wall(row: int, column: int, side: str) -> bool:
+    def wall_state(row: int, column: int, side: str) -> tuple[bool, float | None]:
         style_name = cell_styles.get((row, column))
         if style_name is None:
-            return False
-        return borders_by_style.get(style_name, {}).get(side, False)
+            return False, None
+        return borders_by_style.get(style_name, {}).get(side, (False, None))
+
+    def has_wall(row: int, column: int, side: str) -> bool:
+        return wall_state(row, column, side)[0]
 
     starts: list[Cell] = []
     blocked_edges: set[Edge] = set()
+    blocked_edge_thicknesses: dict[Edge, float | None] = {}
     for r in range(size):
         for c in range(size):
             absolute_r, absolute_c = row_min + r, col_min + c
@@ -271,26 +280,38 @@ def read_robot_grid_ods(
             if top_wall and left_wall:
                 starts.append((r, c))
             if c + 1 < size:
-                right_wall = (
-                    has_wall(absolute_r, absolute_c, "right")
-                    or has_wall(absolute_r, absolute_c + 1, "left")
+                right_states = (
+                    wall_state(absolute_r, absolute_c, "right"),
+                    wall_state(absolute_r, absolute_c + 1, "left"),
                 )
-                if right_wall:
-                    blocked_edges.add(((r, c), (r, c + 1)))
+                if any(blocked for blocked, _ in right_states):
+                    edge = ((r, c), (r, c + 1))
+                    blocked_edges.add(edge)
+                    widths = [width for blocked, width in right_states if blocked and width is not None]
+                    blocked_edge_thicknesses[edge] = max(widths) if widths else None
             if r + 1 < size:
-                bottom_wall = (
-                    has_wall(absolute_r, absolute_c, "bottom")
-                    or has_wall(absolute_r + 1, absolute_c, "top")
+                bottom_states = (
+                    wall_state(absolute_r, absolute_c, "bottom"),
+                    wall_state(absolute_r + 1, absolute_c, "top"),
                 )
-                if bottom_wall:
-                    blocked_edges.add(((r, c), (r + 1, c)))
+                if any(blocked for blocked, _ in bottom_states):
+                    edge = ((r, c), (r + 1, c))
+                    blocked_edges.add(edge)
+                    widths = [width for blocked, width in bottom_states if blocked and width is not None]
+                    blocked_edge_thicknesses[edge] = max(widths) if widths else None
 
     if not starts and not allow_no_starts:
         raise ValueError(
             "Не обнаружены стартовые клетки: в таблице не найдено ни одной клетки "
             "с явными границами сверху и слева"
         )
-    return RobotGridWorkbook(weights, tuple(starts), frozenset(blocked_edges), selected_name)
+    thicknesses = tuple(
+        (edge, blocked_edge_thicknesses.get(edge))
+        for edge in sorted(blocked_edges)
+    )
+    return RobotGridWorkbook(
+        weights, tuple(starts), frozenset(blocked_edges), selected_name, thicknesses
+    )
 
 
 
@@ -331,6 +352,14 @@ def solve_task18_from_coin_43_ods(path: str | Path, sheet: str | None = None):
             "sheet": grid.sheet_name,
             "coin_43_unique": True,
             "parser_start_cells": len(grid.starts),
+            "blocked_edge_thicknesses_pt": [
+                {
+                    "from_1_based": [edge[0][0] + 1, edge[0][1] + 1],
+                    "to_1_based": [edge[1][0] + 1, edge[1][1] + 1],
+                    "thickness_pt": thickness,
+                }
+                for edge, thickness in grid.blocked_edge_thicknesses_pt
+            ],
             "wall_detection": (
                 f"{len(grid.blocked_edges)} запрещённых внутренних переходов"
                 if grid.blocked_edges else "внутренних стен нет"
