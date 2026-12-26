@@ -1,0 +1,71 @@
+site_name: EGE2027 Documentation
+site_description: Universal solver for Russian Unified State Exam 2027
+site_url: https://kopinets.github.io/EGE2027--Academik/
+repo_url: https://github.com/kopinets/EGE2027--Academik
+docs_dir: docs
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+plugins:
+  - search
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - admonition
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - attr_list
+  - md_in_html
+
+nav:
+  - Home: index.md
+  - Getting Started:
+    - Installation: getting-started/installation.md
+    - Quick Start: getting-started/quickstart.md
+  - Architecture:
+    - Overview: architecture/overview.md
+    - Layers: architecture/layers.md
+    - Data Flow: architecture/data-flow.md
+  - Coverage:
+    - Task Coverage: coverage/tasks.md
+    - Registry: coverage/registry.md
+  - Usage:
+    - CLI: usage/cli.md
+    - TUI Editor: usage/tui.md
+    - Auto Mode: usage/auto.md
+  - Testing: testing/overview.md
+  - Roadmap: roadmap.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/kopinets/EGE2027--Academik
