@@ -1,24 +1,26 @@
-# Coverage Registry
+# Реестр покрытия
 
-coverage_registry.py contains all 27 tasks with fields:
-subtypes, parser, solver, verifier, input_formats, status, description.
+`EGE2027_V4/ege2027/coverage_registry.py` хранит метаданные покрытия для задач №1–27.
+Сведения реестра включают поддерживаемые подтипы, сведения о парсере и решателе,
+форматы входа, статус и описание.
 
-## Example Entry
+Реестр помогает показать границы реализации, но не заменяет фактическую маршрутизацию
+в `EGE2027_V4/ege2027/engine.py`.
 
-Пример записи в Python:
+## Как читать статус
 
-    {
-        3: {
-            "subtypes": ["relational_database"],
-            "parser": "parse_task3_database",
-            "solver": "solve_task3_database",
-            "verifier": "verify_task3_triple_scan",
-            "input_formats": ["ods", "xlsx"],
-            "status": "supported",
-            "description": "Three-table JOIN with auto-key detection"
-        }
-    }
+| Статус | Значение |
+|---|---|
+| `supported` | Для указанного маршрута заявлена поддержка |
+| `not_ready` | Маршрут ещё не готов |
+| `unsupported` | Подтип не поддержан |
 
-## Auto-Generation
-COVERAGE_1_27.md is auto-generated from the registry via
-python tools/generate_coverage_docs.py. Manual edits are forbidden.
+!!! warning "Не делай вывод по одному номеру"
+    Один номер задачи может иметь несколько подтипов и разные статусы на разных картах экзамена.
+    Проверяй карту (`approved2027`, `legacy2026`, `perspective`) и конкретную запись.
+
+Каталог можно вывести командой:
+
+```bash
+python EGE2027.py catalog --exam approved2027
+```

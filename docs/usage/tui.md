@@ -1,25 +1,64 @@
 # TUI Editor
 
-## Task №1 — Graph Roads
-Interactive terminal editor for graph matrix input.
+Интерактивный редактор предназначен для ввода исходных данных графа задания №1.
 
-### Launch
+## Запуск
 
-Команда: python EGE2027.py tui --task 1 --size 7
+=== "Windows"
 
-### Controls
+    ```cmd
+    py -3.12 EGE2027.py tui --task 1 --size 7
+    ```
 
-| Key | Action |
-|-----|--------|
-| Arrows | Move cursor |
-| Ctrl+T | Switch focus (matrix -> degrees -> question) |
-| Enter | Edit cell |
-| F9 / Ctrl+R | Solve |
-| Ctrl+S | Save to ODS |
-| Q | Quit |
+=== "Ubuntu"
 
-### Features
-- Auto-symmetry: entering П1-П2=13 auto-fills П2-П1=13.
-- Diagonal lock: diagonal cells always '-'.
-- Validation: degree sum parity, letter count = point count.
-- Statuses: SOLVED / AMBIGUOUS / CONTRADICTION.
+    ```bash
+    python3.12 EGE2027.py tui --task 1 --size 7
+    ```
+
+Дополнительные параметры:
+
+```bash
+python EGE2027.py tui --task 1 --size 7 --load input.ods --save output.ods
+```
+
+`--size` принимает значения от 2 до 12; `--load` загружает ODS, `--save` задаёт файл для сохранения.
+
+## Элементы управления
+
+| Клавиша | Действие |
+|---|---|
+| Стрелки | Перемещение по ячейкам |
+| `Enter` | Редактирование значения |
+| `Ctrl+T` | Переключение области ввода |
+| `F9` / `Ctrl+R` | Запуск решения |
+| `Ctrl+S` | Сохранение ODS |
+| `Q` | Выход |
+
+## Представление ввода
+
+<div class="term" data-title="TUI · editor" markdown="1">
+
+<span class="dots"></span>
+
+```text
+МАТРИЦА РАССТОЯНИЙ
+      П1   П2   П3   П4   П5
+П1     -    13    *    *    *
+П2    13     -    *    *    *
+
+СТЕПЕНИ ВЕРШИН: A=[ ] B=[ ] C=[ ] ...
+ВОПРОС: [указать искомые вершины]
+```
+
+</div>
+
+!!! note "Встроенные ограничения"
+    Редактор симметризует значения рёбер, блокирует диагональ и проверяет часть структурных
+    ограничений. Он не распознаёт изображение автоматически — значения переносит пользователь.
+
+## Возможные статусы
+
+- `SOLVED` — найдено однозначное сопоставление.
+- `AMBIGUOUS` — данным соответствуют несколько вариантов.
+- `CONTRADICTION` — введённые сведения несовместимы.

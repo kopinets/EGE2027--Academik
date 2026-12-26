@@ -1,36 +1,44 @@
-# Roadmap
+# Дорожная карта
 
-## Completed (v4.0.0)
-- 24/27 tasks solved for variant ИН2610201.
-- 8 file-based solvers (ODS, ODT, TXT, XLSX).
-- 15 text-based solvers.
-- TUI editor for task №1.
-- Auto mode with short questions.
-- Coverage registry for all 27 tasks.
-- Independent verifiers.
-- Cross-platform CI (Ubuntu + Windows).
-- 683 tests, 0 failures.
+## Выполнено в v4.0.0
 
-## In Progress
-- Task №1 — needs graph matrix verification from photo.
-- Task №12 — needs Turing machine table verification.
-- Task №27 — waiting for condition.
+- 24 из 27 заданий варианта ИН2610201 решаются.
+- Файловые и текстовые маршруты для поддерживаемых подтипов.
+- TUI-редактор ввода графа задания №1.
+- Подкоманда `auto` для решения по файлу и короткому вопросу.
+- Реестр покрытия всех 27 заданий.
+- CI на Ubuntu и Windows; инвентарь 683 тестовых записей.
 
-## Planned (v4.1.0)
-- Step-by-step explanations.
-- Training mode (generate similar tasks).
-- Student statistics.
-- .exe build via PyInstaller.
+## Требует завершения
 
-## Future (v5.0.0)
-- Web interface (Flask/FastAPI).
-- Mobile app.
-- Task database (variants 2020-2027).
-- OCR for photo input.
-- PDF/DOCX support.
+- №1 — сверка матрицы графа с исходным изображением.
+- №12 — сверка таблицы машины Тьюринга.
+- №27 — получение полного условия.
 
-## Technical Debt
-- Refactor solvers_v3.py (3139 lines) into submodules.
-- Unified fixture format.
-- Expand TUI editors to №12, №18.
-- Improve parser robustness.
+## Планируемое развитие
+
+### v4.1.0
+
+- Более подробные пошаговые объяснения.
+- Режим обучения с генерацией похожих задач.
+- Статистика учебных сессий.
+- Сборка исполняемого файла для Windows.
+
+### v5.0.0
+
+- Веб-интерфейс.
+- Мобильный интерфейс.
+- Расширенная база вариантов.
+- OCR для фотографий и дополнительные форматы документов.
+
+## Технический долг
+
+- Разделение крупного `solvers_v3.py` на специализированные модули.
+- Унификация формата фикстур.
+- Расширение TUI для дополнительных задач.
+- Усиление устойчивости парсеров.
+
+## Следующие материалы
+
+- [Обучающий туториал](tutorial/index.md) — пройти запуск от установки до решения.
+- [Примеры сессий](examples.md) — посмотреть формы CLI и результатов.

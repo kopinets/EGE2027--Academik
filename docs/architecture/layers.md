@@ -1,30 +1,40 @@
-# Architecture Layers
+# Архитектурные слои
 
-## 1. Input / File Layer
-Reads and structures raw data:
-- TXT: stream processing for large files (7MB+)
-- ODS/XLSX: table extraction via odfpy
-- ODT: document text via zipfile+XML
-- CSV/TSV: delimited parsing
+## 1. Ввод и файловые адаптеры
 
-## 2. Normalizer + Exam Resolver
-- Normalizes Russian text (encoding, spacing)
-- Selects exam card: approved2027 / legacy2026 / perspective
-- Task number alone is insufficient; card determines subtype
+CLI принимает текст, стандартный ввод (`stdin`) и путь к исходному файлу. Файловые адаптеры
+разбирают поддерживаемые ODS/XLSX/ODT/TXT/CSV/TSV-структуры. Поддержка зависит от маршрута задачи.
 
-## 3. TaskIR / Subtype Classifier
-Extracts: task number, subtype, parameters, required data, warnings.
+## 2. Нормализация и карта экзамена
 
-## 4. Solver Router
-Uses coverage_registry.py to map: exam_card + task_number + subtype -> solver + verifier.
+- Нормализация приводит текст и математические обозначения к сопоставимому виду.
+- Resolver выбирает карту `approved2027`, `legacy2026` или `perspective`.
+- Номер задания без карты и подтипа не всегда задаёт достаточный контекст.
 
-## 5. Solver + Verifier
-- Solver computes the answer with a specialized algorithm.
-- Verifier independently checks it (brute force / alternative method).
-- Both must agree for SOLVED.
+## 3. TaskIR и классификация подтипа
 
-## 6. Solution Contract
-Statuses: SOLVED, NEEDS_INPUT, UNSUPPORTED, CONTRADICTION, AMBIGUOUS, ERROR.
+Классификатор выделяет номер задачи, подтип, слоты параметров, особенности входа, недостающие
+данные и предупреждения. TaskIR используется для диагностики и выбора маршрута.
 
-## 7. Renderer / CLI / Auto
-Formats output (answer, explanation, code), preserves plain-contract byte-for-byte.
+## 4. Маршрутизация
+
+`engine.py` связывает вход, карту экзамена и обработчик задачи; `coverage_registry.py` содержит
+метаданные реализованного покрытия. Не все подтипы одной задачи обязаны иметь одинаковый статус.
+
+## 5. Решатель и независимая проверка
+
+Решатель вычисляет результат специализированным алгоритмом. Независимая проверка доступна
+только для тех маршрутов, где она реализована и включена в контракт результата.
+
+## 6. Контракт `Solution`
+
+Среди возможных статусов: `SOLVED`, `NEEDS_INPUT`, `UNSUPPORTED`, `CONTRADICTION`,
+`AMBIGUOUS`, `INTERNAL_ERROR` и `ERROR`.
+
+## 7. Вывод
+
+Renderer формирует ответ, параметры, шаги, формулы, проверки, предупреждения и доступный код.
+
+!!! warning "Не приравнивай статусы"
+    `SOLVED` — это статус конкретного результата, а не гарантия одинакового уровня независимой
+    проверки у всех задач. Проверяй поле `checks` и предупреждения самого решения.

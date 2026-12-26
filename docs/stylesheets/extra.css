@@ -1,0 +1,53 @@
+:root { --md-primary-fg-color: #5878c9; }
+.md-typeset .grid.cards > ul > li {
+  border-radius: 0.5rem;
+  transition: box-shadow 0.2s;
+}
+.md-typeset .grid.cards > ul > li:hover {
+  box-shadow: 0 0.2rem 0.8rem rgba(0, 0, 0, 0.15);
+}
+.md-typeset .hero { text-align: center; margin: 1.5rem 0; }
+.md-typeset .hero img { height: 5rem; margin: 0 auto 0.5rem; }
+.md-typeset .hero-badges img { margin: 0 0.15rem; }
+.md-typeset .term {
+  position: relative;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  margin: 1em 0;
+  background: #0b0f1a;
+}
+.md-typeset .term::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2rem;
+  background: #1a1f2e;
+}
+.md-typeset .term .dots {
+  position: absolute;
+  top: 0.65rem; left: 0.8rem;
+  width: 0.7rem; height: 0.7rem;
+  border-radius: 50%;
+  background: #ff5f56;
+  box-shadow: 1.1rem 0 #ffbd2e, 2.2rem 0 #27c93f;
+  z-index: 2;
+}
+.md-typeset .term::after {
+  content: attr(data-title);
+  position: absolute;
+  top: 0.35rem; left: 0; right: 0;
+  text-align: center;
+  color: #8b93a7;
+  font-size: 0.75rem;
+  font-family: "Roboto Mono", monospace;
+  z-index: 2;
+}
+.md-typeset .term .highlight,
+.md-typeset .term pre {
+  margin-top: 2rem !important;
+  border-radius: 0;
+  box-shadow: none;
+}
+.md-typeset .badge-solved { color: #2e7d32; }
+.md-typeset .badge-check { color: #f9a825; }
+.md-typeset .badge-none { color: #c62828; }

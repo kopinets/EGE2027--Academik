@@ -1,36 +1,37 @@
-# Data Flow
+# Поток данных
 
-## Task Processing Sequence
+## Общая последовательность
 
 ```mermaid
 sequenceDiagram
-    participant User
+    participant U as Пользователь
     participant CLI
-    participant Engine
-    participant Registry
-    participant Solver
-    participant Verifier
-    participant Renderer
-    User->>CLI: solve --task 3 --file data.ods
-    CLI->>Engine: route(task=3, file=data.ods)
-    Engine->>Registry: lookup(task=3, exam=approved2027)
-    Registry-->>Engine: subtype=relational_database
-    Engine->>Solver: solve(parameters)
-    Solver->>Solver: parse file
-    Solver->>Solver: extract tables
-    Solver->>Solver: JOIN + filter
-    Solver->>Verifier: verify(answer)
-    Verifier-->>Solver: confirmed
-    Solver-->>Engine: Solution(SOLVED, 1115318)
-    Engine->>Renderer: render(solution)
-    Renderer-->>User: Answer: 1115318
+    participant E as Engine
+    participant R as Registry
+    participant S as Solver
+    participant V as Verifier
+    participant O as Renderer
+    U->>CLI: подкоманда + условие + файл
+    CLI->>E: solve_text / run route
+    E->>R: карта + задача + подтип
+    R-->>E: метаданные покрытия
+    E->>S: параметры и входные данные
+    S->>V: результат (если проверка реализована)
+    V-->>S: статус проверки
+    S-->>E: Solution
+    E->>O: render(solution)
+    O-->>U: статус, ответ и диагностика
 ```
 
-## Example: Task №3 (Database)
-1. User provides 3.ods with 3 sheets.
-2. Input Layer reads: Движение товаров, Товар, Магазин.
-3. TaskIR extracts subtype=relational_database, filters=[product, district, date].
-4. Solver Router selects task3_confectionery.py.
-5. Solver auto-JOINs on Артикул and ID магазина.
-6. Verifier runs independent triple scan.
-7. Renderer outputs 1115318.
+## Пример: задание №3
+
+1. Пользователь передаёт `3.ods` и однострочный вопрос в подкоманду `auto`.
+2. Файловый слой извлекает табличные данные.
+3. Классификатор и маршрутизация выбирают поддерживаемый подтип базы данных.
+4. Решатель связывает нужные таблицы и применяет фильтры вопроса.
+5. Для этого маршрута может выполняться отдельная проверка результата.
+6. Renderer выводит ответ и диагностические поля `Solution`.
+
+!!! info "Источник истины"
+    Число листов, имена таблиц и ключи соединения определяются содержимым конкретного файла.
+    Их нельзя заранее переносить на другие варианты без проверки входных данных.

@@ -1,34 +1,116 @@
-# EGE2027 V4.0.0
+<div class="hero" markdown>
 
-Universal solver for Russian Unified State Exam (ЕГЭ) in Computer Science 2027.
+![EGE2027](assets/logo.svg)
 
-<div class="grid cards" markdown>
-- :material-rocket-launch: **24/27 Tasks** — Covers 89% of variant ИН2610201
-- :material-test-tube: **683 Tests** — Zero failures on Ubuntu and Windows
-- :material-brain: **Smart Solvers** — Independent verifiers for each task
-- :material-terminal: **TUI + CLI** — Interactive and batch modes
 </div>
 
-## Architecture Overview
+# EGE2027
 
-```mermaid
-graph TD
-    A[User Input] --> B[Input/File Layer]
-    B --> C[Normalizer + Exam Resolver]
-    C --> D[TaskIR Classifier]
-    D --> E[Solver Router]
-    E --> F[Solver]
-    E --> G[Verifier]
-    F --> H[Solution Contract]
-    G --> H
-    H --> I[Renderer/CLI/Auto]
+**Автономный решатель заданий ЕГЭ по информатике 2027.** Работает локально на Python 3.12
+в Windows и Ubuntu. CLI принимает текст и файлы, `auto` обрабатывает файл вместе с коротким
+вопросом, а TUI помогает вручную перенести графические данные в структуру.
+
+<div class="hero-badges" markdown>
+
+![CI](https://github.com/kopinets/EGE2027--Academik/actions/workflows/ci.yml/badge.svg)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+![Test inventory 683](https://img.shields.io/badge/test%20inventory-683-brightgreen)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Ubuntu-lightgrey)
+![Offline](https://img.shields.io/badge/mode-offline-blueviolet)
+
+</div>
+
+## Ключевые возможности
+
+<div class="grid cards" markdown>
+
+- :material-wifi-off: **Офлайн-режим**
+
+  Локальная обработка без облачных API и внешних LLM.
+
+- :material-shield-check: **Явные статусы**
+
+  `SOLVED`, `NEEDS_INPUT`, `AMBIGUOUS`, `CONTRADICTION` и другие исходы не смешиваются.
+
+- :material-check-decagram: **Проверка результата**
+
+  Независимый verifier используется на тех маршрутах, где он реализован.
+
+- :material-file-table: **Файловый ввод**
+
+  Поддерживаются форматы и подтипы, зарегистрированные для конкретной задачи.
+
+- :material-console: **CLI и TUI**
+
+  Пакетное решение, автоматический режим и интерактивный ввод графа.
+
+- :material-map: **Карты экзамена**
+
+  `approved2027`, `legacy2026` и `perspective` выбираются явно.
+
+</div>
+
+## Быстрый старт
+
+=== "Windows"
+
+    ```cmd
+    git clone https://github.com/kopinets/EGE2027--Academik.git
+    cd EGE2027--Academik\EGE2027_V4
+    py -3.12 -m pip install -r requirements.txt
+    py -3.12 EGE2027.py --smoke
+    py -3.12 EGE2027.py auto --task 3 --file data\Faily_IN11\3.ods --question "общая выручка от продажи шоколадного зайца и овсяного печенья в Прибрежном районе за 9–15 августа"
+    ```
+
+=== "Ubuntu"
+
+    ```bash
+    git clone https://github.com/kopinets/EGE2027--Academik.git
+    cd EGE2027--Academik/EGE2027_V4
+    python3.12 -m pip install -r requirements.txt
+    python3.12 EGE2027.py --smoke
+    python3.12 EGE2027.py auto --task 3 --file data/Faily_IN11/3.ods --question "общая выручка от продажи шоколадного зайца и овсяного печенья в Прибрежном районе за 9–15 августа"
+    ```
+
+Пример результата для задания №3:
+
+<div class="term" data-title="EGE2027 · output" markdown="1">
+
+<span class="dots"></span>
+
+```text
+Статус: SOLVED
+ОТВЕТ: 1115318
 ```
 
-## Quick Stats
+</div>
 
-| Metric | Value |
-|--------|-------|
-| Tasks Solved | 24/27 |
-| Test Inventory | 683 |
-| Platforms | Ubuntu + Windows |
-| Language | Python 3.12 |
+## Как это работает
+
+```mermaid
+graph LR
+    A[Условие и файл] --> B[Нормализация]
+    B --> C[TaskIR / подтип]
+    C --> D[Маршрутизация]
+    D --> E[Решатель]
+    E --> F[Verifier, если реализован]
+    F --> G[Контракт Solution]
+    G --> H[CLI / Auto / TUI]
+```
+
+## Покрытие варианта ИН2610201
+
+В релизной проверке решено 24 из 27 заданий. №1 требует сверки исходного графа,
+№12 остаётся в статусе противоречия при текущем прочтении таблицы, условие №27 отсутствует.
+
+Полная разбивка: [таблица покрытия](coverage/tasks.md).
+
+!!! quote "Принцип проекта"
+    Лучше запросить недостающие данные (`NEEDS_INPUT`), чем выдать ответ без достаточного основания.
+
+## Начать работу
+
+- [:material-school: Обучение с нуля](tutorial/index.md)
+- [:material-book-open-variant: Руководство CLI](usage/cli.md)
+- [:material-file-document-multiple: Примеры сессий](examples.md)
+- [:material-frequently-asked-questions: FAQ](faq.md)

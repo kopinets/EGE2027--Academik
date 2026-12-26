@@ -1,24 +1,50 @@
 # Auto Mode
 
-## Quick Solve
+`auto` — отдельная CLI-подкоманда для сценария «номер задачи + исходный файл + короткий вопрос».
+Файл обязателен, вопрос — необязателен.
 
-Команда: python EGE2027.py auto --task 3 --file data/Faily_IN11/3.ods --question "общая выручка от продажи шоколадного зайца и овсяного печенья в магазинах Прибрежного района за период с 9 по 15 августа"
+## Запуск с вопросом
 
-Output: Answer: 1115318, Status: SOLVED
+=== "Windows"
 
-## Interactive Mode
+    ```cmd
+    py -3.12 EGE2027.py auto --task 3 --file data\Faily_IN11\3.ods --question "общая выручка от продажи шоколадного зайца и овсяного печенья в Прибрежном районе за 9–15 августа"
+    ```
 
-Команда: python EGE2027.py auto --task 10 --file data/Faily_IN11/10.odt
+=== "Ubuntu"
 
-Prompts for the question, then outputs Answer: 40, Status: SOLVED.
+    ```bash
+    python3.12 EGE2027.py auto --task 3 --file data/Faily_IN11/3.ods --question "общая выручка от продажи шоколадного зайца и овсяного печенья в Прибрежном районе за 9–15 августа"
+    ```
 
-## How It Works
-1. Task number -> subtype from coverage_registry.
-2. File -> structure (tables, text, numbers).
-3. Question -> filters and aggregation.
-4. Solver -> computes answer.
-5. Verifier -> independent check.
-6. Renderer -> output.
+## Интерактивный вопрос
 
-## Limitations
-Incomplete condition -> NEEDS_INPUT. Unknown subtype -> UNSUPPORTED. Ambiguous input -> AMBIGUOUS.
+```bash
+python EGE2027.py auto --task 3 --file data/Faily_IN11/3.ods
+```
+
+Программа запросит одну строку вопроса.
+
+## Пример результата
+
+<div class="term" data-title="EGE2027 · auto" markdown="1">
+
+<span class="dots"></span>
+
+```text
+Статус: SOLVED
+ОТВЕТ: 1115318
+```
+
+</div>
+
+## Этапы
+
+1. Проверяется наличие файла и выбранный номер задачи.
+2. Реестр покрытия определяет статус и доступные метаданные задачи.
+3. Условие передаётся вместе с файлом в обработчик.
+4. Возвращается объект `Solution` с ответом, статусом и доступными проверками.
+
+!!! warning "Ограничения"
+    Отсутствие вопроса вызывает интерактивный запрос, а не автоматическое восстановление условия.
+    Если условие недостаточно или подтип не поддержан, результат не должен трактоваться как решённый.

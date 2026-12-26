@@ -1,23 +1,86 @@
-# CLI Usage
+# CLI
 
-## Commands
+Все команды приложения запускаются из каталога `EGE2027_V4/`.
 
-### solve
+## Подкоманды
 
-Команда: python EGE2027.py solve --task <N> --file <path> [--text "..."]
+### `solve` — текстовое условие
 
-### auto
+`--text` существует. Если его не передать, условие читается из стандартного ввода (`stdin`).
+`--file` — псевдоним `--data` для входного файла.
 
-Команда: python EGE2027.py auto --task <N> --file <path> [--question "..."]
+```bash
+python EGE2027.py solve --exam approved2027 --task 13 --text "Сеть задана IP-адресом узла 95.106.135.150 и маской 255.255.255.0. Найдите IP-адрес сети и сумму октетов."
+```
 
-### tui
+Синтаксис с файлом:
 
-Команда: python EGE2027.py tui --task 1 --size 7 [--load <file>] [--save <file>]
+```bash
+python EGE2027.py solve --exam approved2027 --task 18 --file data/Faily_IN11/18.ods --text "<полное условие задания №18>"
+```
 
-### catalog
+Заменяй текст в угловых скобках полным условием конкретного варианта.
 
-Команда: python EGE2027.py catalog --exam approved2027
+### `auto` — короткий вопрос к файлу
 
-## Output Format
-The renderer prints status, confidence bar, OTVET block, recognized text,
-verification line and execution time, preserving the plain-contract byte-for-byte.
+```bash
+python EGE2027.py auto --task 3 --file data/Faily_IN11/3.ods --question "общая выручка от продажи шоколадного зайца и овсяного печенья в Прибрежном районе за 9–15 августа"
+```
+
+Параметр `--question` необязателен: без него программа запрашивает вопрос интерактивно.
+
+### `tui` — редактор задания №1
+
+```bash
+python EGE2027.py tui --task 1 --size 7 [--load input.ods] [--save output.ods]
+```
+
+Для `--size` разрешён диапазон `2..12`.
+
+### `catalog` — каталог покрытия
+
+```bash
+python EGE2027.py catalog --exam approved2027
+```
+
+### `test` — тесты проекта
+
+```bash
+python EGE2027.py test
+```
+
+## Общие диагностические флаги
+
+| Флаг | Назначение |
+|---|---|
+| `--smoke` | Короткая проверка основного CLI-маршрута |
+| `--selftest` | Запуск полного встроенного набора тестов |
+| `--show-parse` | Показать диагностический разбор там, где он поддерживается подкомандой |
+| `--plain` | Legacy/plain вывод |
+| `--color auto\|always\|never` | Режим цвета |
+| `--theme dark\|light\|mono` | Тема терминального интерфейса |
+| `--ascii` | ASCII-рамки и индикаторы |
+| `--width N` | Ширина терминала, минимум 40 |
+
+!!! info "О флаге версии"
+    `--version` в текущем `EGE2027.py` не объявлен. Для проверки исполняемого CLI используй `--smoke`.
+
+## Формат результата
+
+<div class="term" data-title="EGE2027 · output" markdown="1">
+
+<span class="dots"></span>
+
+```text
+=== РЕЗУЛЬТАТ EGE2027 ===
+Статус: solved
+ОТВЕТ: 336
+```
+
+</div>
+
+Статус, предупреждения, недостающие данные, параметры, формулы, шаги и проверки зависят от решения.
+
+!!! warning "Проверка кода"
+    Наличие Python-кода в карточке решения само по себе не означает универсальную песочницу.
+    Используй только те проверки, которые явно отражены в результате конкретной задачи.

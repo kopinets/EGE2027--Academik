@@ -1,46 +1,47 @@
-# Task Coverage
+# Покрытие заданий
 
-## Detailed Coverage Table
+## Вариант ИН2610201
 
-| Task | Status | Answer | Method |
-|------|--------|--------|--------|
-| №1 | DIAGNOSTIC | — | Graph isomorphism (needs photo verification) |
-| №2 | SOLVED | yzxw | Boolean table permutation |
-| №3 | SOLVED | 1115318 | 3-table JOIN with auto-keys |
-| №4 | SOLVED | 15 | Fano code completion |
-| №5 | SOLVED | 96 | Ternary algorithm (even/odd append) |
-| №6 | SOLVED | 45430 | Turtle area (shoelace formula) |
-| №7 | SOLVED | 114 | File count in packet |
-| №8 | SOLVED | 52466 | Hex number counting with constraints |
-| №9 | SOLVED | 365003 | Spreadsheet row analysis |
-| №10 | SOLVED | 40 | Text search (inside_words mode) |
-| №11 | SOLVED | 21 | Serial number bit packing |
-| №12 | CONTRADICTION | — | Turing machine (needs table verification) |
-| №13 | SOLVED | 893 | IP mask calculation |
-| №14 | SOLVED | 15 | Base-25 digit sum |
-| №15 | SOLVED | 48239 | Logic with parameter |
-| №16 | SOLVED | 752 | Recurrence relation |
-| №17 | SOLVED | 98 19084 | Sequence pair analysis |
-| №18 | SOLVED | 2463 764 | Robot DP with walls |
-| №19 | SOLVED | 61 | Game theory (Vanya 1st move) |
-| №20 | SOLVED | 62 185 | Game theory (Petya 2nd move) |
-| №21 | SOLVED | 67 | Game theory (Vanya strategy) |
-| №22 | SOLVED | 12 | Parallel processes (topological sort) |
-| №23 | SOLVED | 59 | Numeric executor (DP) |
-| №24 | SOLVED | 33190170 | 18-base substring search |
-| №25 | SOLVED | table of 5 | Prime divisor sum |
-| №26 | SOLVED | 863596 7729359 | Internet shop transactions |
-| №27 | NOT_READY | — | No condition available |
+| № | Статус | Ответ | Метод |
+|---:|---|---:|---|
+| 1 | :material-alert: <span class="badge-check">DIAGNOSTIC</span> | — | Сопоставление графа; требуется сверка исходного изображения |
+| 2 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `yzxw` | Перестановка столбцов таблицы истинности |
+| 3 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `1115318` | Соединение трёх таблиц |
+| 4 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `15` | Дополнение кода Фано |
+| 5 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `96` | Троичный алгоритм |
+| 6 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `45430` | Площадь фигуры черепахи |
+| 7 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `114` | Подсчёт файлов в пакете |
+| 8 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `52466` | Подсчёт шестнадцатеричных чисел |
+| 9 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `365003` | Анализ таблицы |
+| 10 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `40` | Поиск в тексте |
+| 11 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `21` | Упаковка серийного номера |
+| 12 | :material-alert: <span class="badge-check">CONTRADICTION</span> | — | Машина Тьюринга; требуется сверка таблицы |
+| 13 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `893` | Расчёт IP-маски |
+| 14 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `15` | Сумма цифр в системе с основанием 25 |
+| 15 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `48239` | Логика с параметром |
+| 16 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `752` | Рекуррентное соотношение |
+| 17 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `98 19084` | Анализ пар последовательности |
+| 18 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `2463 764` | Динамика робота с препятствиями |
+| 19 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `61` | Теория игр |
+| 20 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `62 185` | Теория игр |
+| 21 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `67` | Теория игр |
+| 22 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `12` | Параллельные процессы |
+| 23 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `59` | Числовой исполнитель |
+| 24 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `33190170` | Поиск подстрок в системе с основанием 18 |
+| 25 | :material-check-circle: <span class="badge-solved">SOLVED</span> | Таблица из 5 строк | Сумма простых делителей |
+| 26 | :material-check-circle: <span class="badge-solved">SOLVED</span> | `863596 7729359` | Транзакции интернет-магазина |
+| 27 | :material-close: <span class="badge-none">NOT_READY</span> | — | Условие отсутствует |
 
-Coverage: 24/27 (89%)
+**Итог релизной проверки: 24/27 заданий решены.** №1 и №12 требуют проверки исходных данных;
+№27 не готово из-за отсутствующего условия.
 
-## Coverage Map
+## Карта покрытия
 
 ```mermaid
 graph LR
-    R[EGE2027 27 Tasks] --> S[SOLVED 24]
-    R --> N[NEEDS_INPUT 2: №1 №12]
-    R --> X[NOT_READY 1: №27]
-    S --> F[File-Based 8: 3 9 10 17 18 22 24 26]
-    S --> T[Text-Based 15: 2 4 5 6 7 8 11 13 14 15 16 19 20 21 23 25]
+    R[EGE2027 · 27 задач] --> S[SOLVED · 24]
+    R --> D[DIAGNOSTIC / CONTRADICTION · 2]
+    R --> N[NOT_READY · 1]
+    S --> F[Файловые маршруты]
+    S --> T[Текстовые маршруты]
 ```

@@ -1,19 +1,55 @@
-# Testing
+# Тестирование
 
-## Test Suite
-- 683 tests across the test tree.
-- 0 failures, 0 errors, 0 timeouts.
-- Runs on Ubuntu and Windows.
+## Сводка релизной проверки
 
-## Run Tests
+- Инвентарь тестов: **683**.
+- Последняя зафиксированная проверка: 681 passed, 2 skipped; ошибки и тайм-ауты отсутствовали.
+- Платформы CI: Ubuntu и Windows.
 
-Команды для запуска тестов:
+!!! success "Inventory gate"
+    `test_inventory.py` проверяет тестовый инвентарь. В релизе №67 подтверждено **683 записи**,
+    при минимальном пороге CI 480. Инвентарь и число успешно пройденных pytest-тестов — разные метрики.
 
-    python -m pytest tests/ -v
-    python -m pytest tests/test_task26_internet_shop.py -v
-    python -m pytest tests/ --cov=ege2027
-    python -m pytest tests/ -q
+## Запуск локально
 
-## Continuous Integration
-GitHub Actions runs on every push: compileall, AST lint, CLI smoke,
-pytest + project runner + inventory.
+=== "Windows"
+
+    <div class="term" data-title="cmd · EGE2027_V4" markdown="1">
+
+    <span class="dots"></span>
+
+    ```cmd
+    py -3.12 -m pytest -q tests
+    py -3.12 tools\test_runner.py
+    py -3.12 tools\test_inventory.py tests --minimum 480 --strict
+    ```
+
+    </div>
+
+=== "Ubuntu"
+
+    <div class="term" data-title="bash · EGE2027_V4" markdown="1">
+
+    <span class="dots"></span>
+
+    ```bash
+    python3.12 -m pytest -q tests
+    python3.12 tools/test_runner.py
+    python3.12 tools/test_inventory.py tests --minimum 480 --strict
+    ```
+
+    </div>
+
+Команды запускаются из `EGE2027_V4/`.
+
+## Что запускает CI
+
+Основной workflow `.github/workflows/ci.yml` выполняет:
+
+1. `compileall` и AST lint.
+2. Pytest, project runner и test inventory на Ubuntu и Windows.
+3. CLI smoke на Ubuntu и Windows.
+
+!!! note "Локальная и CI-среда"
+    Для точного сравнения результатов используй Python 3.12 и запускай команды из каталога
+    приложения. Не изменяй порог inventory без отдельного решения по тестовому покрытию.
