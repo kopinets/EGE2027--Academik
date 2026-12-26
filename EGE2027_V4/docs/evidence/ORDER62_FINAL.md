@@ -130,8 +130,10 @@ M — сумма различных простых делителей соста
 
 Кодовый HEAD: 7d65546935117123f6d4364f9d21d52c242bc802.
 
-**Push run #703:** https://github.com/kopinets/EGE2027--Academik/actions/runs/51909608309  
-**PR run #704:** https://github.com/kopinets/EGE2027--Academik/actions/runs/51909615170
+**Push run #705 (на evidence-коммите d5ffc040938fe8d7c8e88b4bbbdd44fed0e7a8b6):** https://github.com/kopinets/EGE2027--Academik/actions/runs/51910071987  
+**PR run #706 (на evidence-коммите d5ffc040938fe8d7c8e88b4bbbdd44fed0e7a8b6):** https://github.com/kopinets/EGE2027--Academik/actions/runs/51910076992
+
+Оба запуска завершены после добавления ORDER62_FINAL.md, все 5 jobs в каждом run имеют conclusion=success. Оба run подтверждают актуальность COVERAGE_1_27.md через test_generated_coverage_document_is_current.
 
 Оба run завершились с conclusion=success; каждый содержит все 5 успешных jobs:
 1. Compile and lint — Python 3.12.
