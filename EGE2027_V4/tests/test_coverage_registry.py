@@ -41,7 +41,7 @@ class CoverageRegistryTests(unittest.TestCase):
 
     def test_order62_approved_supported_subset_matches_registered_solvers(self):
         supported = {number for number, (_, status) in CATALOG.items() if status == "supported"}
-        self.assertEqual(supported, {3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 23, 24, 26})
+        self.assertEqual(supported, {1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 23, 24, 26})
 
     def test_order62_new_subtypes_are_supported_and_legacy_statuses_stay_separate(self):
         expected = {
@@ -122,8 +122,13 @@ class CoverageRegistryTests(unittest.TestCase):
         self.assertIn("tui", record["input_formats"])
         self.assertIn("ods", record["input_formats"])
         self.assertIn("solvers_v4_tasks.solve_task1_graph", record["solver"])
-        self.assertEqual(record["verifier"], "solvers_v4_tasks.verify_task1_uniqueness")
-        self.assertEqual(record["status"], "partial")
+        self.assertIn("solvers_v4_tasks.verify_task1_uniqueness", record["verifier"])
+        self.assertIn("order63_variant_solvers.verify_order63_task1_unique", record["verifier"])
+        self.assertEqual(record["status"], "supported")
+        self.assertEqual(get_task_coverage(1, "legacy2026")["status"], "partial")
+        self.assertEqual(get_task_coverage(2, "approved2027")["status"], "supported")
+        self.assertEqual(get_task_coverage(2, "legacy2026")["status"], "partial")
+        self.assertIn("turing_minimum_input_search", get_task_coverage(12, "perspective")["subtypes"])
 
 
 if __name__ == "__main__":

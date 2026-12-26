@@ -12,7 +12,7 @@ EXAM_KEYS = ("approved2027", "legacy2026", "perspective")
 
 # Статусы покрывают реальные реализованные подтипы; legacy-карта сохранена отдельно.
 _APPROVED = {
-    1: "partial", 2: "partial", 3: "supported", 4: "partial",
+    1: "supported", 2: "supported", 3: "supported", 4: "partial",
     5: "supported", 6: "supported", 7: "supported", 8: "supported",
     9: "supported", 10: "supported", 11: "supported", 12: "supported",
     13: "supported", 14: "supported", 15: "supported", 16: "supported",
@@ -23,6 +23,7 @@ _APPROVED = {
 # Сохраняем прежние статусы legacy2026 независимо от обновления approved2027.
 _LEGACY = {
     **_APPROVED,
+    1: "partial", 2: "partial",
     5: "helper_only", 6: "helper_only", 8: "partial", 12: "helper_only",
     24: "file_partial", 26: "not_ready", 27: "not_ready",
 }
@@ -288,6 +289,60 @@ for _number, _note in _ORDER62_NOTES.items():
     TASK_REGISTRY[_number]["notes"] = _note
 
 TASK_REGISTRY[27]["verifier_kind"] = "not_implemented"
+
+
+# ORDER #63: explicit IN2610201 formats and independent verifiers.
+for _number, _subtype, _parser, _solver, _verifier, _formats in (
+    (1, "adjacency_matrix_isomorphism",
+     "order63_variant_solvers.solve_order63_task1_from_text",
+     "order63_variant_solvers.solve_order63_task1_mapping; solvers_v4_tasks.find_graph_isomorphism",
+     "order63_variant_solvers.verify_order63_task1_unique", ("adjacency_matrix",)),
+    (2, "order63_truth_table_fragment",
+     "solvers_v3.parse_task2",
+     "solvers_v3.solve_task2_truth_table",
+     "order63_variant_solvers.verify_order63_task2", ("json_fixture",)),
+):
+    _record = TASK_REGISTRY[_number]
+    if _subtype not in _record["subtypes"]:
+        _record["subtypes"].append(_subtype)
+    for _field, _value in (("parser", _parser), ("solver", _solver), ("verifier", _verifier)):
+        _append_semicolon_field(_record, _field, _value)
+    for _format in _formats:
+        if _format not in _record["input_formats"]:
+            _record["input_formats"].append(_format)
+    _record["verifier_kind"] = "runtime_independent"
+    if _number == 1:
+        _record["notes"] = (
+            "Поддерживаются явные матрицы смежности и рёбра схемы; полный перебор "
+            "сверяет изоморфизм и единственность запрошенной пары. Несовместимые "
+            "степени/рёбра дают CONTRADICTION, симметрия — AMBIGUOUS."
+        )
+    else:
+        _record["notes"] = (
+            "Фрагмент из трёх различных строк: перебор 24 порядков столбцов и "
+            "различных наборов значений; runtime-verifier независимо проверяет формулу."
+        )
+
+_record12 = TASK_REGISTRY[12]
+if "turing_minimum_input_search" not in _record12["subtypes"]:
+    _record12["subtypes"].append("turing_minimum_input_search")
+for _format in ("target_binary", "json_fixture"):
+    if _format not in _record12["input_formats"]:
+        _record12["input_formats"].append(_format)
+_record12["exam_variants"]["perspective"].update({
+    "subtypes": ["turing_machine", "turing_minimum_input_search"],
+    "parser": "order63_variant_solvers.solve_order63_task12_minimum_input",
+    "solver": "order63_variant_solvers.solve_order63_task12_minimum_input; solvers_v4_tasks.run_turing_machine",
+    "verifier": "order63_variant_solvers.verify_order63_task12_no_preimage; solvers_v4_tasks.verify_turing_run",
+    "verifier_kind": "runtime_independent",
+    "input_formats": ["text", "structured_transition_table", "target_binary", "json_fixture"],
+    "description": "Машина Тьюринга: обратный поиск входа по полной таблице переходов",
+})
+_record12["notes"] = (
+    "Для perspective подключён обратный поиск минимального входа с симуляцией на "
+    "отражённой ленте и независимой проверкой трассы. Недостижимая цель возвращает "
+    "CONTRADICTION, а не искусственный минимум."
+)
 
 
 def _exam_key(exam: str | None) -> str:

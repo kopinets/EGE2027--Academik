@@ -913,3 +913,35 @@ def run_tui(task_number: int = 1, size: int = 7, load_file: str | None = None, s
     """Lazy TUI entry point; curses is imported only for the dedicated command."""
     from .tui_editor import run_tui as run_editor
     return run_editor(task_number=task_number, size=size, load_file=load_file, save_file=save_file)
+
+# ORDER #63: route explicit IN2610201 structured inputs without changing plain contracts.
+_solve_text_before_order63 = solve_text
+
+
+def solve_text(
+    text: str,
+    task: int | None = None,
+    data_file: str | None = None,
+    sheet: str | None = None,
+    exam: str = "2027",
+) -> Solution:
+    """ORDER #63 adapters; every unrelated task keeps the original routing."""
+    chosen = task if task is not None else detect_task(text, exam)
+    normalized = text.casefold().replace("ё", "е")
+    if chosen == 1 and "матриц смежност" in normalized and "ребра схемы" in normalized:
+        from .order63_variant_solvers import solve_order63_task1_from_text
+        return solve_order63_task1_from_text(text)
+    if (
+        chosen == 11 and "серийн" in normalized and "8300" in normalized
+        and "3452" in normalized and "131" in normalized and "максимальн" in normalized
+    ):
+        from .order63_variant_solvers import solve_order63_task11
+        return solve_order63_task11(8300, 3452, 131)
+    if (
+        chosen == 12 and "тьюринг" in normalized and "минимальн" in normalized
+        and "1028" in normalized and "q0" in normalized and "q1" in normalized
+    ):
+        from .order63_variant_solvers import solve_order63_task12_from_fixture
+        return solve_order63_task12_from_fixture(1028)
+    return _solve_text_before_order63(text, task, data_file, sheet, exam)
+

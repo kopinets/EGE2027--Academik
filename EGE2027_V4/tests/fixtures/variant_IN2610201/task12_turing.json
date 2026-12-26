@@ -1,0 +1,71 @@
+{
+  "variant": "IN2610201",
+  "task": 12,
+  "states": [
+    "q0",
+    "q1",
+    "q2",
+    "q3"
+  ],
+  "alphabet": [
+    "λ",
+    "0",
+    "1"
+  ],
+  "blank_symbol": "λ",
+  "start_state": "q0",
+  "head_position": "first_blank_right",
+  "transition_table": {
+    "q0": {
+      "0": [
+        "1",
+        "L",
+        "q1"
+      ],
+      "1": [
+        "0",
+        "L",
+        "q1"
+      ],
+      "λ": [
+        "λ",
+        "L",
+        "q1"
+      ]
+    },
+    "q1": {
+      "0": [
+        "λ",
+        "R",
+        "q3"
+      ],
+      "1": null,
+      "λ": [
+        "λ",
+        "R",
+        "q2"
+      ]
+    },
+    "q2": {
+      "0": null,
+      "1": null,
+      "λ": [
+        "0",
+        "S",
+        "q3"
+      ]
+    },
+    "q3": {
+      "0": null,
+      "1": null,
+      "λ": [
+        "1",
+        "S",
+        "q3"
+      ]
+    }
+  },
+  "target_decimal": 1028,
+  "target_binary": "10000000100",
+  "input_domain": "positive natural numbers in binary without leading zeroes, surrounded by λ"
+}

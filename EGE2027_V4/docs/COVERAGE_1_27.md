@@ -5,8 +5,8 @@
 
 | № | Семейство approved2027 | Подтипы | Форматы | 2027 | 2026 | perspective | verifier | Годы с картой |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | Сопоставление дорожного графа и таблицы расстояний | weighted_graph_mapping | text, tui, ods, edge_list, distance_matrix | partial | partial | partial | runtime_independent | 2026, 2027 |
-| 2 | Логическая функция и фрагмент таблицы истинности | truth_table_column_order | text, truth_table_fragment | partial | partial | partial | test_oracle_only | 2026, 2027 |
+| 1 | Сопоставление дорожного графа и таблицы расстояний | weighted_graph_mapping, adjacency_matrix_isomorphism | text, tui, ods, edge_list, distance_matrix, adjacency_matrix | supported | partial | partial | runtime_independent | 2026, 2027 |
+| 2 | Логическая функция и фрагмент таблицы истинности | truth_table_column_order, order63_truth_table_fragment | text, truth_table_fragment, json_fixture | supported | partial | partial | runtime_independent | 2026, 2027 |
 | 3 | Реляционная база данных и связанные таблицы | relational_join_aggregate | text, csv, ods, xlsx | supported | supported | helper_only | runtime_independent | 2026, 2027 |
 | 4 | Кодирование по условию Фано | binary_prefix_code, fano_minimum_additional_code_lengths | text | partial | partial | partial | runtime_independent | 2026, 2027 |
 | 5 | Условное преобразование троичной записи | ternary_transform, ternary_maximum_input_for_result_over_337 | text | supported | helper_only | helper_only | runtime_independent | 2026, 2027 |
@@ -16,7 +16,7 @@
 | 9 | Обработка строк электронной таблицы | spreadsheet_row_filter | text, ods, xlsx, csv, tsv, txt | supported | supported | file_partial | test_oracle_only | 2026, 2027 |
 | 10 | Информационный поиск в текстовом документе | document_chapter_word_count | text, odt | supported | supported | partial | test_oracle_only | 2026, 2027 |
 | 11 | Информационный объём и мощность алфавита | alphabet_capacity_or_storage, serial_number_max_length_byte_rounded | text | supported | supported | partial | runtime_independent | 2026, 2027 |
-| 12 | Исполнение алгоритма фиксированного исполнителя — строковый редактор | string_editor, turing_machine | text, structured_transition_table | supported | helper_only | supported | runtime_independent | 2026, 2027 |
+| 12 | Исполнение алгоритма фиксированного исполнителя — строковый редактор | string_editor, turing_machine, turing_minimum_input_search | text, structured_transition_table, target_binary, json_fixture | supported | helper_only | supported | runtime_independent | 2026, 2027 |
 | 13 | IPv4: определение адреса сети по IP-адресу и маске | ipv4_network_address, number_executor_count, ipv4_prefix_from_broadcast | text | supported | supported | partial | runtime_independent | 2026, 2027 |
 | 14 | Позиционные системы счисления | base_conversion, count_digits_by_value, unknown_digit_divisibility, base25_sum_digit_values_at_most_nine | text | supported | supported | partial | runtime_independent | 2026, 2027 |
 | 15 | Логические выражения с делимостью и интервалом | divisibility_predicate, logic_inequality, tautology_maximum_parameter | text | supported | supported | partial | runtime_independent | 2026, 2027 |
@@ -46,8 +46,8 @@
 
 ## Известные ограничения
 
-- №1: TUI вводит матрицу расстояний, степени буквенных вершин и вопрос; ODS поддерживает загрузку/сохранение. Сопоставление основано на степенях и наличии запрошенных дорог; OCR/извлечение полного исходного графа из рисунка не заявлено, неоднозначность не угадывается.
-- №2: Покрытие ограничено распознаваемыми логическими выражениями и фрагментами таблицы.
+- №1: Поддерживаются явные матрицы смежности и рёбра схемы; полный перебор сверяет изоморфизм и единственность запрошенной пары. Несовместимые степени/рёбра дают CONTRADICTION, симметрия — AMBIGUOUS.
+- №2: Фрагмент из трёх различных строк: перебор 24 порядков столбцов и различных наборов значений; runtime-verifier независимо проверяет формулу.
 - №3: Автоматический разбор произвольной схемы и всех связей между таблицами не подтверждён.
 - №4: Поддержан минимальный Fano-подтип с независимой проверкой префиксной свободы и границы Крафта.
 - №5: Подтверждён Order62-подтип троичного алгоритма с поиском максимального N при минимальном R > 337.
@@ -57,7 +57,7 @@
 - №9: Проверен конкретный контракт строк с пятью числами; универсальная схема произвольной книги не заявляется.
 - №10: Это approved2027/legacy2026 подтип. В perspective №10 является задачей IPv4.
 - №11: Поддерживается расчёт максимальной длины серийного номера с округлением каждого номера до байта.
-- №12: Машина Тьюринга поддерживается при наличии полной таблицы переходов и начальной конфигурации; без них возвращается NEEDS_INPUT.
+- №12: Для perspective подключён обратный поиск минимального входа с симуляцией на отражённой ленте и независимой проверкой трассы. Недостижимая цель возвращает CONTRADICTION, а не искусственный минимум.
 - №13: Добавлен IPv4-подтип восстановления максимального префикса по адресу узла и broadcast.
 - №14: Добавлен точный подсчёт суммы значений цифр не выше 9 в 25-ричной записи.
 - №15: Добавлен параметрический подтип проверки тождественной истинности логического выражения.
