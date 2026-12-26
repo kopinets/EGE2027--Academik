@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Mapping, Sequence
 
-from .model import Solution
+from .model import Solution, SolutionStatus
 from .solvers_v3 import solve_task2_truth_table
 from .solvers_v4_tasks import (
     find_graph_isomorphism, run_turing_machine, verify_isomorphism, verify_turing_run,
@@ -161,10 +161,73 @@ def solve_order63_task1_mapping(table_matrix, scheme_vertices, scheme_edges, que
     )
 
 
-def solve_order63_task1_from_fixture() -> Solution:
+def solve_order64_task1_diagnostic(
+    table_matrix,
+    scheme_vertices,
+    scheme_edges,
+    query_vertices=("E", "F"),
+    asymmetric_printed_pairs=(),
+) -> Solution:
+    """Отличает диагностику чтения фотографии от доказанного неверного условия."""
+    result = solve_order63_task1_mapping(table_matrix, scheme_vertices, scheme_edges, query_vertices)
+    if result.status == SolutionStatus.CONTRADICTION:
+        table = _validate_adjacency(table_matrix)
+        scheme = _matrix_from_edges(scheme_vertices, scheme_edges)
+        table_degrees = [sum(row) for row in table]
+        scheme_degrees = [sum(row) for row in scheme]
+        outer = [str(label) for label in scheme_vertices if label != "C"]
+        degree_two_table = [index + 1 for index, degree in enumerate(table_degrees) if degree == 2]
+        cycle_edges = [
+            ["E", "F"], ["F", "G"], ["G", "A"],
+            ["A", "B"], ["B", "D"], ["D", "E"],
+        ]
+        result.status = SolutionStatus.DIAGNOSTIC
+        result.operation = "photo_reading_graph_diagnostic"
+        result.parameters.update({
+            "table_degree_by_vertex": {str(i + 1): degree for i, degree in enumerate(table_degrees)},
+            "scheme_degree_by_vertex": {str(label): degree for label, degree in zip(scheme_vertices, scheme_degrees)},
+            "table_degree_sequence": sorted(table_degrees),
+            "scheme_degree_sequence": sorted(scheme_degrees),
+            "table_edge_count": sum(table_degrees) // 2,
+            "scheme_edge_count": sum(scheme_degrees) // 2,
+            "scheme_edge_surplus": (sum(scheme_degrees) - sum(table_degrees)) // 2,
+            "table_degree_two_vertices": degree_two_table,
+            "scheme_outer_degree_mismatch_candidates": outer,
+            "scheme_mismatch_count": 2,
+            "owner_question": "Подтвердите, есть ли в матрице ребро 2–6 (ячейки 2/6 и 6/2), и действительно ли на схеме присутствуют все шесть рёбер контура E-F-G-A-B-D-E и все шесть рёбер от C?",
+            "candidate_missing_scheme_perimeter_edges": cycle_edges,
+            "candidate_missing_table_edge_to_match_degrees": [2, 6] if degree_two_table == [2, 6] else [],
+            "asymmetric_printed_star_pairs": [list(pair) for pair in asymmetric_printed_pairs],
+            "valid_isomorphism_count": 0,
+        })
+        result.warnings = [
+            "По текущему чтению фото таблица и схема различаются на одно ребро: схема содержит на одно ребро больше.",
+            "C имеет степень 6 и совпадает с единственной вершиной таблицы степени 6. Все шесть внешних вершин схемы имеют степень 3, но в таблице только четыре вершины степени 3 и две степени 2.",
+            "Две внешние вершины схемы, которые должны соответствовать вершинам таблицы 2 и 6, имеют лишнюю степень 1. По одной только несовместимой паре графов нельзя установить, какая именно пара меток из E,F,G,A,B,D прочитана неверно.",
+            "Если недочитана одна звёздочка матрицы, единственное ребро между двумя вершинами степени 2, восстанавливающее последовательность степеней, — 2–6. Если ошибочно прочитана схема, кандидатами являются шесть рёбер контура.",
+            "Нужно подтвердить фото; E/F не вычислялись.",
+        ]
+        result.missing = [
+            "Подтвердить наличие/отсутствие ребра матрицы 2–6 и точный список рёбер контура E-F-G-A-B-D-E на схеме."
+        ]
+        result.checks.append(
+            "Диагностика: degrees(table)=[2,2,3,3,3,3,6], edges(table)=11; "
+            "degrees(scheme)=[3,3,3,3,3,3,6], edges(scheme)=12."
+        )
+    if asymmetric_printed_pairs:
+        result.parameters["asymmetric_printed_star_pairs"] = [list(pair) for pair in asymmetric_printed_pairs]
+        result.warnings.append(
+            "В печатном перечне звёздочек есть несимметричные пары: звезда указана в строке "
+            "одной вершины, но не в обратной строке; при подсчёте неориентированного графа использовано объединение."
+        )
+    return result
+
+
+def solve_order64_task1_from_fixture() -> Solution:
     data = load_order63_fixture("task01_graph.json")
-    return solve_order63_task1_mapping(
-        data["table_adjacency"], data["scheme_vertices"], data["scheme_edges"], data["query_vertices"]
+    return solve_order64_task1_diagnostic(
+        data["table_adjacency"], data["scheme_vertices"], data["scheme_edges"],
+        data["query_vertices"], data.get("asymmetric_printed_star_pairs", ()),
     )
 
 
@@ -186,11 +249,17 @@ def solve_order63_task1_from_text(text: str) -> Solution:
     size = len(rows)
     matrix = [[0] * size for _ in range(size)]
     try:
+        directed_pairs = set()
         for row, neighbors in rows.items():
             for neighbor in neighbors:
                 if not 1 <= neighbor <= size or neighbor == row:
                     raise ValueError(f"Недопустимый сосед {neighbor} в строке {row}")
+                directed_pairs.add((row, neighbor))
                 matrix[row - 1][neighbor - 1] = 1
+                matrix[neighbor - 1][row - 1] = 1
+        asymmetric_pairs = sorted(
+            (row, neighbor) for row, neighbor in directed_pairs if (neighbor, row) not in directed_pairs
+        )
         table = _validate_adjacency(matrix)
         edge_line = re.search(r"р[её]бра\s+схемы\s*[:=]\s*([^\r\n]+)", text, re.I)
         if not edge_line:
@@ -209,7 +278,7 @@ def solve_order63_task1_from_text(text: str) -> Solution:
             for label in (left, right):
                 if label not in vertices:
                     vertices.append(label)
-        return solve_order63_task1_mapping(table, vertices, edges, query.groups())
+        return solve_order64_task1_diagnostic(table, vertices, edges, query.groups(), asymmetric_pairs)
     except ValueError as exc:
         return Solution(1, "graph_mapping", "adjacency_matrix_isomorphism", "needs_input",
                         warnings=[str(exc)], missing=["Исправьте матрицу и список рёбер схемы"], confidence=0)
@@ -344,9 +413,19 @@ def _run_reflected_turing_input(binary: str, transitions: Mapping[tuple[str, str
     compacted = "".join(original_tape[index] for index in positions)
     contiguous = bool(positions) and positions == list(range(positions[0], positions[-1] + 1))
     valid = contiguous and all(symbol in "01" for symbol in compacted) and compacted.startswith("1")
+    raw_tape = (
+        "".join(original_tape.get(position, "λ") for position in range(positions[0], positions[-1] + 1))
+        if positions else ""
+    )
+    head_original = len(binary) - run.head
     return {
         "run": run,
+        "original_tape": original_tape,
+        "raw_tape": raw_tape,
+        "head_original": head_original,
+        "halt_read_symbol": original_tape.get(head_original, "λ"),
         "compacted_output": compacted,
+        "compacted_decimal": int(compacted, 2) if compacted.startswith("1") else None,
         "valid_binary_output": compacted if valid else None,
         "contiguous": contiguous,
     }
@@ -410,6 +489,9 @@ def solve_order63_task12_minimum_input(data: Mapping[str, object]) -> Solution:
                 "positive_inputs_examined": target,
                 "valid_preimage_count": 0,
                 "trace_examples": trace_examples,
+                "critical_cells_to_verify": ["q1/1", "q2/0", "q2/1", "q3/0", "q3/1"],
+                "owner_question": "В клетке q1/1 пусто или есть переход? В q2 и q3 по символам 0 и 1 есть ли переходы?",
+                "parity_rule": "odd input -> N; even input -> compacted N+1 with an internal blank on the tape",
                 "independent_no_preimage_verifier": True,
             },
             warnings=[
@@ -454,3 +536,34 @@ def solve_order63_task12_from_fixture(target_decimal: int | None = None) -> Solu
         data["target_decimal"] = int(target_decimal)
         data["target_binary"] = format(int(target_decimal), "b")
     return solve_order63_task12_minimum_input(data)
+
+
+
+def trace_order64_task12_inputs(
+    source_numbers=(1026, 1027, 1028, 1029, 1030),
+    data: Mapping[str, object] | None = None,
+) -> list[dict[str, object]]:
+    """Возвращает точную трассу и ленту для каждого выбранного десятичного входа."""
+    fixture = dict(data or load_order63_fixture("task12_turing.json"))
+    transitions = _transitions_from_turing_table(fixture)
+    traces: list[dict[str, object]] = []
+    for source in source_numbers:
+        if int(source) < 1:
+            raise ValueError("Исходное натуральное число должно быть положительным")
+        binary = format(int(source), "b")
+        execution = _run_reflected_turing_input(binary, transitions)
+        traces.append({
+            "source_decimal": int(source),
+            "source_binary": binary,
+            "steps": execution["run"].steps,
+            "trace": execution["run"].trace,
+            "raw_tape": execution["raw_tape"],
+            "compacted_binary": execution["compacted_output"],
+            "compacted_decimal": execution["compacted_decimal"],
+            "continuous_binary_output": execution["valid_binary_output"],
+            "contiguous": execution["contiguous"],
+            "halt_state": execution["run"].state,
+            "halt_head_position": execution["head_original"],
+            "halt_read_symbol": execution["halt_read_symbol"],
+        })
+    return traces

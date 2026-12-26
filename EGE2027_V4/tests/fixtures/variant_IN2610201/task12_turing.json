@@ -67,5 +67,13 @@
   },
   "target_decimal": 1028,
   "target_binary": "10000000100",
-  "input_domain": "positive natural numbers in binary without leading zeroes, surrounded by λ"
+  "input_domain": "positive natural numbers in binary without leading zeroes, surrounded by λ",
+  "critical_cells_to_verify": [
+    "q1/1",
+    "q2/0",
+    "q2/1",
+    "q3/0",
+    "q3/1"
+  ],
+  "critical_cell_question": "В клетке q1/1 пусто или есть переход? В q2 и q3 по символам 0 и 1 есть ли переходы?"
 }

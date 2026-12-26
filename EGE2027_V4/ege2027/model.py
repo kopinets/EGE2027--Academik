@@ -11,6 +11,7 @@ class SolutionStatus(str, Enum):
 
     SOLVED = "solved"
     AMBIGUOUS = "ambiguous"
+    DIAGNOSTIC = "diagnostic"
     CONTRADICTION = "contradiction"
     NEEDS_INPUT = "needs_input"
     UNSUPPORTED = "unsupported"
