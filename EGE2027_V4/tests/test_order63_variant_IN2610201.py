@@ -5,7 +5,7 @@ import unittest
 from ege2027.engine import solve_text
 from ege2027.model import SolutionStatus
 from ege2027.order63_variant_solvers import (
-    load_order63_fixture, solve_order63_task1_mapping, solve_order63_task1_from_fixture,
+    load_order63_fixture, solve_order63_task1_mapping, solve_order64_task1_from_fixture,
     trace_order64_task12_inputs,
     solve_order63_task2_from_fixture, solve_order63_task11, solve_order63_task12_minimum_input,
     solve_order63_task12_from_fixture, verify_order63_task1_unique, verify_order63_task2,
@@ -16,7 +16,7 @@ from ege2027.order63_variant_solvers import (
 
 class Order63VariantTests(unittest.TestCase):
     def test_task1_actual_photo_reading_is_diagnostic_not_solved(self):
-        result = solve_order63_task1_from_fixture()
+        result = solve_order64_task1_from_fixture()
         self.assertEqual(result.status, SolutionStatus.DIAGNOSTIC)
         self.assertIsNone(result.answer)
         self.assertEqual(result.parameters["table_degree_sequence"], [2,2,3,3,3,3,6])
