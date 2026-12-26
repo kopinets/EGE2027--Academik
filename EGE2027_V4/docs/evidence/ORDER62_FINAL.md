@@ -130,8 +130,8 @@ M — сумма различных простых делителей соста
 
 Кодовый HEAD: 7d65546935117123f6d4364f9d21d52c242bc802.
 
-**Push run #705 (на evidence-коммите d5ffc040938fe8d7c8e88b4bbbdd44fed0e7a8b6):** https://github.com/kopinets/EGE2027--Academik/actions/runs/51910071987  
-**PR run #706 (на evidence-коммите d5ffc040938fe8d7c8e88b4bbbdd44fed0e7a8b6):** https://github.com/kopinets/EGE2027--Academik/actions/runs/51910076992
+**Push run #707 (на финальном HEAD bea207033a5b270d20095d15cc30bda40eb6ac3a):** https://github.com/kopinets/EGE2027--Academik/actions/runs/51910349734  
+**PR run #708 (на финальном HEAD bea207033a5b270d20095d15cc30bda40eb6ac3a):** https://github.com/kopinets/EGE2027--Academik/actions/runs/51910354623
 
 Оба запуска завершены после добавления ORDER62_FINAL.md, все 5 jobs в каждом run имеют conclusion=success. Оба run подтверждают актуальность COVERAGE_1_27.md через test_generated_coverage_document_is_current.
 
