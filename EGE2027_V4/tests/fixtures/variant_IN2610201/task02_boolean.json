@@ -1,0 +1,41 @@
+{
+  "variant": "IN2610201",
+  "task": 2,
+  "formula": "x ∨ (y → z) ∧ ¬(w ≡ x)",
+  "variables": [
+    "w",
+    "x",
+    "y",
+    "z"
+  ],
+  "fragment": [
+    [
+      0,
+      0,
+      0,
+      null,
+      1
+    ],
+    [
+      null,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      null,
+      1,
+      0
+    ]
+  ],
+  "row_count": 3,
+  "rows_are_distinct": true,
+  "precedence": [
+    "¬",
+    "∧",
+    "∨"
+  ]
+}
