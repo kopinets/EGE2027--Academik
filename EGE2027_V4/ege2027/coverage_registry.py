@@ -287,6 +287,8 @@ _ORDER62_NOTES = {
 for _number, _note in _ORDER62_NOTES.items():
     TASK_REGISTRY[_number]["notes"] = _note
 
+TASK_REGISTRY[27]["verifier_kind"] = "not_implemented"
+
 
 def _exam_key(exam: str | None) -> str:
     normalized = normalize_exam(exam)

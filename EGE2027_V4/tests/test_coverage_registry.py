@@ -68,8 +68,10 @@ class CoverageRegistryTests(unittest.TestCase):
     def test_generated_coverage_document_is_current(self):
         document = ROOT / "docs" / "COVERAGE_1_27.md"
         self.assertTrue(document.exists())
+        expected = render_coverage_markdown()
+        self.assertEqual(document.read_text(encoding="utf-8"), expected)
         write_coverage_docs(document)
-        self.assertEqual(document.read_text(encoding="utf-8"), render_coverage_markdown())
+        self.assertEqual(document.read_text(encoding="utf-8"), expected)
 
     def test_legacy_manual_coverage_tables_are_removed(self):
         docs = ROOT / "docs"
