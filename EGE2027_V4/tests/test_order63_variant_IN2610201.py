@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from pathlib import Path
 import unittest
 
 from ege2027.engine import solve_text
@@ -136,7 +135,10 @@ class Order63VariantTests(unittest.TestCase):
 
     def test_task12_engine_routes_only_when_transition_data_are_present(self):
         text = (
-            "Задание №12. Машина Тьюринга, таблица переходов q0, q1, q2, q3. "
+            "Задание №12. Машина Тьюринга. "
+            "q0: λ→(λ,L,q1), 0→(1,L,q1), 1→(0,L,q1). "
+            "q1: λ→(λ,R,q2), 0→(λ,R,q3), 1→останов. "
+            "q2: λ→(0,S,q3), 0→нет, 1→нет. q3: λ→(1,S,q3), 0→нет, 1→нет. "
             "Результат 1028. Найдите минимальное исходное число."
         )
         result = solve_text(text, 12, exam="perspective")

@@ -928,7 +928,7 @@ def solve_text(
     """ORDER #63 adapters; every unrelated task keeps the original routing."""
     chosen = task if task is not None else detect_task(text, exam)
     normalized = text.casefold().replace("ё", "е")
-    if chosen == 1 and "матриц смежност" in normalized and "ребра схемы" in normalized:
+    if chosen == 1 and "матриц" in normalized and "смежност" in normalized and "ребра схемы" in normalized:
         from .order63_variant_solvers import solve_order63_task1_from_text
         return solve_order63_task1_from_text(text)
     if (

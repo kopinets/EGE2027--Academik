@@ -68,14 +68,15 @@ def _mapping_pair_set(source, target, source_labels, query_labels):
         return [], set()
     source_degrees = tuple(sum(row) for row in source)
     target_degrees = tuple(sum(row) for row in target)
+    # The existing graph kernel performs the degree-profile cutoff itself.
+    first = find_graph_isomorphism(source, target)
+    if first is None:
+        return [], set()
     if sorted(source_degrees) != sorted(target_degrees):
         return [], set()
     positions = {label: index for index, label in enumerate(source_labels)}
     if len(query_labels) != 2 or any(label not in positions for label in query_labels):
         raise ValueError("Нужно указать две вершины схемы")
-    first = find_graph_isomorphism(source, target)
-    if first is None:
-        return [], set()
     mappings = []
     pairs = set()
     for candidate in itertools.permutations(range(len(source))):
