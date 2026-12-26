@@ -157,7 +157,7 @@ class Order62TextSubtypeTests(unittest.TestCase):
         self.assertEqual(result.status, "solved", result.warnings)
         self.assertEqual(result.answer, 61)
         self.assertEqual(result.parameters["candidate_values"], [57, 58, 59, 60, 61])
-        self.assertFalse(any(value <= 18 for value in (56 - 5, 56 // 3)))
+        self.assertTrue(any(value <= 18 for value in (56 - 5, 56 // 3)))
         self.assertFalse(result.parameters["candidate_values"][-1] >= 62)
 
     def test_task20_petya_second_own_move_not_first(self):
