@@ -602,12 +602,19 @@ def main() -> int:
     catalog_parser = sub.add_parser("catalog", help="каталог заданий 1–27")
     catalog_parser.add_argument("--exam", choices=("2027", "approved2027", "legacy2026", "perspective"), default="2027")
     test_parser = sub.add_parser("test", help="запустить автоматические тесты")
+    auto_parser = sub.add_parser("auto", help="автоматически решить задачу по номеру, файлу и условию")
+    auto_parser.add_argument("--task", required=True, help="номер задания 1–27")
+    auto_parser.add_argument("--file", "--data", dest="data", required=True, help="путь к исходному файлу")
+    auto_parser.add_argument("--question", help="условие одной строкой; без параметра запрашивается интерактивно")
+    auto_parser.add_argument("--exam", choices=("2027", "approved2027", "legacy2026", "perspective", "auto"), default="approved2027")
+    auto_parser.add_argument("--sheet", help="имя листа ODS/XLSX")
+    auto_parser.add_argument("--show-parse", action="store_true", help="показать канонический разбор TaskIR")
     tui_parser = sub.add_parser("tui", help="интерактивный редактор входных данных задания №1")
     tui_parser.add_argument("--task", type=int, choices=(1,), default=1)
     tui_parser.add_argument("--size", type=int, default=7)
     tui_parser.add_argument("--load", help="загрузить ODS-файл")
     tui_parser.add_argument("--save", help="сохранить результат в ODS-файл")
-    for command_parser in (catalog_parser, test_parser):
+    for command_parser in (catalog_parser, test_parser, auto_parser):
         command_parser.add_argument("--color", choices=("auto", "always", "never"), default=argparse.SUPPRESS)
         command_parser.add_argument("--plain", action="store_true", default=argparse.SUPPRESS)
         command_parser.add_argument("--ascii", action="store_true", default=argparse.SUPPRESS)
@@ -628,6 +635,45 @@ def main() -> int:
         return 0
     if args.command == "test":
         return run_tests(args)
+    if args.command == "auto":
+        try:
+            task = _parse_task_number(args.task)
+        except ValueError as exc:
+            parser.error(str(exc))
+        if not Path(args.data).is_file():
+            parser.error(f"Файл данных не найден: {args.data}")
+        question = args.question
+        if question is None:
+            try:
+                question = input("Введите условие одной строкой: ").strip()
+            except EOFError:
+                question = ""
+        from ege2027.coverage_registry import get_task_coverage
+        coverage = get_task_coverage(task, args.exam)
+        if coverage["status"] == "not_ready" or coverage["solver"] == "not_implemented":
+            result = Solution(
+                task, "auto", "coverage_registry_dispatch", "unsupported",
+                warnings=[f"Подтип №{task} не отмечен как поддерживаемый в карте {args.exam}."],
+                confidence=0,
+            )
+            elapsed = 0.0
+        elif not question:
+            result = solve_text("", task, data_file=args.data, sheet=args.sheet, exam=args.exam)
+            elapsed = 0.0
+        else:
+            if args.show_parse:
+                parse_ir = classify_task_ir(question, task_hint=task, exam=args.exam)
+                print("=== AUTO: TASKIR ===")
+                print(json.dumps(parse_ir.to_dict(), ensure_ascii=False, indent=2))
+            started = time.perf_counter()
+            result = solve_text(
+                question, task, data_file=args.data, sheet=args.sheet, exam=args.exam
+            )
+            elapsed = time.perf_counter() - started
+        _print_solution(
+            result, args, recognized_text=question, elapsed_seconds=elapsed
+        )
+        return 0 if result.status == "solved" else 2
     if args.command == "tui":
         if not 2 <= args.size <= 12:
             parser.error("--size должен находиться в диапазоне 2..12")
