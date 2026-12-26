@@ -147,31 +147,45 @@ class Order62TextSubtypeTests(unittest.TestCase):
             "с округлением вниз (⌊S/3⌋). Игра завершается, когда S≤18."
         )
 
-    def test_task19_maximum_first_move_win(self):
-        text = "Задание №19. " + self._single_heap_condition() + " Найдите максимальное S, при котором Ваня выигрывает первым ходом."
+    def test_task19_vanya_first_move_after_any_petya_move(self):
+        text = (
+            "Задание №19. " + self._single_heap_condition()
+            + " После любого первого хода Пети Ваня должен выиграть своим первым ходом. "
+              "Найдите максимальное S."
+        )
         result = solve_text(text, 19)
         self.assertEqual(result.status, "solved", result.warnings)
-        self.assertEqual(result.answer, 56)
+        self.assertEqual(result.answer, 61)
+        self.assertEqual(result.parameters["candidate_values"], [57, 58, 59, 60, 61])
+        self.assertFalse(any(value <= 18 for value in (56 - 5, 56 // 3)))
+        self.assertFalse(result.parameters["candidate_values"][-1] >= 62)
 
-    def test_task20_min_and_max_petya_second_move_win(self):
+    def test_task20_petya_second_own_move_not_first(self):
         text = (
             "Задание №20. " + self._single_heap_condition()
-            + " Найдите минимальное и максимальное S, при которых Петя может гарантировать "
-              "победу своим вторым ходом, но не первым."
+            + " Петя не выигрывает первым ходом, но может гарантировать победу "
+              "своим вторым собственным ходом независимо от игры Вани. "
+              "Найдите минимальное и максимальное S."
         )
         result = solve_text(text, 20)
         self.assertEqual(result.status, "solved", result.warnings)
-        self.assertEqual(result.answer, [67, 190])
+        self.assertEqual(result.answer, [62, 185])
+        self.assertEqual(
+            result.parameters["candidate_values"],
+            [62, 63, 64, 65, 66, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185],
+        )
 
-    def test_task21_min_vanya_first_or_second_move_not_guaranteed_first(self):
+    def test_task21_vanya_first_or_second_own_move_not_guaranteed_first(self):
         text = (
             "Задание №21. " + self._single_heap_condition()
-            + " Найдите минимальное S, при котором у Вани есть стратегия выиграть "
-              "первым или вторым своим ходом, но победа не гарантирована первым ходом."
+            + " Ваня должен гарантировать победу не позднее своего второго собственного хода "
+              "при любой игре Пети, но не может гарантировать победу первым своим ходом. "
+              "Найдите минимальное S."
         )
         result = solve_text(text, 21)
         self.assertEqual(result.status, "solved", result.warnings)
-        self.assertEqual(result.answer, 62)
+        self.assertEqual(result.answer, 67)
+        self.assertEqual(result.parameters["candidate_values"], [67, 68, 69, 70, 71, 186, 187, 188, 189, 190])
 
     def test_task23_count_programs_plus_one_and_plus_last_digit(self):
         text = (

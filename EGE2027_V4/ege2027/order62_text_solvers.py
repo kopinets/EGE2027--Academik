@@ -632,33 +632,43 @@ def _wins_on_next_move(value: int, terminal: int = 18) -> bool:
 
 
 def verify_task19_21_single_heap(task: int, expected: int | list[int]) -> bool:
-    """Independent uncached game-tree expansion for the expected boundary result."""
+    """Полный uncached перебор дерева ходов, независимый от memoized minimax."""
     def brute(state: int, remaining_plies: int, mover: int, target: int) -> bool:
+        # state — позиция перед ходом mover; при state<=18 победил предыдущий игрок.
         if state <= 18:
             return 1 - mover == target
         if remaining_plies == 0:
             return False
         outcomes = [
             brute(next_state, remaining_plies - 1, 1 - mover, target)
-            for next_state in (state - 5, state // 3)
+            for next_state in _moves_single_heap(state)
         ]
         return any(outcomes) if mover == target else all(outcomes)
 
+    petya, vanya = 0, 1
+    domain = range(19, 1000)
     if task == 19:
-        candidates = [s for s in range(19, 1000) if any(v <= 18 for v in (s - 5, s // 3))]
-        return int(expected) == max(candidates) == 56
+        # Петя ходит первым; после любого его хода Ваня выигрывает первым ответом.
+        candidates = [
+            s for s in domain
+            if brute(s, 2, petya, vanya) and not brute(s, 1, petya, petya)
+        ]
+        return bool(candidates) and int(expected) == max(candidates) == 61
     if task == 20:
+        # Петя выигрывает на втором собственном ходу (P1,V1,P2), но не на P1.
         candidates = [
-            s for s in range(19, 1000)
-            if brute(s, 4, 0, 1) and not brute(s, 2, 0, 1)
+            s for s in domain
+            if brute(s, 3, petya, petya) and not brute(s, 1, petya, petya)
         ]
-        return expected == [min(candidates), max(candidates)] == [67, 190]
+        return bool(candidates) and expected == [min(candidates), max(candidates)] == [62, 185]
     if task == 21:
+        # Ваня выигрывает не позднее второго собственного хода (P1,V1,P2,V2),
+        # но не может гарантировать победу на первом собственном ходу.
         candidates = [
-            s for s in range(19, 1000)
-            if brute(s, 3, 0, 0) and not any(v <= 18 for v in (s - 5, s // 3))
+            s for s in domain
+            if brute(s, 4, petya, vanya) and not brute(s, 2, petya, vanya)
         ]
-        return int(expected) == min(candidates) == 62
+        return bool(candidates) and int(expected) == min(candidates) == 67
     return False
 
 
@@ -668,6 +678,7 @@ def solve_task19_21_single_heap(task: int) -> Solution:
 
     @lru_cache(None)
     def can_force(state: int, depth: int, turn: int, target_player: int) -> bool:
+        # state — позиция перед ходом turn; предыдущий игрок выиграл, если state<=18.
         if state <= 18:
             return 1 - turn == target_player
         if depth == 0:
@@ -678,52 +689,68 @@ def solve_task19_21_single_heap(task: int) -> Solution:
         ]
         return any(outcomes) if turn == target_player else all(outcomes)
 
+    petya, vanya = 0, 1
     domain = range(19, 1000)
     if task == 19:
-        candidates = [s for s in domain if _wins_on_next_move(s)]
-        answer = max(candidates)
-        explanation = ["Ваня выигрывает первым ходом, если один из его ходов переводит S в диапазон 0..18."]
-    elif task == 20:
+        # P1,V1: Ваня отвечает победным ходом после любого хода Пети.
         candidates = [
             s for s in domain
-            if can_force(s, 4, 0, 1) and not can_force(s, 2, 0, 1)
+            if can_force(s, 2, petya, vanya) and not can_force(s, 1, petya, petya)
+        ]
+        answer = max(candidates)
+        explanation = [
+            "Петя делает первый ход. После любого его допустимого хода Ваня переводит кучу в S≤18 своим первым ходом.",
+            "При S=56 Петя уже выигрывает делением: floor(56/3)=18. При S=62 Петя может оставить 57, откуда Ваня не выигрывает одним ходом.",
+        ]
+    elif task == 20:
+        # P1,V1,P2: Петя выигрывает на втором собственном ходу, не на первом.
+        candidates = [
+            s for s in domain
+            if can_force(s, 3, petya, petya) and not can_force(s, 1, petya, petya)
         ]
         answer = [min(candidates), max(candidates)]
         explanation = [
-            "Петя гарантирует победу не позднее своего второго хода при любом первом ходе Вани.",
-            "Петя не может гарантировать победу уже своим первым ходом.",
+            "Петя выбирает первый ход так, чтобы после любого ответа Вани у Пети оставался победный второй ход.",
+            "Петя не может завершить игру своим первым ходом.",
         ]
     else:
+        # P1,V1,P2,V2: Ваня выигрывает не позднее своего второго хода, но не гарантированно на первом.
         candidates = [
             s for s in domain
-            if can_force(s, 3, 0, 0) and not _wins_on_next_move(s)
+            if can_force(s, 4, petya, vanya) and not can_force(s, 2, petya, vanya)
         ]
         answer = min(candidates)
         explanation = [
-            "Ваня гарантирует победу не позднее своего второго хода.",
-            "Победа первым ходом не гарантируется.",
+            "После любого первого хода Пети Ваня имеет стратегию выиграть не позднее своего второго собственного хода.",
+            "Гарантированная победа Вани уже на первом собственном ходу невозможна.",
         ]
 
     verified = verify_task19_21_single_heap(task, answer)
     if not verified:
         return Solution(
             task, "game_theory", "single_heap_subtract5_or_floor_divide3", "error",
-            warnings=["Независимое раскрытие дерева игры не подтвердило minimax-результат."],
+            warnings=["Независимый полный перебор дерева не подтвердил memoized minimax."],
             confidence=0,
         )
     return Solution(
         task, "game_theory", "single_heap_subtract5_or_floor_divide3", "solved", answer,
         {"moves": ["S−5", "floor(S/3)"], "terminal_condition": "S<=18",
-         "candidate_values": candidates, "candidate_range": [min(candidates), max(candidates)]},
+         "candidate_values": candidates, "candidate_range": [min(candidates), max(candidates)],
+         "turn_semantics": {
+             19: "Petya move 1, then Vanya wins on his move 1 after every Petya choice",
+             20: "Petya move 1, Vanya move 1, Petya wins on his move 2 regardless of Vanya",
+             21: "Petya move 1, Vanya move 1, Petya move 2, Vanya wins no later than his move 2",
+         }[task]},
         explanation + [f"Ответ: {answer}."],
         [
-            "Игра заканчивается сразу после перехода к S≤18; выигрывает сделавший этот ход.",
-            "Minimax рассматривает оба разрешённых хода и все ответы противника.",
+            "Победитель — игрок, который сделал ход, после которого S≤18.",
+            "Memoized minimax рассматривает оба разрешённых хода и кванторы any/all по игроку.",
+            "Результат независимо сверен полным uncached перебором дерева ходов.",
         ],
         code=f"print({answer!r})",
-        checks=["Независимое uncached раскрытие дерева игры: PASS."],
+        checks=["Memoized minimax: PASS.", "Полный uncached перебор дерева: PASS."],
         confidence=98,
-        why_algorithm="Мемоизированный minimax с глубиной в числе полуходов и отдельный uncached game-tree verifier.",
+        why_algorithm="Мемоизированный minimax и независимое полное раскрытие дерева ходов без кэширования.",
     )
 
 

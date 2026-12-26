@@ -44,9 +44,9 @@ class Order62TextBoundaryTests(unittest.TestCase):
             ("task14", verify_task14_sum_digits_le_9(15), not verify_task14_sum_digits_le_9(16)),
             ("task15", verify_task15_tautology_maximum(48239), not verify_task15_tautology_maximum(48240)),
             ("task16", verify_task16_step_two_ratio(752), not verify_task16_step_two_ratio(753)),
-            ("task19", verify_task19_21_single_heap(19, 56), not verify_task19_21_single_heap(19, 57)),
-            ("task20", verify_task19_21_single_heap(20, [67, 190]), not verify_task19_21_single_heap(20, [62, 185])),
-            ("task21", verify_task19_21_single_heap(21, 62), not verify_task19_21_single_heap(21, 67)),
+            ("task19", verify_task19_21_single_heap(19, 61), not verify_task19_21_single_heap(19, 56) and not verify_task19_21_single_heap(19, 62)),
+            ("task20", verify_task19_21_single_heap(20, [62, 185]), not verify_task19_21_single_heap(20, [67, 190])),
+            ("task21", verify_task19_21_single_heap(21, 67), not verify_task19_21_single_heap(21, 62)),
             ("task23", verify_task23_add_last_digit_programs(12, 26, 59), not verify_task23_add_last_digit_programs(12, 26, 58)),
         ]
         for name, accepts, rejects in cases:
