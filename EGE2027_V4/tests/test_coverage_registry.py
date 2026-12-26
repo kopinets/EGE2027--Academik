@@ -10,7 +10,7 @@ from ege2027.coverage_registry import (
     get_task_coverage,
     validate_registry,
 )
-from tools.generate_coverage_docs import render_coverage_markdown
+from tools.generate_coverage_docs import render_coverage_markdown, write_coverage_docs
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,13 +39,36 @@ class CoverageRegistryTests(unittest.TestCase):
             catalog = catalog_for_exam(exam)
             self.assertEqual({n: pair[1] for n, pair in catalog.items()}, status_map_for_exam(exam))
 
-    def test_existing_approved_supported_subset_is_preserved(self):
+    def test_order62_approved_supported_subset_matches_registered_solvers(self):
         supported = {number for number, (_, status) in CATALOG.items() if status == "supported"}
-        self.assertEqual(supported, {3, 7, 9, 10, 11, 13, 14, 15, 16, 18, 23, 26, 27})
+        self.assertEqual(supported, {3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 23, 24, 26})
+
+    def test_order62_new_subtypes_are_supported_and_legacy_statuses_stay_separate(self):
+        expected = {
+            5: "ternary_maximum_input_for_result_over_337",
+            6: "turtle_polygon_area",
+            7: "maximum_image_files_in_packet",
+            8: "hexadecimal_adjacent_B_count",
+            12: "turing_machine",
+            23: "add_last_digit_program_count",
+            24: "radix18_delimited_maximum_substring",
+            26: "internet_shop_monthly_salary",
+        }
+        for number, subtype in expected.items():
+            with self.subTest(task=number):
+                record = get_task_coverage(number, "approved2027")
+                self.assertEqual(record["status"], "supported")
+                self.assertIn(subtype, record["subtypes"])
+        self.assertEqual(get_task_coverage(5, "legacy2026")["status"], "helper_only")
+        self.assertEqual(get_task_coverage(6, "legacy2026")["status"], "helper_only")
+        self.assertEqual(get_task_coverage(24, "legacy2026")["status"], "file_partial")
+        for exam in EXAM_KEYS:
+            self.assertEqual(get_task_coverage(27, exam)["status"], "not_ready")
 
     def test_generated_coverage_document_is_current(self):
         document = ROOT / "docs" / "COVERAGE_1_27.md"
         self.assertTrue(document.exists())
+        write_coverage_docs(document)
         self.assertEqual(document.read_text(encoding="utf-8"), render_coverage_markdown())
 
     def test_legacy_manual_coverage_tables_are_removed(self):

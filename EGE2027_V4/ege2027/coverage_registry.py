@@ -10,25 +10,30 @@ SCHEMA_VERSION = "1.0"
 ALLOWED_STATUSES = frozenset({"supported", "partial", "file_partial", "helper_only", "not_ready"})
 EXAM_KEYS = ("approved2027", "legacy2026", "perspective")
 
-# Статусы перенесены из действующего каталога v4-success без изменения значений.
+# Статусы покрывают реальные реализованные подтипы; legacy-карта сохранена отдельно.
 _APPROVED = {
     1: "partial", 2: "partial", 3: "supported", 4: "partial",
-    5: "helper_only", 6: "helper_only", 7: "supported", 8: "partial",
-    9: "supported", 10: "supported", 11: "supported", 12: "helper_only",
+    5: "supported", 6: "supported", 7: "supported", 8: "supported",
+    9: "supported", 10: "supported", 11: "supported", 12: "supported",
     13: "supported", 14: "supported", 15: "supported", 16: "supported",
     17: "helper_only", 18: "supported", 19: "partial", 20: "partial",
-    21: "partial", 22: "file_partial", 23: "supported", 24: "file_partial",
-    25: "partial", 26: "supported", 27: "supported",
+    21: "partial", 22: "file_partial", 23: "supported", 24: "supported",
+    25: "partial", 26: "supported", 27: "not_ready",
 }
-_LEGACY = {**_APPROVED, 26: "not_ready", 27: "not_ready"}
+# Сохраняем прежние статусы legacy2026 независимо от обновления approved2027.
+_LEGACY = {
+    **_APPROVED,
+    5: "helper_only", 6: "helper_only", 8: "partial", 12: "helper_only",
+    24: "file_partial", 26: "not_ready", 27: "not_ready",
+}
 _PERSPECTIVE = {
     1: "partial", 2: "partial", 3: "helper_only", 4: "partial",
     5: "helper_only", 6: "helper_only", 7: "partial", 8: "partial",
-    9: "file_partial", 10: "partial", 11: "partial", 12: "helper_only",
+    9: "file_partial", 10: "partial", 11: "partial", 12: "supported",
     13: "partial", 14: "partial", 15: "partial", 16: "helper_only",
     17: "helper_only", 18: "helper_only", 19: "partial", 20: "partial",
     21: "partial", 22: "file_partial", 23: "not_ready", 24: "file_partial",
-    25: "partial", 26: "supported", 27: "file_partial",
+    25: "partial", 26: "supported", 27: "not_ready",
 }
 
 # number, description, subtypes, parser, solver, verifier, verifier_kind, formats, notes
@@ -205,6 +210,82 @@ TASK_REGISTRY[27]["exam_variants"]["legacy2026"] = {
     "input_formats": ["text", "ods", "xlsx", "csv"],
     "description": "Кластеризация частиц: legacy 2026, двухстрочный ответ",
 }
+
+
+def _append_semicolon_field(record: dict[str, object], field: str, value: str) -> None:
+    values = [part.strip() for part in str(record[field]).split(";") if part.strip()]
+    if value not in values:
+        values.append(value)
+    record[field] = "; ".join(values)
+
+
+# Подключённые Order62-подтипы с solver/verifier, доступными в runtime.
+_ORDER62_CONTRACTS = {
+    4: ("fano_minimum_additional_code_lengths", "order62_text_solvers.parse_task4_order62",
+        "order62_text_solvers.solve_task4_minimum_extra_fano", "order62_text_solvers.verify_task4_minimum_extra_fano", ("text",)),
+    5: ("ternary_maximum_input_for_result_over_337", "engine.solve_text",
+        "order62_text_solvers.solve_task5_minimum_result_above", "order62_text_solvers.verify_task5_threshold", ("text",)),
+    6: ("turtle_polygon_area", "engine.solve_text",
+        "order62_text_solvers.solve_task6_turtle_area", "order62_text_solvers.verify_task6_turtle_area", ("text",)),
+    7: ("maximum_image_files_in_packet", "engine.solve_text",
+        "order62_text_solvers.solve_task7_file_package", "order62_text_solvers.verify_task7_file_package", ("text",)),
+    8: ("hexadecimal_adjacent_B_count", "engine.solve_text",
+        "order62_text_solvers.solve_task8_hex_count", "order62_text_solvers.verify_task8_hex_count", ("text",)),
+    11: ("serial_number_max_length_byte_rounded", "engine.solve_text",
+         "order62_text_solvers.solve_task11_max_serial_length", "order62_text_solvers.verify_task11_max_serial_length", ("text",)),
+    12: ("turing_machine", "engine.solve_text",
+         "order62_text_solvers.solve_task12_turing_text", "solvers_v4_tasks.verify_turing_run", ("text", "structured_transition_table")),
+    13: ("ipv4_prefix_from_broadcast", "engine.solve_text",
+         "order62_text_solvers.solve_task13_mask_from_broadcast", "order62_text_solvers.verify_task13_mask_from_broadcast", ("text",)),
+    14: ("base25_sum_digit_values_at_most_nine", "engine.solve_text",
+         "order62_text_solvers.solve_task14_sum_digits_le_9", "order62_text_solvers.verify_task14_sum_digits_le_9", ("text",)),
+    15: ("tautology_maximum_parameter", "engine.solve_text",
+         "order62_text_solvers.solve_task15_tautology_maximum", "order62_text_solvers.verify_task15_tautology_maximum", ("text",)),
+    16: ("step_two_recurrence_ratio", "engine.solve_text",
+         "order62_text_solvers.solve_task16_step_two_ratio", "order62_text_solvers.verify_task16_step_two_ratio", ("text",)),
+    19: ("single_heap_game_first_move", "engine.solve_text",
+         "order62_text_solvers.solve_task19_21_single_heap", "order62_text_solvers.verify_task19_21_single_heap", ("text",)),
+    20: ("single_heap_game_second_move", "engine.solve_text",
+         "order62_text_solvers.solve_task19_21_single_heap", "order62_text_solvers.verify_task19_21_single_heap", ("text",)),
+    21: ("single_heap_game_second_turn_not_first", "engine.solve_text",
+         "order62_text_solvers.solve_task19_21_single_heap", "order62_text_solvers.verify_task19_21_single_heap", ("text",)),
+    23: ("add_last_digit_program_count", "engine.solve_text",
+         "order62_text_solvers.solve_task23_add_last_digit_programs", "order62_text_solvers.verify_task23_add_last_digit_programs", ("text",)),
+    25: ("composite_search_by_sum_of_distinct_prime_divisors", "engine.solve_text",
+         "order62_text_solvers.solve_task25_prime_divisor_sum", "order62_text_solvers.verify_task25_divisor_results", ("text",)),
+}
+for _number, (_subtype, _parser, _solver, _verifier, _formats) in _ORDER62_CONTRACTS.items():
+    _record = TASK_REGISTRY[_number]
+    if _subtype not in _record["subtypes"]:
+        _record["subtypes"].append(_subtype)
+    for _field, _value in (("parser", _parser), ("solver", _solver), ("verifier", _verifier)):
+        _append_semicolon_field(_record, _field, _value)
+    for _format in _formats:
+        if _format not in _record["input_formats"]:
+            _record["input_formats"].append(_format)
+    _record["verifier_kind"] = "runtime_independent"
+
+_ORDER62_NOTES = {
+    4: "Поддержан минимальный Fano-подтип с независимой проверкой префиксной свободы и границы Крафта.",
+    5: "Подтверждён Order62-подтип троичного алгоритма с поиском максимального N при минимальном R > 337.",
+    6: "Поддержаны отдельные периметрический подтип и подтип площади по траектории Черепахи.",
+    7: "Добавлен подтип подсчёта количества файлов изображения, помещающихся в пакет передачи.",
+    8: "Добавлен подсчёт четырёхзначных шестнадцатеричных чисел с ограничением на B и соседние нечётные цифры.",
+    11: "Поддерживается расчёт максимальной длины серийного номера с округлением каждого номера до байта.",
+    12: "Машина Тьюринга поддерживается при наличии полной таблицы переходов и начальной конфигурации; без них возвращается NEEDS_INPUT.",
+    13: "Добавлен IPv4-подтип восстановления максимального префикса по адресу узла и broadcast.",
+    14: "Добавлен точный подсчёт суммы значений цифр не выше 9 в 25-ричной записи.",
+    15: "Добавлен параметрический подтип проверки тождественной истинности логического выражения.",
+    16: "Добавлен подтип отношения рекуррентных значений с шагом 2.",
+    19: "Поддержаны игровые состояния одной кучи с ходами вычесть 5 или разделить на 3 с округлением вниз.",
+    20: "Поддержан поиск диапазона начальных S для победы Пети вторым ходом, но не первым.",
+    21: "Поддержан поиск минимального S для победы Вани не позднее второго собственного хода, но не гарантированно первым.",
+    23: "Добавлен подсчёт программ числового исполнителя с командами +1 и +последняя цифра.",
+    25: "Добавлен поиск составных чисел с цифрой 6 по сумме различных простых делителей.",
+    27: "Файл 27.txt присутствует, но формулировка задания отсутствует; статус всех карт not_ready, решатель не запускается.",
+}
+for _number, _note in _ORDER62_NOTES.items():
+    TASK_REGISTRY[_number]["notes"] = _note
 
 
 def _exam_key(exam: str | None) -> str:
