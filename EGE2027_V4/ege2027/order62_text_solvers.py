@@ -295,7 +295,8 @@ def verify_task8_hex_count(expected: int) -> bool:
 def solve_task8_hex_count() -> Solution:
     digits = "0123456789ABCDEF"
     odd = set("13579BDF")
-    # DP state: (number_of_B, previous_digit).\n    dp: dict[tuple[int, str], int] = {}
+    # DP state: (number_of_B, previous_digit).
+    dp: dict[tuple[int, str], int] = {}
     for first in digits[1:]:
         dp[(int(first == "B"), first)] = dp.get((int(first == "B"), first), 0) + 1
     for _position in range(1, 4):

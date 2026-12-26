@@ -119,7 +119,7 @@ class Order62TextSubtypeTests(unittest.TestCase):
         result = solve_text(text, 14)
         self.assertEqual(result.status, "solved", result.warnings)
         self.assertEqual(result.answer, 15)
-        self.assertIn("значения которых не превосходят 9", result.warnings[0])
+        self.assertIn("не превышающие 9", result.warnings[0])
 
     def test_task15_maximum_tautology_parameter(self):
         text = (

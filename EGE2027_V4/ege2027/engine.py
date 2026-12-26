@@ -471,6 +471,7 @@ def _classify_subtype(
 
     if subtype is None and task_number is not None:
         confidence = min(confidence, 35)
+        missing = list(missing)
         missing.append("Однозначный подтип задания по формулировке")
     return subtype, slots, tuple(dict.fromkeys(features)), confidence, tuple(dict.fromkeys(missing))
 
