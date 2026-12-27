@@ -17,6 +17,8 @@ TUI предназначен для ручного переноса матриц
     python3.12 EGE2027.py tui --task 1 --size 7
     ```
 
+Для Windows требуется `windows-curses` (`py -3.12 -m pip install windows-curses`). Ввод Enter поддерживает коды `KEY_ENTER`, 10 и 13; Escape и Backspace также обрабатываются в вариантах, которые возвращает curses.
+
 ## Схема интерфейса
 
 <div class="term" data-title="TUI · graph input" markdown="1">

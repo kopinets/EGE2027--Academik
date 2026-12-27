@@ -326,6 +326,9 @@ def apply_edit_character(state: TUIState, character: str) -> bool:
         if state.edit_buffer == "*":
             state.error = "Для ввода числа сначала очистите ячейку."
             return False
+        if character.isdigit() and "." not in state.edit_buffer and len(state.edit_buffer) >= 3:
+            state.error = "Слишком большое число: максимум 999."
+            return False
         if len(state.edit_buffer) >= 12:
             state.error = "Слишком длинное значение дороги."
             return False
@@ -1229,8 +1232,11 @@ def _turing_key_name(key: object) -> str | None:
             return "ENTER"
         if key == 27:
             return "ESC"
-        if key in (8, 127):
+        if key in (8, 127, 263):
             return "BACKSPACE"
+        arrow_keys = {259: "UP", 258: "DOWN", 260: "LEFT", 261: "RIGHT"}
+        if key in arrow_keys:
+            return arrow_keys[key]
         if key == 20:
             return "CTRL_T"
         if key == 19:

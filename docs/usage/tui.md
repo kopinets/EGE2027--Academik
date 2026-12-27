@@ -16,13 +16,29 @@
     python3.12 EGE2027.py tui --task 1 --size 7
     ```
 
+Прямой запуск редактора машины Тьюринга №12 (параметр размера не нужен):
+
+=== "Windows"
+
+    ```cmd
+    py -3.12 EGE2027.py tui --task 12
+    ```
+
+=== "Ubuntu"
+
+    ```bash
+    python3.12 EGE2027.py tui --task 12
+    ```
+
 Дополнительные параметры:
 
 ```bash
 python EGE2027.py tui --task 1 --size 7 --load input.ods --save output.ods
 ```
 
-`--size` принимает значения от 2 до 12; `--load` загружает ODS, `--save` задаёт файл для сохранения.
+`--size` принимает значения от 2 до 12 для №1; для №12 он игнорируется. `--load` загружает ODS для №1 или JSON для №12, `--save` задаёт соответствующий файл.
+
+На Windows установите совместимый backend клавиатуры: `py -3.12 -m pip install windows-curses`. Редакторы нормализуют Enter как `KEY_ENTER`, LF (10) и CR (13), Escape и варианты Backspace, выдаваемые разными терминальными backend.
 
 ## Элементы управления
 
