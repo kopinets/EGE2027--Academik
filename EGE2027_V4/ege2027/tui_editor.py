@@ -20,6 +20,16 @@ except ImportError:  # Windows без установленного пакета 
     curses = None
 
 
+def detect_task1_mode(question: str) -> str | None:
+    """Определяет режим №1 по тексту вопроса."""
+    normalized = str(question or "").casefold().replace("ё", "е")
+    if any(marker in normalized for marker in ("сумм", "протяженност", "расстояни")):
+        return "weighted"
+    if any(marker in normalized for marker in ("какие номера", "соответствуют", "определить номера")):
+        return "matching"
+    return None
+
+
 def _empty_matrix(size: int) -> list[list[str | None]]:
     return [["-" if row == column else None for column in range(size)] for row in range(size)]
 
@@ -43,6 +53,8 @@ class TUIState:
     save_file: str | None = None
     diagnostic_mode: bool = False
     graph_fixture: dict[str, object] | None = None
+    mode: str = "matching"
+    topology_edges: str = ""
 
     def __post_init__(self) -> None:
         if not self.matrix:
@@ -57,6 +69,11 @@ class TUIState:
             self.degrees = [None] * size
         if len(self.degrees) != size:
             raise ValueError("Число степеней должно совпадать с размером матрицы.")
+        if self.mode not in {"matching", "weighted"}:
+            raise ValueError("Режим TUI №1 должен быть matching или weighted.")
+        detected_mode = detect_task1_mode(self.question)
+        if detected_mode:
+            self.mode = detected_mode
 
     @property
     def size(self) -> int:
@@ -96,7 +113,8 @@ def load_task1_fixture_state(path: str | Path | None = None) -> TUIState:
         scheme_degrees = [sum(1 for edge in edges if label in edge) for label in vertices]
     state.degrees = [str(value) for value in scheme_degrees]
     query_text = " и ".join(str(value) for value in (query or ("E", "F")))
-    state.question = f"Определить номера таблицы для вершин {query_text}."
+    state.question = f"Какие номера соответствуют вершинам {query_text}?"
+    state.mode = detect_task1_mode(state.question) or "matching"
     state.diagnostic_mode = True
     state.graph_fixture = {
         "scheme_vertices": list(vertices),
@@ -109,8 +127,10 @@ def load_task1_fixture_state(path: str | Path | None = None) -> TUIState:
     return state
 
 
-def render_matrix_lines(state: TUIState, cell_width: int = 5) -> list[str]:
+def render_matrix_lines(state: TUIState, cell_width: int | None = None) -> list[str]:
     """Рендерит матрицу с неизменной шириной столбцов и ячеек."""
+    if cell_width is None:
+        cell_width = 12 if state.mode == "weighted" else 5
     if cell_width < 5:
         raise ValueError("Ширина ячейки не может быть меньше пяти символов.")
     size = state.size
@@ -134,19 +154,28 @@ def render_screen_lines(state: TUIState) -> list[str]:
         f"{letters[index]} = [{value if value is not None else ' '}]"
         for index, value in enumerate(state.degrees)
     )
+    if state.mode == "weighted":
+        area_title = "РЁБРА СХЕМЫ (A-B, B-C, ...):"
+        area_value = state.topology_edges or "[введите рёбра схемы]"
+    else:
+        area_title = "СТЕПЕНИ ВЕРШИН (из рисунка):"
+        area_value = degrees
     question = state.question or "[ вопрос пока не заполнен ]"
+    row, column = state.cursor_pos
+    status_line = f"Область: {state.focus_area}; режим: {state.mode}; позиция: ({row + 1},{column + 1})"
     lines = [
         "ЗАДАНИЕ №1: Граф и таблица расстояний",
         "",
         *render_matrix_lines(state),
         "",
-        "СТЕПЕНИ ВЕРШИН (из рисунка):",
-        degrees,
+        area_title,
+        area_value,
         "",
         "ВОПРОС:",
         question,
         "",
-        "Навигация: стрелки | Ctrl+T: область | Enter: редактировать",
+        status_line,
+        "Навигация: стрелки | Ctrl+T: область | Ctrl+M: режим | Enter: редактировать",
         "Ctrl+S: сохранить | F9/Ctrl+R: решить | Q: выход",
     ]
     lines.extend((state.error or state.message).splitlines() or [""])
@@ -163,9 +192,9 @@ def render_screen_lines(state: TUIState) -> list[str]:
             if "scheme_degree_sequence" in parameters:
                 lines.append(f"СТЕПЕНИ СХЕМЫ: {parameters['scheme_degree_sequence']}")
             if "table_edge_count" in parameters and "scheme_edge_count" in parameters:
-                lines.append(
-                    f"РЁБРА: таблица {parameters['table_edge_count']} · схема {parameters['scheme_edge_count']}"
-                )
+                lines.append(f"РЁБРА: таблица {parameters['table_edge_count']} · схема {parameters['scheme_edge_count']}")
+        if status == "AMBIGUOUS" and parameters.get("candidate_sums"):
+            lines.append("ВОЗМОЖНЫЕ СУММЫ: " + ", ".join(map(str, parameters["candidate_sums"])))
         for item in parameters.get("indistinguishable_pairs", []):
             lines.append(str(item))
         for warning in getattr(state.result, "warnings", []):
@@ -174,7 +203,7 @@ def render_screen_lines(state: TUIState) -> list[str]:
 
 
 def switch_focus(state: TUIState) -> str:
-    """Переключает активную область матрица → степени → вопрос."""
+    """Переключает активную область матрица → параметры схемы → вопрос."""
     areas = ("matrix", "degrees", "question")
     current = areas.index(state.focus_area) if state.focus_area in areas else 0
     state.focus_area = areas[(current + 1) % len(areas)]
@@ -182,8 +211,11 @@ def switch_focus(state: TUIState) -> str:
         row, column = state.cursor_pos
         state.cursor_pos = (min(max(row, 0), state.size - 1), min(max(column, 0), state.size - 1))
     elif state.focus_area == "degrees":
-        index = state.cursor_pos[0]
-        state.cursor_pos = (min(max(index, 0), state.size - 1), 0)
+        if state.mode == "weighted":
+            state.cursor_pos = (0, len(state.topology_edges))
+        else:
+            index = state.cursor_pos[0]
+            state.cursor_pos = (min(max(index, 0), state.size - 1), 0)
     else:
         caret = state.cursor_pos[1]
         state.cursor_pos = (0, min(max(caret, 0), len(state.question)))
@@ -192,12 +224,27 @@ def switch_focus(state: TUIState) -> str:
     return state.focus_area
 
 
+def toggle_mode(state: TUIState) -> str:
+    """Переключает matching/weighted по Ctrl+M без потери введённых данных."""
+    state.mode = "weighted" if state.mode == "matching" else "matching"
+    state.error = ""
+    state.result = None
+    state.message = (
+        "Весовой режим: числа в км, пусто/прочерк — нет дороги. Введите рёбра схемы."
+        if state.mode == "weighted"
+        else "Режим сопоставления: используйте 1 и прочерк/звёздочку."
+    )
+    return state.mode
+
+
 def _navigation_key_name(key: object) -> str | None:
     """Нормализует символьные и curses-коды клавиш для чистого обработчика."""
     if isinstance(key, str):
         symbolic = key.upper()
-        if symbolic in {"UP", "DOWN", "LEFT", "RIGHT", "TAB"}:
+        if symbolic in {"UP", "DOWN", "LEFT", "RIGHT", "TAB", "CTRL_M"}:
             return symbolic
+        if key in {"\r", "\x0d"}:
+            return "CTRL_M"
         if key == "\x14":
             return "CTRL_T"
         if key == "\t":
@@ -220,10 +267,13 @@ def _navigation_key_name(key: object) -> str | None:
 
 
 def handle_navigation(state: TUIState, key: object) -> bool:
-    """Обрабатывает стрелки и переключение области; True означает изменение состояния."""
+    """Обрабатывает стрелки, Ctrl+T и Ctrl+M."""
     name = _navigation_key_name(key)
     if name in {"CTRL_T", "TAB"}:
         switch_focus(state)
+        return True
+    if name == "CTRL_M":
+        toggle_mode(state)
         return True
     if name is None:
         return False
@@ -240,6 +290,13 @@ def handle_navigation(state: TUIState, key: object) -> bool:
         elif name == "RIGHT":
             column = min(state.size - 1, column + 1)
         state.cursor_pos = (row, column)
+    elif state.focus_area == "degrees" and state.mode == "weighted":
+        caret = state.cursor_pos[1]
+        if name == "LEFT":
+            caret = max(0, caret - 1)
+        elif name == "RIGHT":
+            caret = min(len(state.topology_edges), caret + 1)
+        state.cursor_pos = (0, caret)
     elif state.focus_area == "degrees":
         index = state.cursor_pos[0]
         if name == "UP" or name == "LEFT":
@@ -261,15 +318,17 @@ def handle_navigation(state: TUIState, key: object) -> bool:
 
 
 def begin_edit(state: TUIState) -> bool:
-    """Начинает редактирование активной ячейки, степени или вопроса."""
+    """Начинает редактирование активной ячейки, степеней/рёбер схемы или вопроса."""
     if state.focus_area == "matrix":
         row, column = state.cursor_pos
         if row == column:
             state.error = "Диагональ нельзя редактировать."
             return False
         state.edit_buffer = ""
+    elif state.focus_area == "degrees" and state.mode == "weighted":
+        state.edit_buffer = state.topology_edges
+        state.cursor_pos = (0, len(state.edit_buffer))
     elif state.focus_area == "degrees":
-        index = state.cursor_pos[0]
         state.edit_buffer = ""
     else:
         state.edit_buffer = state.question
@@ -302,6 +361,9 @@ def apply_edit_character(state: TUIState, character: str) -> bool:
         return False
 
     if state.focus_area == "matrix":
+        if character == "*" and state.mode == "weighted":
+            state.error = "Весовая матрица: введите число км или прочерк."
+            return False
         if character in {"-", "*"}:
             if not state.edit_buffer:
                 # The input convention '*' means that no direct road is present.
@@ -310,11 +372,11 @@ def apply_edit_character(state: TUIState, character: str) -> bool:
                 return True
             state.error = "Для отсутствующей дороги сначала очистите ячейку."
             return False
-        if character == ".":
+        if character in {".", ","}:
             if "." in state.edit_buffer or state.edit_buffer in {"-", "*"}:
-                state.error = "Десятичная точка может встречаться один раз в числовом значении."
+                state.error = "Десятичный разделитель может встречаться один раз в числовом значении."
                 return False
-            state.edit_buffer += character
+            state.edit_buffer += "."
             state.error = ""
             return True
         if not character.isdigit() or len(character) != 1:
@@ -333,6 +395,15 @@ def apply_edit_character(state: TUIState, character: str) -> bool:
             state.error = "Слишком длинное значение дороги."
             return False
         state.edit_buffer += character
+        state.error = ""
+        return True
+
+    if state.focus_area == "degrees" and state.mode == "weighted":
+        if len(character) != 1 or not character.isprintable():
+            state.error = "Введите рёбра схемы в формате A-B, B-C, ..."
+            return False
+        state.edit_buffer += character
+        state.cursor_pos = (0, len(state.edit_buffer))
         state.error = ""
         return True
 
@@ -366,11 +437,14 @@ def commit_edit(state: TUIState) -> bool:
             return False
         if raw == "":
             value: str | None = None
+        elif raw == "*" and state.mode == "weighted":
+            state.error = "Весовая матрица: введите число км или прочерк."
+            return False
         elif raw in {"-", "*"}:
             value = "-"
         else:
             try:
-                number = Decimal(raw)
+                number = Decimal(raw.replace(",", "."))
             except InvalidOperation:
                 state.error = "Длина дороги должна быть числом или прочерком."
                 return False
@@ -387,6 +461,10 @@ def commit_edit(state: TUIState) -> bool:
             state.message = "Длина дороги 0 допустима; проверьте исходные данные."
         else:
             state.message = f"Ячейки П{row + 1}–П{column + 1} и П{column + 1}–П{row + 1} обновлены."
+    elif state.focus_area == "degrees" and state.mode == "weighted":
+        state.topology_edges = raw
+        state.cursor_pos = (0, len(state.topology_edges))
+        state.message = "Рёбра схемы сохранены."
     elif state.focus_area == "degrees":
         index = state.cursor_pos[0]
         if raw == "":
@@ -404,6 +482,9 @@ def commit_edit(state: TUIState) -> bool:
     else:
         state.question = raw
         state.cursor_pos = (0, len(state.question))
+        detected_mode = detect_task1_mode(state.question)
+        if detected_mode:
+            state.mode = detected_mode
         state.message = "Вопрос сохранён."
     state.edit_mode = False
     state.edit_buffer = ""
@@ -443,10 +524,62 @@ def process_edit_key(state: TUIState, key: object) -> bool:
     return False
 
 
+def _is_missing_weight(value: object) -> bool:
+    return value is None or str(value).strip() in {"", "-", "—", "–"}
+
+
 def validate_state(state: TUIState) -> list[str]:
-    """Проверяет заполненность, симметрию, степени и формальную допустимость графа."""
+    """Проверяет данные в соответствии с активным режимом TUI №1."""
     errors: list[str] = []
     size = state.size
+    if state.mode == "weighted":
+        if not state.topology_edges.strip():
+            errors.append("Не заданы рёбра схемы: введите A-B, B-C, ... в области параметров.")
+        for row in range(size):
+            diagonal = state.matrix[row][row]
+            if not _is_missing_weight(diagonal):
+                errors.append(f"Диагональ П{row + 1} должна быть пустой или '-'.")
+            for column in range(row + 1, size):
+                left = state.matrix[row][column]
+                right = state.matrix[column][row]
+                if _is_missing_weight(left) and _is_missing_weight(right):
+                    continue
+                if _is_missing_weight(left) != _is_missing_weight(right):
+                    errors.append(f"Матрица несимметрична в ячейках П{row + 1}–П{column + 1}.")
+                    continue
+                if str(left).strip() == "*" or str(right).strip() == "*":
+                    errors.append("Весовая матрица: введите число км или прочерк.")
+                    continue
+                try:
+                    left_number = Decimal(str(left).replace(",", "."))
+                    right_number = Decimal(str(right).replace(",", "."))
+                except InvalidOperation:
+                    errors.append(f"Ячейки П{row + 1}–П{column + 1}: введите число км или прочерк.")
+                    continue
+                if (
+                    not left_number.is_finite() or not right_number.is_finite()
+                    or left_number < 0 or right_number < 0
+                ):
+                    errors.append(f"Ячейки П{row + 1}–П{column + 1}: вес должен быть конечным и неотрицательным.")
+                elif left_number != right_number:
+                    errors.append(f"Матрица несимметрична в ячейках П{row + 1}–П{column + 1}.")
+        if not state.question.strip():
+            errors.append("Вопрос не заполнен.")
+        return errors
+
+    for row in state.matrix:
+        for value in row:
+            if _is_missing_weight(value) or str(value).strip() == "*":
+                continue
+            try:
+                number = Decimal(str(value).replace(",", "."))
+            except InvalidOperation:
+                return ["В режиме matching используйте 1, звёздочку или прочерк."]
+            if number > 1:
+                return ["Числа — это веса дорог, переключите режим Ctrl+M."]
+            if number != 1:
+                return ["В режиме matching используйте 1, звёздочку или прочерк."]
+
     if len("ABCDEFGHIJKLMNOPQRSTUVWXYZ"[:size]) != size:
         errors.append("Количество букв должно совпадать с количеством пунктов.")
     for row in range(size):
@@ -479,8 +612,28 @@ def validate_state(state: TUIState) -> list[str]:
     return errors
 
 
+def _weighted_state_to_text(state: TUIState) -> str:
+    """Готовит текстовый контракт для существующего weighted_graph solver."""
+    labels = [str(index + 1) for index in range(state.size)]
+    lines = [
+        f"Рёбра: {state.topology_edges}",
+        "Матрица расстояний:",
+        "; " + "; ".join(labels),
+    ]
+    for row_index, row in enumerate(state.matrix):
+        cells = []
+        for column_index, value in enumerate(row):
+            if row_index == column_index:
+                cells.append("-")
+            else:
+                cells.append("" if value is None else str(value).strip())
+        lines.append(labels[row_index] + "; " + "; ".join(cells))
+    lines.append(state.question)
+    return "\n".join(lines)
+
+
 def solve_current_state(state: TUIState):
-    """Validates editor data and invokes the task №1 solver without crashing the TUI."""
+    """Проверяет данные активного режима и вызывает соответствующий существующий решатель."""
     errors = validate_state(state)
     if errors:
         state.result = None
@@ -488,7 +641,10 @@ def solve_current_state(state: TUIState):
         state.message = "Исправьте ошибки перед запуском решателя."
         return None
     try:
-        if state.diagnostic_mode and state.graph_fixture:
+        if state.mode == "weighted":
+            from .weighted_graph import solve_weighted_graph_from_text
+            result = solve_weighted_graph_from_text(_weighted_state_to_text(state))
+        elif state.diagnostic_mode and state.graph_fixture:
             from .order63_variant_solvers import (
                 solve_order63_task1_mapping,
                 solve_order64_task1_diagnostic,
@@ -498,7 +654,7 @@ def solve_current_state(state: TUIState):
                 parsed_row = []
                 for value in row:
                     raw = "" if value is None else str(value).strip()
-                    if raw in {"", "-", "—", "–", "0"}:
+                    if raw in {"", "-", "—", "–", "0", "*"}:
                         parsed_row.append(0)
                     elif raw == "1":
                         parsed_row.append(1)
@@ -517,20 +673,34 @@ def solve_current_state(state: TUIState):
                 )
         else:
             result = solve_task1_graph(state.matrix, state.degrees, state.question)
-    except Exception as exc:
+    except Exception:
         state.result = None
-        state.error = f"Ошибка решателя: {type(exc).__name__}: {exc}"
+        state.error = (
+            f"Данные не подходят для режима {state.mode}. "
+            "Переключите Ctrl+M или исправьте ячейки."
+        )
+        state.message = "Решатель не принял текущие данные."
         return None
-    state.result = result
+
     status = str(result.status).lower()
+    parameters = getattr(result, "parameters", {}) or {}
+    if state.mode == "weighted" and status == "needs_input":
+        candidate_sums = parameters.get("candidate_sums", [])
+        if isinstance(candidate_sums, list) and len(candidate_sums) > 1:
+            result.status = "ambiguous"
+            status = "ambiguous"
+            state.error = "AMBIGUOUS: возможные суммы: " + ", ".join(map(str, candidate_sums))
+            state.message = "Однозначная сумма не определена."
+    state.result = result
     if status == "solved":
         state.error = ""
         state.message = f"SOLVED: ответ {result.answer}"
     elif status == "ambiguous":
-        pairs = getattr(result, "parameters", {}).get("indistinguishable_pairs", [])
-        state.error = "AMBIGUOUS: найдено несколько допустимых сопоставлений."
-        if pairs:
-            state.error += "\n" + "\n".join(str(pair) for pair in pairs)
+        if not state.error.startswith("AMBIGUOUS:"):
+            pairs = parameters.get("indistinguishable_pairs", [])
+            state.error = "AMBIGUOUS: найдено несколько допустимых сопоставлений."
+            if pairs:
+                state.error += "\n" + "\n".join(str(pair) for pair in pairs)
     elif status == "contradiction":
         warnings = getattr(result, "warnings", [])
         state.error = "CONTRADICTION: " + ("; ".join(warnings) if warnings else "данные несовместимы.")
@@ -577,6 +747,8 @@ def save_autosave_json(state: TUIState, path: str | Path | None = None) -> Path:
         "matrix": state.matrix,
         "degrees": state.degrees,
         "question": state.question,
+        "mode": state.mode,
+        "topology_edges": state.topology_edges,
     }
     _atomic_write_text(target, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
     return target
@@ -601,6 +773,10 @@ def load_autosave_json(path: str | Path = ".tui_autosave.json") -> TUIState:
     state.matrix = [[None if value is None else str(value) for value in row] for row in matrix]
     state.degrees = [None if value is None else str(value) for value in degrees]
     state.question = question
+    state.mode = str(source.get("mode") or detect_task1_mode(question) or "matching")
+    if state.mode not in {"matching", "weighted"}:
+        raise ValueError("Автосохранение содержит неизвестный режим TUI.")
+    state.topology_edges = str(source.get("topology_edges") or "")
     state.autosave_path = str(path)
     state.dirty = False
     state.result = None
@@ -660,6 +836,8 @@ def _ods_document_xml(state: TUIState) -> bytes:
         add_row(list(row))
     add_row(["DEGREES", *state.degrees])
     add_row(["QUESTION", state.question])
+    add_row(["MODE", state.mode])
+    add_row(["EDGES", state.topology_edges])
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
@@ -789,6 +967,16 @@ def _state_from_marked_ods(rows: list[list[object]]) -> TUIState | None:
     state.matrix = matrix
     state.degrees = [_display_cell(value) for value in raw_degrees]
     state.question = question
+    mode_row = rows[4 + size] if len(rows) > 4 + size else []
+    edges_row = rows[5 + size] if len(rows) > 5 + size else []
+    if mode_row and str(mode_row[0]).strip().upper() == "MODE":
+        state.mode = str(mode_row[1]).strip() if len(mode_row) > 1 else "matching"
+    else:
+        state.mode = detect_task1_mode(question) or "matching"
+    if state.mode not in {"matching", "weighted"}:
+        raise ValueError("ODS содержит неизвестный режим TUI.")
+    if edges_row and str(edges_row[0]).strip().upper() == "EDGES":
+        state.topology_edges = str(edges_row[1]).strip() if len(edges_row) > 1 and edges_row[1] is not None else ""
     state.message = "Данные загружены из ODS."
     return state
 
@@ -1002,7 +1190,7 @@ def _draw_initial_screen(stdscr, state: TUIState, attrs: dict[str, int] | None =
         _safe_addstr(stdscr, row, 0, line, attr, width - 1)
 
     grid_start = 2
-    cell_width = 5
+    cell_width = 12 if state.mode == "weighted" else 5
     row_prefix = len(f"| {('П1').center(cell_width)} |")
     for row_index, row_values in enumerate(state.matrix):
         y = grid_start + 3 + 2 * row_index
@@ -1023,15 +1211,19 @@ def _draw_initial_screen(stdscr, state: TUIState, attrs: dict[str, int] | None =
 
     degree_line = grid_start + len(matrix_lines) + 2
     if state.focus_area == "degrees" and degree_line < height - 1:
-        segments = [
-            f"{chr(65 + index)} = [{value if value is not None else ' '}]"
-            for index, value in enumerate(state.degrees)
-        ]
-        x = 0
-        for index, segment in enumerate(segments):
-            attr = styles.get("cursor", curses.A_REVERSE) if state.cursor_pos[0] == index else 0
-            _safe_addstr(stdscr, degree_line, x, segment, attr, len(segment))
-            x += len(segment) + 3
+        if state.mode == "weighted":
+            segment = state.topology_edges or "[введите рёбра схемы]"
+            _safe_addstr(stdscr, degree_line, 0, segment, styles.get("cursor", curses.A_REVERSE), width - 1)
+        else:
+            segments = [
+                f"{chr(65 + index)} = [{value if value is not None else ' '}]"
+                for index, value in enumerate(state.degrees)
+            ]
+            x = 0
+            for index, segment in enumerate(segments):
+                attr = styles.get("cursor", curses.A_REVERSE) if state.cursor_pos[0] == index else 0
+                _safe_addstr(stdscr, degree_line, x, segment, attr, len(segment))
+                x += len(segment) + 3
 
     question_line = grid_start + len(matrix_lines) + 5
     if state.focus_area == "question" and question_line < height - 1:
@@ -1185,7 +1377,10 @@ def run_tui(
                     if not (isinstance(answer, str) and answer.lower() in {"y", "н"}):
                         continue
                 return 0
-            if key in ("\n", "\r", 10, 13) or _is_curses_key(key, "KEY_ENTER"):
+            if key in ("\r", "CTRL_M"):
+                handle_navigation(state, key)
+                continue
+            if key in ("\n", 10, 13) or _is_curses_key(key, "KEY_ENTER"):
                 begin_edit(state)
                 continue
             if key in ("\x13", 19):

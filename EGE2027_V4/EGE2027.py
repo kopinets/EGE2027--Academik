@@ -358,12 +358,28 @@ def _solve_interactively(
     ):
         choice = input("Открыть TUI-редактор матрицы? [Y/n]: ").strip().lower()
         if choice in {"", "y", "yes", "д", "да"}:
-            from ege2027.tui_editor import load_task1_fixture_state
-            initial_state = load_task1_fixture_state()
+            size_raw = input("Размер матрицы (2-12, Enter=7): ").strip()
+            try:
+                matrix_size = int(size_raw) if size_raw else 7
+            except ValueError:
+                matrix_size = 7
+            if not 2 <= matrix_size <= 12:
+                matrix_size = 7
+            from ege2027.tui_editor import (
+                create_state, detect_task1_mode, load_task1_fixture_state,
+            )
+            detected_mode = detect_task1_mode(text)
+            if matrix_size == 7 and detected_mode != "weighted":
+                initial_state = load_task1_fixture_state()
+            else:
+                initial_state = create_state(matrix_size)
+            initial_state.question = text.strip()
+            initial_state.mode = detected_mode or initial_state.mode
             tui_results = []
             tui_started = time.perf_counter()
             tui_code = run_tui(
-                1, 7, initial_state=initial_state, result_sink=tui_results
+                1, matrix_size, initial_state=initial_state,
+                result_sink=tui_results, size_explicit=True,
             )
             if tui_results:
                 _print_solution(

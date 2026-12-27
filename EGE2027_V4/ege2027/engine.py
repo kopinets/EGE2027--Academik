@@ -969,6 +969,7 @@ def run_tui(
     *,
     initial_state=None,
     result_sink: list | None = None,
+    size_explicit: bool = False,
 ) -> int:
     """Lazy TUI entry point; curses is imported only for the dedicated command."""
     from .tui_editor import run_tui as run_editor
@@ -982,6 +983,8 @@ def run_tui(
         kwargs["initial_state"] = initial_state
     if result_sink is not None:
         kwargs["result_sink"] = result_sink
+    if size_explicit:
+        kwargs["size_explicit"] = True
     return run_editor(**kwargs)
 
 # ORDER #63: route explicit IN2610201 structured inputs without changing plain contracts.
