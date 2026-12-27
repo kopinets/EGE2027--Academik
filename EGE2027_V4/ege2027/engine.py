@@ -85,6 +85,7 @@ def _task12_editor_marker_count(text: str) -> int:
         "строковый редактор" in value or "редактор строк" in value,
         "заменить" in value,
         "приписать" in value,
+        "найти(" in value or "правило найти" in value,
         "пока нашлось" in value,
         "правила замены" in value,
     )
@@ -362,9 +363,7 @@ def _classify_subtype(
         editor_markers = _task12_editor_marker_count(normalized.text)
         if turing_markers >= 3 and editor_markers >= 2:
             missing.append("Какой подтип: МТ или редактор?")
-        elif turing_markers >= 3 or (
-            family == "turing_machine" and ("тьюринг" in value or ("таблиц" in value and "переход" in value))
-        ):
+        elif turing_markers >= 3:
             subtype, confidence = "turing_machine", 95
             features.extend(("transition_table", "tape_interpreter"))
             missing.append("Структурированная таблица переходов: state,read,write,move,next_state; начальное состояние и исходная лента")

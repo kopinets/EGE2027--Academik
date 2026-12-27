@@ -310,6 +310,33 @@ def _solve_interactively(
     data_file = None
     sheet = None
     resolved_task = task if task is not None else detect_task(text)
+
+    task12_ir = classify_task_ir(text, task_hint=resolved_task) if resolved_task == 12 else None
+    if resolved_task == 12 and task12_ir is not None:
+        mixed_subtype = any("Какой подтип: МТ или редактор?" in item for item in task12_ir.missing)
+        if mixed_subtype:
+            result = solve_text(text, task, data_file=None, sheet=None)
+            _print_solution(
+                result, options, recognized_text=text,
+                elapsed_seconds=0.0, interactive=True, history=history,
+            )
+            return
+        if task12_ir.subtype == "turing_machine":
+            choice = input("Открыть TUI-редактор таблицы переходов? [Y/n]: ").strip().lower()
+            if choice in {"", "y", "yes", "д", "да"}:
+                from ege2027.tui_editor import run_tui_turing
+                tui_started = time.perf_counter()
+                tui_result = run_tui_turing()
+                if tui_result is not None:
+                    _print_solution(
+                        tui_result, options, recognized_text=text,
+                        elapsed_seconds=time.perf_counter() - tui_started,
+                        interactive=True, history=history,
+                    )
+                else:
+                    print("TUI №12 завершён без решения. Проверьте поддержку curses и повторите.")
+                return
+
     if resolved_task in FILE_TASKS:
         data_file = input("Путь к файлу с данными (ODS/XLSX/CSV/TSV/TXT для №9, №12, №22, №23, №24, №26, №27; ODT только для legacy2026 №10): ").strip().strip('"')
         if not data_file:

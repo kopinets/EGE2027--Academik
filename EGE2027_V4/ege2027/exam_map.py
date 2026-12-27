@@ -146,10 +146,16 @@ def detect_exam_from_markers(text: str, task_hint: int | None = None) -> str | N
     editor_markers = _task12_editor_marker_count(text)
     if turing_markers >= 3 and editor_markers >= 2:
         return "ambiguous"
+    # Preserve the exam-map marker contract: two classic Turing terms identify the perspective map.
+    # The task classifier itself continues to require at least three independent Turing cues.
+    turing_map_marker = (
+        "тьюринг" in value
+        or ("таблиц" in value and "переход" in value and any(x in value for x in ("лент", "состояни")))
+    )
     dag_marker = ("граф" in value and
                   any(x in value for x in ("кратчайш", "минимальн")) and
                   any(x in value for x in ("ациклическ", "ориентированн", "взвешенн")))
-    if turing_markers >= 3 or dag_marker:
+    if turing_map_marker or turing_markers >= 3 or dag_marker:
         return "perspective"
 
     ip_marker = bool(re.search(r"\bip[- ]?адрес|маск[аеиу]\s+сети|адрес\s+сети", value))

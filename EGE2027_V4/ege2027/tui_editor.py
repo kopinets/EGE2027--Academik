@@ -1171,3 +1171,512 @@ def run_tui(
             result_sink.append(state.result)
         return 0
 
+
+
+def _turing_key_name(key: object) -> str | None:
+    """Нормализует клавиши редактора МТ; точка ввода — ege2027.tui_editor.curses."""
+    if isinstance(key, str):
+        aliases = {
+            "UP": "UP", "DOWN": "DOWN", "LEFT": "LEFT", "RIGHT": "RIGHT",
+            "ENTER": "ENTER", "\n": "ENTER", "\r": "ENTER",
+            "ESC": "ESC", "\x1b": "ESC", "BACKSPACE": "BACKSPACE",
+            "\x7f": "BACKSPACE", "\b": "BACKSPACE",
+            "CTRL_T": "CTRL_T", "\x14": "CTRL_T",
+            "CTRL_S": "CTRL_S", "\x13": "CTRL_S",
+            "F9": "F9", "Q": "QUIT", "q": "QUIT",
+        }
+        if key in aliases:
+            return aliases[key]
+        return "CHAR" if len(key) == 1 and key.isprintable() else None
+    if isinstance(key, int):
+        if key in (10, 13):
+            return "ENTER"
+        if key == 27:
+            return "ESC"
+        if key in (8, 127):
+            return "BACKSPACE"
+        if key == 20:
+            return "CTRL_T"
+        if key == 19:
+            return "CTRL_S"
+        if curses is not None:
+            mapping = {
+                getattr(curses, "KEY_UP", -1001): "UP",
+                getattr(curses, "KEY_DOWN", -1002): "DOWN",
+                getattr(curses, "KEY_LEFT", -1003): "LEFT",
+                getattr(curses, "KEY_RIGHT", -1004): "RIGHT",
+                getattr(curses, "KEY_F9", -1005): "F9",
+                getattr(curses, "KEY_ENTER", -1006): "ENTER",
+                getattr(curses, "KEY_BACKSPACE", -1007): "BACKSPACE",
+            }
+            return mapping.get(key)
+    return None
+
+
+@dataclass
+class TUIStateTuring:
+    """Состояние редактора таблицы переходов машины Тьюринга, задание №12."""
+
+    states: list[str] = field(default_factory=lambda: ["q0", "q1", "q2", "q3"])
+    alphabet: list[str] = field(default_factory=lambda: ["λ", "0", "1"])
+    transitions: dict[tuple[str, str], tuple[str, str, str] | None] = field(default_factory=dict)
+    start_state: str = "q0"
+    target_number: int = 1028
+    direction: str = "backward"
+    cursor_pos: tuple[int, int] = (0, 0)
+    focus_area: str = "table"
+    edit_mode: bool = False
+    message: str = "Таблица переходов загружена. F9 — проверить цель."
+    error: str = ""
+    dirty: bool = False
+    edit_buffer: str = ""
+    result: object | None = None
+    blank_symbol: str = "λ"
+    head_position: str = "first_blank_right"
+    input_domain: str = "positive natural numbers in binary without leading zeroes, surrounded by λ"
+    target_binary: str = "10000000100"
+    fixture_path: str | None = None
+    save_path: str | None = None
+    extra_fields: dict[str, object] = field(default_factory=dict)
+    confirm_cb: object | None = None
+
+    META_FIELDS = ("alphabet", "states", "start_state", "target_number", "direction")
+
+    def __post_init__(self) -> None:
+        if not self.transitions:
+            self.transitions = {(state, symbol): None for state in self.states for symbol in self.alphabet}
+
+    def load_from_fixture(self, path: str | Path) -> None:
+        """Загружает существующий JSON-формат task12_turing.json."""
+        fixture_path = Path(path)
+        data = json.loads(fixture_path.read_text(encoding="utf-8"))
+        states = [str(value) for value in data["states"]]
+        alphabet = [str(value) for value in data["alphabet"]]
+        table = data["transition_table"]
+        if not states or not alphabet or not isinstance(table, dict):
+            raise ValueError("Фикстура должна содержать states, alphabet и transition_table.")
+        transitions: dict[tuple[str, str], tuple[str, str, str] | None] = {}
+        for state in states:
+            row = table.get(state)
+            if not isinstance(row, dict):
+                raise ValueError(f"В таблице отсутствует строка состояния {state}.")
+            for symbol in alphabet:
+                action = row.get(symbol)
+                if action is None:
+                    transitions[(state, symbol)] = None
+                elif isinstance(action, (list, tuple)) and len(action) == 3:
+                    transitions[(state, symbol)] = (
+                        str(action[0]), str(action[1]).upper(), str(action[2])
+                    )
+                else:
+                    raise ValueError(f"Некорректная ячейка {state}/{symbol}.")
+        self.states = states
+        self.alphabet = alphabet
+        self.transitions = transitions
+        self.start_state = str(data["start_state"])
+        self.target_number = int(data["target_decimal"])
+        self.target_binary = str(data.get("target_binary", format(self.target_number, "b")))
+        self.blank_symbol = str(data.get("blank_symbol", "λ"))
+        self.head_position = str(data.get("head_position", "first_blank_right"))
+        self.input_domain = str(data.get("input_domain", self.input_domain))
+        self.direction = str(data.get("direction", "backward")).casefold()
+        known = {
+            "variant", "task", "states", "alphabet", "transition_table",
+            "start_state", "target_decimal", "target_binary", "blank_symbol",
+            "head_position", "input_domain", "direction",
+        }
+        self.extra_fields = {key: value for key, value in data.items() if key not in known}
+        self.fixture_path = str(fixture_path)
+        self.save_path = str(fixture_path)
+        self.cursor_pos = (0, 0)
+        self.focus_area = "table"
+        self.edit_mode = False
+        self.edit_buffer = ""
+        self.error = ""
+        self.message = f"Загружена таблица {len(self.states)}×{len(self.alphabet)} из {fixture_path.name}."
+        self.dirty = False
+        self.result = None
+
+    def build_fixture(self) -> dict[str, object]:
+        """Строит структуру, которую напрямую принимает solve_order63_task12_minimum_input."""
+        table: dict[str, dict[str, list[str] | None]] = {}
+        for state in self.states:
+            table[state] = {}
+            for symbol in self.alphabet:
+                action = self.transitions.get((state, symbol))
+                table[state][symbol] = list(action) if action is not None else None
+        payload: dict[str, object] = dict(self.extra_fields)
+        payload.update({
+            "variant": payload.get("variant", "IN2610201"),
+            "task": 12,
+            "states": list(self.states),
+            "alphabet": list(self.alphabet),
+            "blank_symbol": self.blank_symbol,
+            "start_state": self.start_state,
+            "head_position": self.head_position,
+            "transition_table": table,
+            "target_decimal": int(self.target_number),
+            "target_binary": format(int(self.target_number), "b"),
+            "input_domain": self.input_domain,
+            "direction": self.direction,
+        })
+        return payload
+
+    def save_to_fixture(self, path: str | Path, confirm_cb=None) -> bool:
+        """Атомарно сохраняет JSON; существующий файл перезаписывается только после подтверждения."""
+        target = Path(path)
+        callback = confirm_cb or self.confirm_cb
+        if target.exists() and (callback is None or not callback("Файл существует. Перезаписать? [Y/n]")):
+            self.message = "Сохранение отменено."
+            return False
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            temporary = target.with_name(target.name + ".tmp")
+            temporary.write_text(
+                json.dumps(self.build_fixture(), ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            temporary.replace(target)
+        except (OSError, TypeError, ValueError) as exc:
+            self.error = f"Ошибка сохранения JSON: {exc}"
+            return False
+        self.fixture_path = str(target)
+        self.save_path = str(target)
+        self.dirty = False
+        self.message = f"JSON сохранён: {target}"
+        self.error = ""
+        return True
+
+    def _meta_value(self, index: int) -> str:
+        if index == 0:
+            return " ".join(self.alphabet)
+        if index == 1:
+            return " ".join(self.states)
+        if index == 2:
+            return self.start_state
+        if index == 3:
+            return str(self.target_number)
+        return self.direction
+
+    def begin_edit(self) -> bool:
+        """Переводит текущую ячейку или параметр в режим ввода."""
+        if self.focus_area == "table":
+            row, column = self.cursor_pos
+            if not (0 <= row < len(self.states) and 0 <= column < len(self.alphabet)):
+                self.error = "Курсор находится вне таблицы."
+                return False
+            self.edit_buffer = ""
+        else:
+            index = min(max(self.cursor_pos[0], 0), len(self.META_FIELDS) - 1)
+            self.cursor_pos = (index, 0)
+            self.edit_buffer = self._meta_value(index)
+        self.edit_mode = True
+        self.error = ""
+        self.message = "Введите значение. Enter — принять, Esc — отменить."
+        return True
+
+    def _parse_transition(self, raw: str) -> tuple[str, str, str]:
+        parts = [part.strip() for part in raw.split(",")]
+        if len(parts) != 3:
+            raise ValueError("Формат перехода: X,D,Q (например: 1,L,q1).")
+        write_symbol, move, next_state = parts
+        move = move.upper()
+        if write_symbol not in self.alphabet:
+            raise ValueError(f"Символ записи {write_symbol!r} отсутствует в алфавите.")
+        if move not in {"L", "R", "S"}:
+            raise ValueError("Сдвиг должен быть L, R или S.")
+        if next_state not in self.states:
+            raise ValueError(f"Состояние {next_state!r} отсутствует в списке состояний.")
+        return write_symbol, move, next_state
+
+    def _commit_edit(self) -> bool:
+        raw = self.edit_buffer.strip()
+        if self.focus_area == "table":
+            row, column = self.cursor_pos
+            key = (self.states[row], self.alphabet[column])
+            if not raw:
+                callback = self.confirm_cb
+                if callback is None or not callback("Переход не определён. Продолжить? [Y/n]"):
+                    self.error = "Пустой переход не принят без подтверждения."
+                    return False
+                self.transitions[key] = None
+            else:
+                try:
+                    self.transitions[key] = self._parse_transition(raw)
+                except ValueError as exc:
+                    self.error = str(exc)
+                    return False
+        else:
+            index = self.cursor_pos[0]
+            try:
+                new_states = list(self.states)
+                new_alphabet = list(self.alphabet)
+                new_start_state = self.start_state
+                new_target_number = self.target_number
+                new_direction = self.direction
+                if index == 0:
+                    values = raw.split()
+                    if not values or len(set(values)) != len(values) or self.blank_symbol not in values:
+                        raise ValueError(f"Алфавит должен быть уникальным и содержать {self.blank_symbol}.")
+                    new_alphabet = values
+                elif index == 1:
+                    values = raw.split()
+                    if not values or len(set(values)) != len(values):
+                        raise ValueError("Список состояний должен быть непустым и без повторов.")
+                    if new_start_state not in values:
+                        raise ValueError("Начальное состояние отсутствует в новом списке.")
+                    new_states = values
+                elif index == 2:
+                    if raw not in new_states:
+                        raise ValueError("Начальное состояние должно входить в список состояний.")
+                    new_start_state = raw
+                elif index == 3:
+                    if not raw.isdigit() or int(raw) <= 0:
+                        raise ValueError("Целевое число должно быть целым положительным числом.")
+                    new_target_number = int(raw)
+                else:
+                    direction = raw.casefold()
+                    if direction not in {"backward", "forward"}:
+                        raise ValueError("Направление должно быть backward или forward.")
+                    new_direction = direction
+
+                old = dict(self.transitions)
+                valid = {}
+                for state in new_states:
+                    for symbol in new_alphabet:
+                        action = old.get((state, symbol))
+                        if action is not None and (
+                            len(action) != 3
+                            or action[0] not in new_alphabet
+                            or action[1].upper() not in {"L", "R", "S"}
+                            or action[2] not in new_states
+                        ):
+                            action = None
+                        valid[(state, symbol)] = action
+                self.states = new_states
+                self.alphabet = new_alphabet
+                self.start_state = new_start_state
+                self.target_number = new_target_number
+                self.target_binary = format(new_target_number, "b")
+                self.direction = new_direction
+                self.transitions = valid
+            except ValueError as exc:
+                self.error = str(exc)
+                return False
+        self.edit_mode = False
+        self.edit_buffer = ""
+        self.error = ""
+        self.dirty = True
+        self.result = None
+        self.message = "Изменение принято."
+        return True
+
+    def run_solve(self):
+        """Запускает штатный решатель №12; исключения отображаются в редакторе, не закрывая его."""
+        try:
+            from .order63_variant_solvers import solve_order63_task12_minimum_input
+            result = solve_order63_task12_minimum_input(self.build_fixture())
+        except Exception as exc:
+            from .model import Solution
+            result = Solution(
+                12, "turing_machine", "minimum_input_for_target_tape", "internal_error",
+                warnings=[f"{type(exc).__name__}: {exc}"], confidence=0,
+            )
+        self.result = result
+        status = str(getattr(result, "status", "unknown")).upper()
+        self.message = f"Результат проверки: {status}."
+        warnings = getattr(result, "warnings", [])
+        self.error = str(warnings[0]) if status in {"ERROR", "INTERNAL_ERROR"} and warnings else ""
+        return result
+
+    def handle_key(self, key: object):
+        """Обрабатывает навигацию, Ctrl+T, редактирование, F9, Ctrl+S и Q."""
+        name = _turing_key_name(key)
+        if self.edit_mode:
+            if name == "ENTER":
+                self._commit_edit()
+            elif name == "ESC":
+                self.edit_mode = False
+                self.edit_buffer = ""
+                self.error = ""
+                self.message = "Редактирование отменено."
+            elif name == "BACKSPACE":
+                self.edit_buffer = self.edit_buffer[:-1]
+                self.error = ""
+            elif name == "CHAR" and isinstance(key, str):
+                self.edit_buffer += key
+                self.error = ""
+            return name
+        if name == "CTRL_T":
+            self.focus_area = "meta" if self.focus_area == "table" else "table"
+            self.cursor_pos = (0, 0)
+            self.message = "Активная область: параметры." if self.focus_area == "meta" else "Активная область: таблица."
+        elif name in {"UP", "DOWN", "LEFT", "RIGHT"}:
+            row, column = self.cursor_pos
+            if self.focus_area == "table":
+                row = max(0, row - 1) if name == "UP" else min(len(self.states) - 1, row + 1) if name == "DOWN" else row
+                column = max(0, column - 1) if name == "LEFT" else min(len(self.alphabet) - 1, column + 1) if name == "RIGHT" else column
+            else:
+                row = max(0, row - 1) if name == "UP" else min(len(self.META_FIELDS) - 1, row + 1) if name == "DOWN" else row
+                column = 0
+            self.cursor_pos = (row, column)
+            self.error = ""
+        elif name == "ENTER":
+            self.begin_edit()
+        elif name == "F9":
+            return self.run_solve()
+        elif name == "CTRL_S":
+            path = self.save_path or self.fixture_path
+            if path is None:
+                self.error = "Не задан путь JSON. Используйте save_to_fixture(path)."
+                return False
+            return self.save_to_fixture(path)
+        elif name == "QUIT":
+            return "QUIT"
+        return name
+
+    def render(self, screen) -> list[str]:
+        """Рисует таблицу с ячейками фиксированной ширины 10 символов."""
+        width = screen.getmaxyx()[1]
+        cell_width = 10
+        border = "+" + "-" * cell_width + ("+" + "-" * cell_width) * len(self.alphabet) + "+"
+        header = "|" + " " * cell_width + "|" + "".join(symbol.center(cell_width) + "|" for symbol in self.alphabet)
+        lines = [
+            "ЗАДАНИЕ №12 · МАШИНА ТЬЮРИНГА",
+            border,
+            header,
+            border,
+        ]
+        for row, state in enumerate(self.states):
+            cells = []
+            for column, symbol in enumerate(self.alphabet):
+                action = self.transitions.get((state, symbol))
+                value = "—" if action is None else ",".join(action)
+                cells.append(value[:cell_width].center(cell_width))
+            lines.append("|" + state.center(cell_width) + "|" + "|".join(cells) + "|")
+        lines.extend([
+            border,
+            "ПАРАМЕТРЫ (Ctrl+T — выбор поля)",
+            f"{'>' if self.focus_area == 'meta' and self.cursor_pos[0] == 0 else ' '} Алфавит: {' '.join(self.alphabet)}",
+            f"{'>' if self.focus_area == 'meta' and self.cursor_pos[0] == 1 else ' '} Состояния: {' '.join(self.states)}",
+            f"{'>' if self.focus_area == 'meta' and self.cursor_pos[0] == 2 else ' '} Старт: {self.start_state}",
+            f"{'>' if self.focus_area == 'meta' and self.cursor_pos[0] == 3 else ' '} Цель: {self.target_number} ({format(self.target_number, 'b')})",
+            f"{'>' if self.focus_area == 'meta' and self.cursor_pos[0] == 4 else ' '} Направление: {self.direction}",
+            "Управление: стрелки | Ctrl+T таблица/параметры | Enter редактировать",
+            "F9 решить | Ctrl+S сохранить JSON | Q выход",
+        ])
+        if self.edit_mode:
+            lines.append(f"ВВОД: {self.edit_buffer}")
+        if self.error:
+            lines.append("ОШИБКА: " + self.error)
+        else:
+            lines.append(self.message)
+        if self.result is not None:
+            status = str(getattr(self.result, "status", "unknown")).upper()
+            lines.append("СТАТУС: " + status)
+            answer = getattr(self.result, "answer", None)
+            if answer is not None:
+                lines.append(f"ОТВЕТ: {answer}")
+            parameters = getattr(self.result, "parameters", {})
+            if "trace_examples" in parameters:
+                for source in ("1", "2", "3", "4"):
+                    trace = parameters["trace_examples"].get(source)
+                    if trace:
+                        lines.append(f"ТРАССА N={source}: {trace.get('compacted_output')}")
+                        break
+            for warning in getattr(self.result, "warnings", []):
+                lines.append(str(warning))
+        try:
+            screen.erase()
+        except Exception:
+            pass
+        for index, line in enumerate(lines):
+            if index >= screen.getmaxyx()[0] - 1:
+                break
+            attr = 0
+            if line.startswith("ОШИБКА:") and curses is not None:
+                try:
+                    attr = curses.color_pair(1)
+                except Exception:
+                    attr = getattr(curses, "A_BOLD", 0)
+            if self.focus_area == "table" and index == 2 + self.cursor_pos[0] + 2:
+                attr = getattr(curses, "A_REVERSE", 0) if curses is not None else 0
+            try:
+                screen.addnstr(index, 0, line, max(0, width - 1), attr)
+            except Exception:
+                pass
+        try:
+            screen.refresh()
+        except Exception:
+            pass
+        return lines
+
+
+def _turing_confirm(screen, prompt: str) -> bool:
+    """Одноклавишное подтверждение для пустой ячейки, перезаписи JSON и выхода."""
+    height, width = screen.getmaxyx()
+    try:
+        screen.addnstr(max(0, height - 2), 0, prompt, max(0, width - 1), getattr(curses, "A_BOLD", 0))
+        screen.refresh()
+        key = screen.get_wch()
+    except Exception:
+        return False
+    return isinstance(key, str) and key.casefold() in {"y", "д"}
+
+
+def run_tui_turing(
+    load_file: str | None = None,
+    save_file: str | None = None,
+    *,
+    initial_state: TUIStateTuring | None = None,
+):
+    """Запускает интерактивный редактор №12 и возвращает последний Solution."""
+    if curses is None:
+        print("Для TUI на Windows установите зависимость: py -3.12 -m pip install windows-curses")
+        return None
+    default_fixture = (
+        Path(__file__).resolve().parents[1] / "tests" / "fixtures"
+        / "variant_IN2610201" / "task12_turing.json"
+    )
+    state = initial_state or TUIStateTuring()
+    if initial_state is None or load_file:
+        state.load_from_fixture(load_file or default_fixture)
+    state.save_path = save_file or load_file or state.fixture_path or str(default_fixture)
+
+    def screen(stdscr) -> int:
+        stdscr.keypad(True)
+        try:
+            curses.curs_set(0)
+        except Exception:
+            pass
+        try:
+            stdscr.timeout(200)
+        except Exception:
+            pass
+        try:
+            if curses.has_colors():
+                curses.start_color()
+                curses.init_pair(1, curses.COLOR_RED, curses.COLOR_BLACK)
+        except Exception:
+            pass
+        state.confirm_cb = lambda prompt: _turing_confirm(stdscr, prompt)
+        while True:
+            state.render(stdscr)
+            try:
+                key = stdscr.get_wch()
+            except Exception:
+                continue
+            name = _turing_key_name(key)
+            if name == "QUIT":
+                if state.dirty and not state.confirm_cb("Есть несохранённые изменения. Выйти? [Y/n]"):
+                    continue
+                return 0
+            if isinstance(key, str) and key == "\x03":
+                return 0
+            state.handle_key(key)
+
+    try:
+        curses.wrapper(screen)
+    except KeyboardInterrupt:
+        return state.result
+    return state.result
