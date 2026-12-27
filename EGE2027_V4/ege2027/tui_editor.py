@@ -41,6 +41,8 @@ class TUIState:
     result: object | None = None
     autosave_path: str = ".tui_autosave.json"
     save_file: str | None = None
+    diagnostic_mode: bool = False
+    graph_fixture: dict[str, object] | None = None
 
     def __post_init__(self) -> None:
         if not self.matrix:
@@ -66,6 +68,45 @@ def create_state(size: int = 7) -> TUIState:
     if not 2 <= size <= 12:
         raise ValueError("--size должен находиться в диапазоне 2..12.")
     return TUIState(matrix=_empty_matrix(size), degrees=[None] * size)
+
+
+def load_task1_fixture_state(path: str | Path | None = None) -> TUIState:
+    """Создаёт редактор №1 из эталонной графовой фикстуры варианта ИН2610201."""
+    fixture_path = Path(path) if path is not None else (
+        Path(__file__).resolve().parents[1] / "tests" / "fixtures"
+        / "variant_IN2610201" / "task01_graph.json"
+    )
+    data = json.loads(fixture_path.read_text(encoding="utf-8"))
+    matrix = data.get("table_adjacency")
+    vertices = data.get("scheme_vertices")
+    edges = data.get("scheme_edges")
+    query = data.get("query_vertices")
+    if not isinstance(matrix, list) or not matrix or any(not isinstance(row, list) for row in matrix):
+        raise ValueError("Фикстура №1 не содержит матрицу смежности.")
+    size = len(matrix)
+    if size != 7 or any(len(row) != size for row in matrix):
+        raise ValueError("Эталонная фикстура №1 должна содержать матрицу 7×7.")
+    state = create_state(size)
+    state.matrix = [
+        ["-" if row == column or not matrix[row][column] else "1" for column in range(size)]
+        for row in range(size)
+    ]
+    scheme_degrees = data.get("scheme_degrees")
+    if not isinstance(scheme_degrees, list) or len(scheme_degrees) != size:
+        scheme_degrees = [sum(1 for edge in edges if label in edge) for label in vertices]
+    state.degrees = [str(value) for value in scheme_degrees]
+    query_text = " и ".join(str(value) for value in (query or ("E", "F")))
+    state.question = f"Определить номера таблицы для вершин {query_text}."
+    state.diagnostic_mode = True
+    state.graph_fixture = {
+        "scheme_vertices": list(vertices),
+        "scheme_edges": [list(edge) for edge in edges],
+        "query_vertices": list(query),
+        "asymmetric_printed_star_pairs": data.get("asymmetric_printed_star_pairs", []),
+    }
+    state.message = "Загружена эталонная матрица ИН2610201. Исправьте данные при необходимости и нажмите F9."
+    state.dirty = False
+    return state
 
 
 def render_matrix_lines(state: TUIState, cell_width: int = 5) -> list[str]:
@@ -116,6 +157,15 @@ def render_screen_lines(state: TUIState) -> list[str]:
         if answer is not None:
             lines.append(f"ОТВЕТ: {answer}")
         parameters = getattr(state.result, "parameters", {})
+        if status == "DIAGNOSTIC":
+            if "table_degree_sequence" in parameters:
+                lines.append(f"СТЕПЕНИ ТАБЛИЦЫ: {parameters['table_degree_sequence']}")
+            if "scheme_degree_sequence" in parameters:
+                lines.append(f"СТЕПЕНИ СХЕМЫ: {parameters['scheme_degree_sequence']}")
+            if "table_edge_count" in parameters and "scheme_edge_count" in parameters:
+                lines.append(
+                    f"РЁБРА: таблица {parameters['table_edge_count']} · схема {parameters['scheme_edge_count']}"
+                )
         for item in parameters.get("indistinguishable_pairs", []):
             lines.append(str(item))
         for warning in getattr(state.result, "warnings", []):
@@ -416,7 +466,35 @@ def solve_current_state(state: TUIState):
         state.message = "Исправьте ошибки перед запуском решателя."
         return None
     try:
-        result = solve_task1_graph(state.matrix, state.degrees, state.question)
+        if state.diagnostic_mode and state.graph_fixture:
+            from .order63_variant_solvers import (
+                solve_order63_task1_mapping,
+                solve_order64_task1_diagnostic,
+            )
+            adjacency = []
+            for row in state.matrix:
+                parsed_row = []
+                for value in row:
+                    raw = "" if value is None else str(value).strip()
+                    if raw in {"", "-", "—", "–", "0"}:
+                        parsed_row.append(0)
+                    elif raw == "1":
+                        parsed_row.append(1)
+                    else:
+                        raise ValueError("В диагностическом режиме матрица должна содержать только 1 или прочерк.")
+                adjacency.append(parsed_row)
+            fixture = state.graph_fixture
+            vertices = fixture["scheme_vertices"]
+            edges = fixture["scheme_edges"]
+            query = fixture["query_vertices"]
+            result = solve_order63_task1_mapping(adjacency, vertices, edges, query)
+            if str(result.status).lower() == "contradiction":
+                result = solve_order64_task1_diagnostic(
+                    adjacency, vertices, edges, query,
+                    fixture.get("asymmetric_printed_star_pairs", ()),
+                )
+        else:
+            result = solve_task1_graph(state.matrix, state.degrees, state.question)
     except Exception as exc:
         state.result = None
         state.error = f"Ошибка решателя: {type(exc).__name__}: {exc}"
@@ -951,6 +1029,9 @@ def run_tui(
     size: int = 7,
     load_file: str | None = None,
     save_file: str | None = None,
+    *,
+    initial_state: TUIState | None = None,
+    result_sink: list | None = None,
 ) -> int:
     """Запускает кроссплатформенный редактор задания №1."""
     if task_number != 1:
@@ -965,7 +1046,9 @@ def run_tui(
         locale.setlocale(locale.LC_ALL, "")
     except (locale.Error, OSError):
         pass
-    if load_file:
+    if initial_state is not None:
+        state = initial_state
+    elif load_file:
         try:
             state = load_tui_ods(load_file, expected_size=size)
         except (OSError, ValueError, KeyError, zipfile.BadZipFile, ET.ParseError) as exc:
@@ -1075,11 +1158,16 @@ def run_tui(
             handle_navigation(state, key)
 
     try:
-        return int(curses.wrapper(screen))
+        exit_code = int(curses.wrapper(screen))
+        if result_sink is not None and state.result is not None:
+            result_sink.append(state.result)
+        return exit_code
     except KeyboardInterrupt:
         try:
             save_autosave_json(state)
         except OSError:
             pass
+        if result_sink is not None and state.result is not None:
+            result_sink.append(state.result)
         return 0
 

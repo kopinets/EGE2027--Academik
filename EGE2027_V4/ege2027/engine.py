@@ -909,10 +909,28 @@ def demo_task14_search_x(exam: str = "approved2027"):
 
 
 
-def run_tui(task_number: int = 1, size: int = 7, load_file: str | None = None, save_file: str | None = None) -> int:
+def run_tui(
+    task_number: int = 1,
+    size: int = 7,
+    load_file: str | None = None,
+    save_file: str | None = None,
+    *,
+    initial_state=None,
+    result_sink: list | None = None,
+) -> int:
     """Lazy TUI entry point; curses is imported only for the dedicated command."""
     from .tui_editor import run_tui as run_editor
-    return run_editor(task_number=task_number, size=size, load_file=load_file, save_file=save_file)
+    kwargs = {
+        "task_number": task_number,
+        "size": size,
+        "load_file": load_file,
+        "save_file": save_file,
+    }
+    if initial_state is not None:
+        kwargs["initial_state"] = initial_state
+    if result_sink is not None:
+        kwargs["result_sink"] = result_sink
+    return run_editor(**kwargs)
 
 # ORDER #63: route explicit IN2610201 structured inputs without changing plain contracts.
 _solve_text_before_order63 = solve_text

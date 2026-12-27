@@ -323,6 +323,31 @@ def _solve_interactively(
     started = time.perf_counter()
     result = solve_text(text, task, data_file=data_file, sheet=sheet)
     elapsed = time.perf_counter() - started
+
+    if (
+        resolved_task == 1
+        and str(result.status).lower() == "needs_input"
+        and any(marker in text.casefold() for marker in ("граф", "матриц", "дорог", "вершин"))
+    ):
+        choice = input("Открыть TUI-редактор матрицы? [Y/n]: ").strip().lower()
+        if choice in {"", "y", "yes", "д", "да"}:
+            from ege2027.tui_editor import load_task1_fixture_state
+            initial_state = load_task1_fixture_state()
+            tui_results = []
+            tui_started = time.perf_counter()
+            tui_code = run_tui(
+                1, 7, initial_state=initial_state, result_sink=tui_results
+            )
+            if tui_results:
+                _print_solution(
+                    tui_results[-1], options, recognized_text=text,
+                    elapsed_seconds=time.perf_counter() - tui_started,
+                    interactive=True, history=history,
+                )
+            elif tui_code != 0:
+                print("TUI-редактор не запустился. Проверьте поддержку curses и повторите через команду tui --task 1.")
+            return
+
     _print_solution(
         result, options, recognized_text=text,
         elapsed_seconds=elapsed, interactive=True, history=history,
