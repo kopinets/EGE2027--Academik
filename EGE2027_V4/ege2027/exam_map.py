@@ -112,17 +112,44 @@ def _explicit_number(text: str, task_hint: int | None) -> int | None:
     return None
 
 
+def _task12_turing_marker_count(text: str) -> int:
+    value = text.casefold().replace("ё", "е")
+    markers = (
+        "машина тьюринга" in value,
+        "исполнитель мт" in value,
+        "головк" in value,
+        "лент" in value,
+        "ячейк" in value,
+        bool(re.search(r"состояни[еяю]\s+q\d*", value)),
+        bool(re.search(r"\bq0\b", value)),
+        "λ" in text,
+        "пустой символ" in value,
+        bool(re.search(r"(?:λ|[01])\s*,\s*[lrs]\s*,\s*q\d+", value)),
+        bool(re.search(r"q\d+\s*:\s*.+?(?:→|->)\s*\(", value)),
+    )
+    return sum(bool(marker) for marker in markers)
+
+
+def _task12_editor_marker_count(text: str) -> int:
+    value = text.casefold().replace("ё", "е")
+    markers = ("строковый редактор" in value or "редактор строк" in value,
+               "заменить" in value, "приписать" in value, "пока нашлось" in value,
+               "правила замены" in value)
+    return sum(bool(marker) for marker in markers)
+
 def detect_exam_from_markers(text: str, task_hint: int | None = None) -> str | None:
     """Определяет карту по уникальным семействам; legacy2026 отличается контрактом №27."""
     value = text.lower().replace("ё", "е")
     number = _explicit_number(text, task_hint)
 
-    turing_marker = ("тьюринг" in value or
-                     ("таблиц" in value and "переход" in value and any(x in value for x in ("лент", "состояни"))))
+    turing_markers = _task12_turing_marker_count(text)
+    editor_markers = _task12_editor_marker_count(text)
+    if turing_markers >= 3 and editor_markers >= 2:
+        return "ambiguous"
     dag_marker = ("граф" in value and
                   any(x in value for x in ("кратчайш", "минимальн")) and
                   any(x in value for x in ("ациклическ", "ориентированн", "взвешенн")))
-    if turing_marker or dag_marker:
+    if turing_markers >= 3 or dag_marker:
         return "perspective"
 
     ip_marker = bool(re.search(r"\bip[- ]?адрес|маск[аеиу]\s+сети|адрес\s+сети", value))
@@ -176,7 +203,12 @@ def resolve_exam(
             and "журнал" in text.lower() and ("сервер" in text.lower() or "резервн" in text.lower())):
         return None, "Серверный журнал из демоверсии 2027 относится к карте approved2027; legacy2026 использует отдельный числовой подтип №26.", marker
     if marker == "perspective" and selected != "perspective":
-        return None, "Условие содержит признаки perspective-модели (Тьюринг/IPv4-10/исполнитель-13/DAG-23); выберите --exam perspective.", marker
+        is_task12_turing = (
+            (task_hint == 12 or _explicit_number(text, task_hint) == 12)
+            and _task12_turing_marker_count(text) >= 3
+        )
+        if not is_task12_turing:
+            return None, "Условие содержит признаки perspective-модели (Тьюринг/IPv4-10/исполнитель-13/DAG-23); выберите --exam perspective.", marker
     if marker == "2027" and selected == "perspective":
         return None, "Условие содержит признаки approved2027 (текстовый поиск/IPv4-13/исполнитель-23); выберите --exam 2027 или legacy2026.", marker
     return selected, None, marker

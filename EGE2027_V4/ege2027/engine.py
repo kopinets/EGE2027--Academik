@@ -59,6 +59,37 @@ def _is_task26_ecommerce_custom(text: str) -> bool:
     return has_shop and has_commission and has_three_month_window and has_card_zero
 
 
+def _task12_turing_marker_count(text: str) -> int:
+    """Counts explicit machine/transition clues without relying on the selected exam map."""
+    value = text.casefold().replace("ё", "е")
+    markers = (
+        "машина тьюринга" in value,
+        "исполнитель мт" in value,
+        "головк" in value,
+        "лент" in value,
+        "ячейк" in value,
+        bool(re.search(r"состояни[еяю]\s+q\d*", value)),
+        bool(re.search(r"\bq0\b", value)),
+        "λ" in text,
+        "пустой символ" in value,
+        bool(re.search(r"(?:λ|[01])\s*,\s*[lrs]\s*,\s*q\d+", value)),
+        bool(re.search(r"q\d+\s*:\s*.+?(?:→|->)\s*\(", value)),
+    )
+    return sum(bool(marker) for marker in markers)
+
+
+def _task12_editor_marker_count(text: str) -> int:
+    """Counts string-rewriting cues without treating a generic task verb as an editor marker."""
+    value = text.casefold().replace("ё", "е")
+    markers = (
+        "строковый редактор" in value or "редактор строк" in value,
+        "заменить" in value,
+        "приписать" in value,
+        "пока нашлось" in value,
+        "правила замены" in value,
+    )
+    return sum(bool(marker) for marker in markers)
+
 def _detect_task_legacy(text: str, exam: str = "2027") -> int | None:
     """Распознаёт номер с учётом выбранной карты экзамена."""
     t = text.lower().replace("ё", "е")
@@ -103,6 +134,9 @@ def _detect_task_legacy(text: str, exam: str = "2027") -> int | None:
     if (("поединок" in t and ("глава ii" in t or "главе ii" in t or "глава 2" in t))
             and any(marker in t for marker in ("слово и", "слова и", "букву и", "отдельного слова", "подсчитайте количество слов"))):
         return None if perspective else 10
+    turing_markers = _task12_turing_marker_count(text)
+    if turing_markers >= 3:
+        return 12
     if (("редактор" in t or "заменить(" in t or "пока нашлось" in t)
             and any(marker in t for marker in ("заменить", "пока нашлось"))):
         return None if perspective else 12
@@ -324,11 +358,19 @@ def _classify_subtype(
             features.extend(("alphabet", "information_volume"))
     elif task_number == 12:
         family = get_task_spec(12, exam).solver_family
-        if family == "turing_machine" and ("тьюринг" in value or ("таблиц" in value and "переход" in value)):
-            subtype, confidence = "turing_machine", 90
+        turing_markers = _task12_turing_marker_count(normalized.text)
+        editor_markers = _task12_editor_marker_count(normalized.text)
+        if turing_markers >= 3 and editor_markers >= 2:
+            missing.append("Какой подтип: МТ или редактор?")
+        elif turing_markers >= 3 or (
+            family == "turing_machine" and ("тьюринг" in value or ("таблиц" in value and "переход" in value))
+        ):
+            subtype, confidence = "turing_machine", 95
             features.extend(("transition_table", "tape_interpreter"))
             missing.append("Структурированная таблица переходов: state,read,write,move,next_state; начальное состояние и исходная лента")
-        elif family == "string_editor" and ("редактор" in value or "заменить" in value or "пока нашлось" in value):
+        elif family == "string_editor" and (
+            editor_markers >= 1 or "редактор" in value or "заменить" in value or "пока нашлось" in value
+        ):
             subtype, confidence = "string_editor", 88
             features.extend(("string_rewriting", "ordered_rules"))
             missing.append("Начальная строка и последовательность правил ЗАМЕНИТЬ")
@@ -646,6 +688,17 @@ def solve_text(
         return parse_task11(text)
     if chosen == 12:
         normalized_12 = text.casefold().replace("ё", "е")
+        turing_markers = _task12_turing_marker_count(text)
+        editor_markers = _task12_editor_marker_count(text)
+        if turing_markers >= 3 and editor_markers >= 2:
+            return Solution(
+                12, "task12", "subtype_selection", "needs_input",
+                warnings=["Условие содержит одновременно признаки машины Тьюринга и строкового редактора."],
+                missing=["Какой подтип: МТ или редактор?"],
+                confidence=0,
+            )
+        if turing_markers >= 3:
+            return solve_task12_turing_text(text)
         is_turing = "тюринг" in normalized_12 or (
             ("машин" in normalized_12 or "мт" in normalized_12)
             and ("лента" in normalized_12 or "состояни" in normalized_12 or "переход" in normalized_12)
