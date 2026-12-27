@@ -318,9 +318,12 @@ def apply_edit_character(state: TUIState, character: str) -> bool:
             state.error = ""
             return True
         if not character.isdigit() or len(character) != 1:
-            state.error = "Допустимы цифры, десятичная точка, - и *."
+            state.error = "Только цифры, десятичная точка, - или *."
             return False
-        if state.edit_buffer in {"-", "*"}:
+        if state.edit_buffer == "-":
+            state.error = "Длина дороги не может быть отрицательной."
+            return False
+        if state.edit_buffer == "*":
             state.error = "Для ввода числа сначала очистите ячейку."
             return False
         if len(state.edit_buffer) >= 12:
@@ -370,6 +373,9 @@ def commit_edit(state: TUIState) -> bool:
                 return False
             if not number.is_finite() or number < 0:
                 state.error = "Длина дороги должна быть конечным неотрицательным числом."
+                return False
+            if number > 999:
+                state.error = "Слишком большое число: максимум 999."
                 return False
             value = format(number.normalize(), "f")
         state.matrix[row][column] = value
@@ -1219,7 +1225,7 @@ def _turing_key_name(key: object) -> str | None:
             return aliases[key]
         return "CHAR" if len(key) == 1 and key.isprintable() else None
     if isinstance(key, int):
-        if key in (10, 13):
+        if key in (10, 13, 343):
             return "ENTER"
         if key == 27:
             return "ESC"
