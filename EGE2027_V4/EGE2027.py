@@ -661,11 +661,20 @@ def main() -> int:
     auto_parser.add_argument("--exam", choices=("2027", "approved2027", "legacy2026", "perspective", "auto"), default="approved2027")
     auto_parser.add_argument("--sheet", help="имя листа ODS/XLSX")
     auto_parser.add_argument("--show-parse", action="store_true", help="показать канонический разбор TaskIR")
-    tui_parser = sub.add_parser("tui", help="интерактивный редактор входных данных задания №1")
-    tui_parser.add_argument("--task", type=int, choices=(1,), default=1)
-    tui_parser.add_argument("--size", type=int, default=7)
-    tui_parser.add_argument("--load", help="загрузить ODS-файл")
-    tui_parser.add_argument("--save", help="сохранить результат в ODS-файл")
+    tui_parser = sub.add_parser(
+        "tui",
+        help="интерактивный редактор входных данных заданий №1 и №12",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Примеры прямого запуска:\n"
+            "  py -3.12 EGE2027.py tui --task 1 --size 7\n"
+            "  py -3.12 EGE2027.py tui --task 12"
+        ),
+    )
+    tui_parser.add_argument("--task", type=int, choices=(1, 12), default=1)
+    tui_parser.add_argument("--size", type=int, default=None, help="размер матрицы №1 (2..12); для №12 не используется")
+    tui_parser.add_argument("--load", help="загрузить ODS для №1 или JSON для №12")
+    tui_parser.add_argument("--save", help="путь сохранения ODS для №1 или JSON для №12")
     for command_parser in (catalog_parser, test_parser, auto_parser):
         command_parser.add_argument("--color", choices=("auto", "always", "never"), default=argparse.SUPPRESS)
         command_parser.add_argument("--plain", action="store_true", default=argparse.SUPPRESS)
@@ -727,9 +736,21 @@ def main() -> int:
         )
         return 0 if result.status == "solved" else 2
     if args.command == "tui":
-        if not 2 <= args.size <= 12:
+        if args.task == 12:
+            from ege2027.tui_editor import run_tui_turing
+            run_tui_turing(load_file=args.load, save_file=args.save)
+            return 0
+        size = args.size if args.size is not None else 7
+        if not 2 <= size <= 12:
             parser.error("--size должен находиться в диапазоне 2..12")
-        return run_tui(args.task, args.size, args.load, args.save)
+        from ege2027.tui_editor import run_tui as run_tui_cli
+        return run_tui_cli(
+            task_number=1,
+            size=size,
+            load_file=args.load,
+            save_file=args.save,
+            size_explicit=args.size is not None,
+        )
     if args.command == "solve":
         text = args.text if args.text is not None else sys.stdin.read()
         try:

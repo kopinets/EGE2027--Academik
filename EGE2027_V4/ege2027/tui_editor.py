@@ -302,21 +302,29 @@ def apply_edit_character(state: TUIState, character: str) -> bool:
         return False
 
     if state.focus_area == "matrix":
-        if character == "-":
+        if character in {"-", "*"}:
             if not state.edit_buffer:
-                state.edit_buffer = "-"
+                # The input convention '*' means that no direct road is present.
+                state.edit_buffer = "-" if character == "*" else character
                 state.error = ""
                 return True
             state.error = "Для отсутствующей дороги сначала очистите ячейку."
             return False
+        if character == ".":
+            if "." in state.edit_buffer or state.edit_buffer in {"-", "*"}:
+                state.error = "Десятичная точка может встречаться один раз в числовом значении."
+                return False
+            state.edit_buffer += character
+            state.error = ""
+            return True
         if not character.isdigit() or len(character) != 1:
-            state.error = "Только цифры или -."
+            state.error = "Допустимы цифры, десятичная точка, - и *."
             return False
-        if state.edit_buffer == "-":
-            state.error = "Длина дороги не может быть отрицательной."
+        if state.edit_buffer in {"-", "*"}:
+            state.error = "Для ввода числа сначала очистите ячейку."
             return False
-        if len(state.edit_buffer) >= 3:
-            state.error = "Слишком большое число: максимум 999."
+        if len(state.edit_buffer) >= 12:
+            state.error = "Слишком длинное значение дороги."
             return False
         state.edit_buffer += character
         state.error = ""
@@ -352,17 +360,18 @@ def commit_edit(state: TUIState) -> bool:
             return False
         if raw == "":
             value: str | None = None
-        elif raw == "-":
+        elif raw in {"-", "*"}:
             value = "-"
-        elif raw.isdigit():
-            number = int(raw)
-            if number > 999:
-                state.error = "Слишком большое число: максимум 999."
-                return False
-            value = str(number)
         else:
-            state.error = "Только цифры или -."
-            return False
+            try:
+                number = Decimal(raw)
+            except InvalidOperation:
+                state.error = "Длина дороги должна быть числом или прочерком."
+                return False
+            if not number.is_finite() or number < 0:
+                state.error = "Длина дороги должна быть конечным неотрицательным числом."
+                return False
+            value = format(number.normalize(), "f")
         state.matrix[row][column] = value
         state.matrix[column][row] = value
         if value == "0":
@@ -401,20 +410,24 @@ def commit_edit(state: TUIState) -> bool:
     return True
 
 
+def _is_curses_key(key: object, key_name: str) -> bool:
+    """Сравнивает int-код с доступной в текущей curses-сборке константой."""
+    if not isinstance(key, int) or curses is None:
+        return False
+    code = getattr(curses, key_name, None)
+    return code is not None and key == code
+
+
 def process_edit_key(state: TUIState, key: object) -> bool:
-    """Маршрутизирует Enter, Esc, Backspace и печатные клавиши в режиме редактирования."""
+    """Маршрутизирует CR/LF, Esc, Backspace и печатные клавиши в режиме редактирования."""
     if not state.edit_mode:
         return False
-    if key in (10, 13, "\n", "\r") or (
-        isinstance(key, int) and curses is not None and key == curses.KEY_ENTER
-    ):
+    if key in (10, 13, "\n", "\r") or _is_curses_key(key, "KEY_ENTER"):
         return commit_edit(state)
-    if key in (27, "\x1b"):
+    if key in (27, "\x1b") or _is_curses_key(key, "KEY_ESC"):
         cancel_edit(state)
         return True
-    if key in (8, 127, "\b", "\x7f") or (
-        isinstance(key, int) and curses is not None and key == curses.KEY_BACKSPACE
-    ):
+    if key in (8, 127, "\b", "\x7f") or _is_curses_key(key, "KEY_BACKSPACE"):
         return apply_edit_character(state, "BACKSPACE")
     if isinstance(key, str):
         return apply_edit_character(state, key)
@@ -1032,6 +1045,7 @@ def run_tui(
     *,
     initial_state: TUIState | None = None,
     result_sink: list | None = None,
+    size_explicit: bool = False,
 ) -> int:
     """Запускает кроссплатформенный редактор задания №1."""
     if task_number != 1:
@@ -1048,6 +1062,11 @@ def run_tui(
         pass
     if initial_state is not None:
         state = initial_state
+        if size_explicit and state.size != size:
+            autosave_path = state.autosave_path
+            state = create_state(size)
+            state.autosave_path = autosave_path
+            state.message = f"Автосейв переопределён параметром --size {size}"
     elif load_file:
         try:
             state = load_tui_ods(load_file, expected_size=size)
@@ -1069,24 +1088,35 @@ def run_tui(
         stdscr.timeout(200)
 
         if not load_file and Path(state.autosave_path).is_file():
-            _safe_addstr(stdscr, 0, 0, "Найдено автосохранение .tui_autosave.json. Загрузить? [Y/N]", attrs.get("navigation", 0))
-            stdscr.refresh()
-            while True:
+            autosave_state = None
+            autosave_overridden = False
+            if size_explicit:
                 try:
-                    choice = stdscr.get_wch()
-                except curses.error:
-                    continue
-                if isinstance(choice, str) and choice.lower() in {"y", "н"}:
+                    autosave_state = load_autosave_json(state.autosave_path)
+                except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                    autosave_state = None
+                if autosave_state is not None and autosave_state.size != size:
+                    state.message = f"Автосейв переопределён параметром --size {size}"
+                    autosave_overridden = True
+            if not autosave_overridden:
+                _safe_addstr(stdscr, 0, 0, "Найдено автосохранение .tui_autosave.json. Загрузить? [Y/N]", attrs.get("navigation", 0))
+                stdscr.refresh()
+                while True:
                     try:
-                        loaded = load_autosave_json(state.autosave_path)
-                        loaded.save_file = save_file
-                        state = loaded
-                        state.message = "Автосохранение восстановлено."
-                    except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
-                        state.error = f"Автосохранение повреждено: {exc}"
-                    break
-                if isinstance(choice, str) and choice.lower() in {"n", "т"}:
-                    break
+                        choice = stdscr.get_wch()
+                    except curses.error:
+                        continue
+                    if isinstance(choice, str) and choice.lower() in {"y", "н"}:
+                        try:
+                            loaded = autosave_state or load_autosave_json(state.autosave_path)
+                            loaded.save_file = save_file
+                            state = loaded
+                            state.message = "Автосохранение восстановлено."
+                        except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+                            state.error = f"Автосохранение повреждено: {exc}"
+                        break
+                    if isinstance(choice, str) and choice.lower() in {"n", "т"}:
+                        break
 
         last_size = stdscr.getmaxyx()
         last_resize_poll = time.monotonic()
@@ -1146,7 +1176,7 @@ def run_tui(
                     if not (isinstance(answer, str) and answer.lower() in {"y", "н"}):
                         continue
                 return 0
-            if key in ("\n", "\r", 10, 13):
+            if key in ("\n", "\r", 10, 13) or _is_curses_key(key, "KEY_ENTER"):
                 begin_edit(state)
                 continue
             if key in ("\x13", 19):
@@ -1207,6 +1237,7 @@ def _turing_key_name(key: object) -> str | None:
                 getattr(curses, "KEY_RIGHT", -1004): "RIGHT",
                 getattr(curses, "KEY_F9", -1005): "F9",
                 getattr(curses, "KEY_ENTER", -1006): "ENTER",
+                getattr(curses, "KEY_ESC", -1008): "ESC",
                 getattr(curses, "KEY_BACKSPACE", -1007): "BACKSPACE",
             }
             return mapping.get(key)
