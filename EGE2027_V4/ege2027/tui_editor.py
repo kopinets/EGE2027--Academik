@@ -567,18 +567,22 @@ def validate_state(state: TUIState) -> list[str]:
             errors.append("Вопрос не заполнен.")
         return errors
 
-    for row in state.matrix:
-        for value in row:
-            if _is_missing_weight(value) or str(value).strip() == "*":
-                continue
-            try:
-                number = Decimal(str(value).replace(",", "."))
-            except InvalidOperation:
-                return ["В режиме matching используйте 1, звёздочку или прочерк."]
-            if number > 1:
-                return ["Числа — это веса дорог, переключите режим Ctrl+M."]
-            if number != 1:
-                return ["В режиме matching используйте 1, звёздочку или прочерк."]
+    # Diagnostic matching is the star/dash adjacency-table workflow. The
+    # pre-existing non-diagnostic solver also accepts numeric distance tables;
+    # preserve that legacy contract and only guard the diagnostic matrix.
+    if state.diagnostic_mode:
+        for row in state.matrix:
+            for value in row:
+                if _is_missing_weight(value) or str(value).strip() == "*":
+                    continue
+                try:
+                    number = Decimal(str(value).replace(",", "."))
+                except InvalidOperation:
+                    return ["В диагностическом режиме используйте 1, звёздочку или прочерк."]
+                if number > 1:
+                    return ["Числа — это веса дорог, переключите режим Ctrl+M."]
+                if number != 1:
+                    return ["В диагностическом режиме используйте 1, звёздочку или прочерк."]
 
     if len("ABCDEFGHIJKLMNOPQRSTUVWXYZ"[:size]) != size:
         errors.append("Количество букв должно совпадать с количеством пунктов.")

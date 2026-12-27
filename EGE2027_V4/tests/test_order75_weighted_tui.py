@@ -214,6 +214,7 @@ class Order75Task1Tests(unittest.TestCase):
 
     def test_number_in_matching(self):
         matching = create_state(3)
+        matching.diagnostic_mode = True
         matching.matrix[0][1] = matching.matrix[1][0] = "39"
         matching.question = "Какие номера соответствуют вершинам A и B?"
         self.assertIsNone(solve_current_state(matching))
@@ -221,6 +222,7 @@ class Order75Task1Tests(unittest.TestCase):
 
     def test_f9_matching_with_weights_does_not_raise(self):
         state = create_state(3)
+        state.diagnostic_mode = True
         state.matrix[0][1] = state.matrix[1][0] = "39"
         state.question = "Какие номера соответствуют вершинам A и B?"
         with tempfile.TemporaryDirectory() as directory:
