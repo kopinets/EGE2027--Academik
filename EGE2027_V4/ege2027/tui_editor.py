@@ -1493,6 +1493,9 @@ class TUIStateTuring:
         """Обрабатывает навигацию, Ctrl+T, редактирование, F9, Ctrl+S и Q."""
         name = _turing_key_name(key)
         if self.edit_mode:
+            # The letter q is part of state tokens such as q0/q1 while editing a cell.
+            if name == "QUIT" and isinstance(key, str) and key in {"q", "Q"}:
+                name = "CHAR"
             if name == "ENTER":
                 self._commit_edit()
             elif name == "ESC":
@@ -1519,6 +1522,13 @@ class TUIStateTuring:
             else:
                 row = max(0, row - 1) if name == "UP" else min(len(self.META_FIELDS) - 1, row + 1) if name == "DOWN" else row
                 column = 0
+                if row == 4 and name in {"LEFT", "RIGHT"}:
+                    requested_direction = "forward" if name == "RIGHT" else "backward"
+                    if self.direction != requested_direction:
+                        self.direction = requested_direction
+                        self.dirty = True
+                        self.result = None
+                    self.message = f"Направление: {self.direction}."
             self.cursor_pos = (row, column)
             self.error = ""
         elif name == "ENTER":

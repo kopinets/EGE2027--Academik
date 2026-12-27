@@ -2,16 +2,19 @@
 import unittest
 
 from ege2027.engine import classify_task_ir, solve_text
+from ege2027.model import SolutionStatus
 
 
 TURING_CONDITION = (
     "Задание №12. Исполнитель МТ — машина Тьюринга с головкой. "
-    "На ленте есть ячейки, состояния q0 и q1, пустой символ λ. "
-    "В таблице переходов указан переход λ,L,q1. Найдите минимальное число."
+    "На ленте с ячейками состояния q0–q3; пустой символ — λ. "
+    "Таблица переходов: q0/λ = λ,L,q1; q0/0 = 1,L,q1; q0/1 = 0,L,q1; "
+    "q1/λ = λ,R,q2; q1/0 = λ,R,q3; q1/1 —; q2/λ = 0,S,q3; "
+    "q3/λ = 1,S,q3. Старт q0. Найдите минимальное натуральное число."
 )
 
 STRING_EDITOR_CONDITION = (
-    "Задание №12. Строковый редактор выполняет правила ЗАМЕНИТЬ и ПРИПИСАТЬ. "
+    "Задание №12. Строковый редактор выполняет правила ЗАМЕНИТЬ, ПРИПИСАТЬ и НАЙТИ. "
     "Пока нашлось правило, выполнить замену в исходной строке."
 )
 
@@ -34,7 +37,7 @@ class Task12ClassifierTests(unittest.TestCase):
         self.assertIsNone(ir.subtype)
         self.assertTrue(any("Какой подтип: МТ или редактор?" in item for item in ir.missing))
         result = solve_text(MIXED_CONDITION, task=12)
-        self.assertEqual(str(result.status).lower(), "needs_input")
+        self.assertEqual(result.status, SolutionStatus.NEEDS_INPUT)
         self.assertTrue(any("Какой подтип: МТ или редактор?" in item for item in result.missing))
 
 
