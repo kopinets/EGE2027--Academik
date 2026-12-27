@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="EGE2027 — автономный решатель заданий ЕГЭ по информатике 2027">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#101828"/>
+      <stop offset="100%" stop-color="#1d2b4f"/>
+    </linearGradient>
+    <linearGradient id="emblem" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5878c9"/>
+      <stop offset="100%" stop-color="#3d5aa8"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#dce6ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1200" height="300" rx="18" fill="url(#bg)"/>
+  <g fill="none" stroke="#9aaddb" stroke-width="1" opacity="0.09">
+    <path d="M0 40H1200 M0 80H1200 M0 120H1200 M0 160H1200 M0 200H1200 M0 240H1200 M0 280H1200"/>
+    <path d="M40 0V300 M80 0V300 M120 0V300 M160 0V300 M200 0V300 M240 0V300 M280 0V300 M320 0V300 M360 0V300 M400 0V300 M440 0V300 M480 0V300 M520 0V300 M560 0V300 M600 0V300 M640 0V300 M680 0V300 M720 0V300 M760 0V300 M800 0V300 M840 0V300 M880 0V300 M920 0V300 M960 0V300 M1000 0V300 M1040 0V300 M1080 0V300 M1120 0V300 M1160 0V300"/>
+  </g>
+  <g fill="#a9b9e5" opacity="0.2">
+    <circle cx="40" cy="40" r="1.7"/><circle cx="120" cy="80" r="1.7"/><circle cx="280" cy="40" r="1.7"/>
+    <circle cx="360" cy="240" r="1.7"/><circle cx="520" cy="120" r="1.7"/><circle cx="680" cy="280" r="1.7"/>
+    <circle cx="840" cy="40" r="1.7"/><circle cx="1000" cy="200" r="1.7"/><circle cx="1160" cy="80" r="1.7"/>
+  </g>
+  <circle cx="190" cy="150" r="116" fill="url(#emblem)" stroke="#91a8e8" stroke-width="2" opacity="0.98"/>
+  <circle cx="190" cy="150" r="101" fill="none" stroke="#d5e0ff" stroke-width="1.5" opacity="0.18"/>
+  <path d="M82 111 C111 99 145 104 177 122 L177 190 C145 173 111 169 82 182 Z" fill="url(#page)" stroke="#f7f9ff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M177 122 C209 104 243 99 272 111 L272 182 C243 169 209 173 177 190 Z" fill="url(#page)" stroke="#f7f9ff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M177 122 L177 190" fill="none" stroke="#5878c9" stroke-width="3"/>
+  <path d="M101 127 C125 120 147 125 162 133 M101 143 C124 137 145 141 162 149 M101 159 C124 153 145 157 162 165" fill="none" stroke="#8296ca" stroke-width="3" stroke-linecap="round"/>
+  <path d="M192 133 C210 125 231 120 253 127 M192 149 C209 141 231 137 253 143 M192 165 C209 157 231 153 253 159" fill="none" stroke="#8296ca" stroke-width="3" stroke-linecap="round"/>
+  <path d="M262 71 L273 74 L280 65 L291 73 L288 85 L297 94 L309 91 L314 105 L304 113 L305 126 L317 133 L311 147 L298 145 L289 154 L292 167 L278 173 L270 162 L257 162 L250 174 L236 168 L239 155 L230 146 L217 149 L211 135 L222 127 L222 114 L211 106 L217 92 L230 95 L239 85 L236 72 L250 66 Z" fill="#dce6ff" stroke="#f8fbff" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="264" cy="119" r="16" fill="#3d5aa8" stroke="#aebff0" stroke-width="3"/>
+  <g fill="none" stroke="#f2f6ff" stroke-width="4" stroke-linecap="round" opacity="0.95">
+    <path d="M117 222 L190 238 L265 218"/>
+    <path d="M117 222 L190 198 L265 218" opacity="0.65"/>
+  </g>
+  <g fill="#ffffff" stroke="#5878c9" stroke-width="4">
+    <circle cx="117" cy="222" r="10"/>
+    <circle cx="190" cy="238" r="10"/>
+    <circle cx="265" cy="218" r="10"/>
+  </g>
+  <text x="370" y="143" fill="#ffffff" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="72" font-weight="700" letter-spacing="1.5">EGE2027</text>
+  <path d="M374 164H1080" stroke="#5878c9" stroke-width="3" opacity="0.75"/>
+  <text x="374" y="207" fill="#c9d4f0" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="26" font-weight="400">Автономный решатель заданий ЕГЭ по информатике 2027</text>
+  <text x="1152" y="274" text-anchor="end" fill="#8b93a7" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="14" letter-spacing="1">offline · python 3.12 · 683 tests</text>
+</svg>
