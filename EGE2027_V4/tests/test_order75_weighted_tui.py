@@ -223,7 +223,9 @@ class Order75Task1Tests(unittest.TestCase):
         state = create_state(3)
         state.matrix[0][1] = state.matrix[1][0] = "39"
         state.question = "Какие номера соответствуют вершинам A и B?"
-        self._run(state, [FakeCurses.KEY_F9, "q"])
+        with tempfile.TemporaryDirectory() as directory:
+            state.autosave_path = str(Path(directory) / "autosave.json")
+            self._run(state, [FakeCurses.KEY_F9, "q"])
         self.assertIn("переключите режим Ctrl+M", state.error)
 
     def test_weighted_solver_exception_becomes_hint(self):
@@ -250,7 +252,9 @@ class Order75Task1Tests(unittest.TestCase):
         edges = {(0, 1): "1", (1, 2): "2", (2, 3): "3", (0, 3): "4"}
         for (left, right), weight in edges.items():
             state.matrix[left][right] = state.matrix[right][left] = weight
-        result = solve_current_state(state)
+        with tempfile.TemporaryDirectory() as directory:
+            state.autosave_path = str(Path(directory) / "autosave.json")
+            result = solve_current_state(state)
         self.assertIsNotNone(result)
         self.assertEqual(str(result.status), "ambiguous")
         self.assertGreaterEqual(len(result.parameters["candidate_sums"]), 2)
