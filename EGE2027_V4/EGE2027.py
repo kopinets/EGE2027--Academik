@@ -375,6 +375,7 @@ def _solve_interactively(
                 initial_state = create_state(matrix_size)
             initial_state.question = text.strip()
             initial_state.mode = detected_mode or initial_state.mode
+            initial_state.diagnostic_mode = initial_state.mode == "matching"
             tui_results = []
             tui_started = time.perf_counter()
             tui_code = run_tui(

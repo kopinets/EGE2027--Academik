@@ -6,6 +6,7 @@ from decimal import Decimal, InvalidOperation
 import json
 import locale
 import os
+import re
 from pathlib import Path
 import shutil
 import time
@@ -616,6 +617,18 @@ def validate_state(state: TUIState) -> list[str]:
     return errors
 
 
+def _weighted_question_for_solver(question: str) -> str:
+    """Нормализует формулировку «из A в B и из C в D» до рёбер A-B и C-D."""
+    pairs = re.findall(
+        r"(?i)\bиз\s+([A-ZА-ЯЁ0-9]+)\s+в\s+([A-ZА-ЯЁ0-9]+)",
+        str(question),
+    )
+    if len(pairs) == 2:
+        edges = " и ".join(f"{left}-{right}" for left, right in pairs)
+        return f"Найти сумму дорог {edges}"
+    return question
+
+
 def _weighted_state_to_text(state: TUIState) -> str:
     """Готовит текстовый контракт для существующего weighted_graph solver."""
     labels = [str(index + 1) for index in range(state.size)]
@@ -632,7 +645,7 @@ def _weighted_state_to_text(state: TUIState) -> str:
             else:
                 cells.append("" if value is None else str(value).strip())
         lines.append(labels[row_index] + "; " + "; ".join(cells))
-    lines.append(state.question)
+    lines.append(_weighted_question_for_solver(state.question))
     return "\n".join(lines)
 
 
@@ -1280,6 +1293,7 @@ def run_tui(
             state.error = f"Не удалось загрузить ODS: {exc}"
     else:
         state = create_state(size)
+        state.diagnostic_mode = True
     state.save_file = save_file
 
     def screen(stdscr) -> int:

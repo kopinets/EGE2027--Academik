@@ -129,7 +129,7 @@ class Order75Task1Tests(unittest.TestCase):
             keys.extend(["\x14", 13])
             keys.extend(topology_edges)
             keys.extend([13, "\x14", 13])
-            keys.extend("Найти сумму дорог E-A и B-C")
+            keys.extend("Какова сумма протяжённостей дорог из E в A и из B в C, запишите целое число")
             keys.extend([13, FakeCurses.KEY_F9, "q"])
             self._run(state, keys)
 
@@ -289,6 +289,7 @@ class Order75Task1Tests(unittest.TestCase):
                 self.assertEqual(args[:2], (1, expected_size))
                 self.assertIs(kwargs["initial_state"], initial_state)
                 self.assertTrue(kwargs["size_explicit"])
+                self.assertTrue(initial_state.diagnostic_mode)
                 if expected_size == 6:
                     create_state_mock.assert_called_once_with(6)
                 else:
